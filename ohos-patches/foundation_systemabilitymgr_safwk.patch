@@ -1,0 +1,67 @@
+diff --git a/etc/profile/foundation.cfg b/etc/profile/foundation.cfg
+index 35230d1..2ce4c6e 100644
+--- a/etc/profile/foundation.cfg
++++ b/etc/profile/foundation.cfg
+@@ -40,7 +40,7 @@
+     "services" : [{
+             "name" : "foundation",
+             "path" : ["/system/bin/sa_main", "/system/profile/foundation.json"],
+-            "critical" : [1, 4, 240],
++            "critical" : [0, 4, 240],
+             "importance" : -20,
+             "uid" : "foundation",
+             "permission" : [
+diff --git a/services/safwk/src/local_ability_manager.cpp b/services/safwk/src/local_ability_manager.cpp
+index 0ee9e2f..4a7ac5d 100644
+--- a/services/safwk/src/local_ability_manager.cpp
++++ b/services/safwk/src/local_ability_manager.cpp
+@@ -635,6 +635,7 @@ void LocalAbilityManager::StartDependSaTask(SystemAbility* ability)
+ void LocalAbilityManager::StartSystemAbilityTask(SystemAbility* ability)
+ {
+     if (ability != nullptr) {
++        KHILOGI(TAG, "DBG_StartSystemAbilityTask SA:%{public}d enter", ability->GetSystemAbilitId());
+         HILOGD(TAG, "StartSystemAbility is called for SA:%{public}d", ability->GetSystemAbilitId());
+         if (ability->GetDependSa().empty()) {
+             ability->Start();
+diff --git a/services/safwk/src/main.cpp b/services/safwk/src/main.cpp
+index 3fbcbf5..4c739f9 100644
+--- a/services/safwk/src/main.cpp
++++ b/services/safwk/src/main.cpp
+@@ -15,6 +15,9 @@
+ #include <csignal>
+ #include <sys/prctl.h>
+ #include <vector>
++#include <exception>
++#include <cstdio>
++#include <cstdlib>
+ 
+ #include "errors.h"
+ #include "local_ability_manager.h"
+@@ -217,8 +220,27 @@ static void InitMallopt(int argc, char *argv[], int& ondemandLoad, int& eventInd
+ #endif
+ }
+ 
++static void DbgTerminateHandler()
++{
++    auto eptr = std::current_exception();
++    if (eptr != nullptr) {
++        try {
++            std::rethrow_exception(eptr);
++        } catch (const std::exception& e) {
++            (void)fprintf(stderr, "DBG_UNCAUGHT_EXCEPTION: %s\n", e.what());
++        } catch (...) {
++            (void)fprintf(stderr, "DBG_UNCAUGHT_EXCEPTION: unknown non-std\n");
++        }
++    } else {
++        (void)fprintf(stderr, "DBG_UNCAUGHT_EXCEPTION: no exception object\n");
++    }
++    (void)fflush(stderr);
++    abort();
++}
++
+ int main(int argc, char *argv[])
+ {
++    std::set_terminate(DbgTerminateHandler);
+     HILOGI(TAG, "enter SAFWK main, proc:%{public}d", getpid());
+     int ondemandLoad = ONDEMAND_LOAD;
+     int eventIndex = EVENT_INDEX;

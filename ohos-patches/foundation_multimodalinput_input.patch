@@ -1,0 +1,70 @@
+diff --git a/frameworks/native/input/BUILD.gn b/frameworks/native/input/BUILD.gn
+index 8a599e41a..ef9e58fed 100644
+--- a/frameworks/native/input/BUILD.gn
++++ b/frameworks/native/input/BUILD.gn
+@@ -64,6 +64,7 @@ ohos_shared_library("oh_input_manager") {
+     "hilog:libhilog",
+     "init:libbegetutil",
+     "napi:ace_napi",
++    "ipc:ipc_single",
+   ]
+ 
+   if (enable_player_framework) {
+diff --git a/service/subscriber/src/key_subscriber_handler.cpp b/service/subscriber/src/key_subscriber_handler.cpp
+index cd7d6117c..e42ae9bcd 100644
+--- a/service/subscriber/src/key_subscriber_handler.cpp
++++ b/service/subscriber/src/key_subscriber_handler.cpp
+@@ -21,7 +21,6 @@
+ 
+ #include "app_state_observer.h"
+ #include "bytrace_adapter.h"
+-#include "call_manager_client.h"
+ #include "common_event_data.h"
+ #include "common_event_manager.h"
+ #include "define_multimodal.h"
+@@ -50,7 +49,6 @@ constexpr uint32_t MAX_PRE_KEY_COUNT { 4 };
+ constexpr int32_t REMOVE_OBSERVER { -2 };
+ constexpr int32_t UNOBSERVED { -1 };
+ constexpr int32_t ACTIVE_EVENT { 2 };
+-std::shared_ptr<OHOS::Telephony::CallManagerClient> callManagerClientPtr = nullptr;
+ } // namespace
+ 
+ #ifdef OHOS_BUILD_ENABLE_KEYBOARD
+@@ -375,37 +373,7 @@ bool KeySubscriberHandler::HandleRingMute(std::shared_ptr<KeyEvent> keyEvent)
+         MMI_HILOGD("There is no need to set mute");
+         return false;
+     }
+-    int32_t ret = -1;
+     PublishKeyPressCommonEvent(keyEvent);
+-    if (DEVICE_MONITOR->GetCallState() == StateType::CALL_STATUS_INCOMING ||
+-        DEVICE_MONITOR->GetCallState() == StateType::CALL_STATUS_WAITING) {
+-        if (callManagerClientPtr == nullptr) {
+-            callManagerClientPtr = DelayedSingleton<OHOS::Telephony::CallManagerClient>::GetInstance();
+-            if (callManagerClientPtr == nullptr) {
+-                MMI_HILOGE("CallManager init fail");
+-                return false;
+-            }
+-            callManagerClientPtr->Init(OHOS::TELEPHONY_CALL_MANAGER_SYS_ABILITY_ID);
+-        }
+-        if (!DEVICE_MONITOR->GetHasHandleRingMute()) {
+-            ret = callManagerClientPtr->MuteRinger();
+-            if (ret != ERR_OK) {
+-                MMI_HILOGE("Set mute fail, ret:%{public}d", ret);
+-                return false;
+-            }
+-            MMI_HILOGI("Set mute success");
+-            DEVICE_MONITOR->SetHasHandleRingMute(true);
+-            if (keyEvent->GetKeyCode() == KeyEvent::KEYCODE_POWER) {
+-                needSkipPowerKeyUp_ = true;
+-            }
+-            return true;
+-        } else {
+-            if (keyEvent->GetKeyCode() != KeyEvent::KEYCODE_POWER) {
+-                MMI_HILOGD("Set mute success, block volumeKey");
+-                return true;
+-            }
+-        }
+-    }
+     return false;
+ }
+ 

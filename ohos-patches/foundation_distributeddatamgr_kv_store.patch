@@ -1,0 +1,13 @@
+diff --git a/interfaces/innerkits/distributeddata/BUILD.gn b/interfaces/innerkits/distributeddata/BUILD.gn
+index 96917de5..7f7ff217 100644
+--- a/interfaces/innerkits/distributeddata/BUILD.gn
++++ b/interfaces/innerkits/distributeddata/BUILD.gn
+@@ -127,7 +127,7 @@ ohos_shared_library("distributeddata_inner") {
+     debug = false
+   }
+   sources = old_source_config + kvdb_source_config
+-  if (qemu_disable) {
++  if (dms_service_enable && qemu_disable) {
+     sources +=
+         [ "../../../frameworks/innerkitsimpl/kvdb/src/auto_sync_timer.cpp" ]
+   } else {

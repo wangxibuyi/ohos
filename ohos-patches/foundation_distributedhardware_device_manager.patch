@@ -1,0 +1,12 @@
+diff --git a/services/service/src/device_manager_service.cpp b/services/service/src/device_manager_service.cpp
+index 855eac9a..7d01a4a8 100755
+--- a/services/service/src/device_manager_service.cpp
++++ b/services/service/src/device_manager_service.cpp
+@@ -31,6 +31,7 @@
+ #include "common_event_support.h"
+ #include "datetime_ex.h"
+ #include "iservice_registry.h"
++#include "system_ability_definition.h"
+ #include "kv_adapter_manager.h"
+ #include "multiple_user_connector.h"
+ #if defined(SUPPORT_POWER_MANAGER)

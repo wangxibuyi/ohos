@@ -1,0 +1,101 @@
+diff --git a/BUILD.gn b/BUILD.gn
+index b984f36762..09b8bf4df1 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -171,6 +171,9 @@ config("skia_private") {
+   ]
+ 
+   defines = [ "SK_GAMMA_APPLY_TO_A8" ]
++  if (skia_use_vulkan) {
++    include_dirs = [ "//third_party/vulkan-headers/include" ]
++  }
+   if (target_cpu == "x86_64" || current_os == "windows" ||
+       current_os == "mac" || current_os == "linux" || current_os == "ios") {
+     cflags_cc += [ "-Wno-psabi" ]
+@@ -1222,7 +1225,7 @@ optional("gpu") {
+   }
+ 
+   if (skia_use_vulkan) {
+-    public_defines += [ "SK_VULKAN" ]
++    defines += [ "SK_VULKAN" ]
+     if (skia_use_vma) {
+       deps += [ "third_party/vulkanmemoryallocator" ]
+     }
+@@ -1614,6 +1617,12 @@ if (use_oh_skia) {
+   config("skia_config") {
+     include_dirs = [ "//third_party/skia" ]
+ 
++    # GPU_ROUTE: consumers including Skia headers with SK_VULKAN need OHOS vulkan-headers
++    if (defined(graphic_2d_feature_enable_vulkan) &&
++        graphic_2d_feature_enable_vulkan) {
++      include_dirs += [ "//third_party/vulkan-headers/include" ]
++    }
++
+     defines = skia_common_defines
+   }
+ 
+@@ -1771,11 +1780,10 @@ if (use_oh_skia) {
+     }
+     cflags = skia_common_cflags
+     if (!defined(ace_enable_gpu) || !ace_enable_gpu) {
+-      defines += [
+-        "SK_BUILD_FOR_UNIX",
+-        "SK_SUPPORT_GPU=0",
+-      ]
+-      defines -= [ "SK_GL" ]
++      # a153: keep the GPU symbols compiled (unused at runtime) so the skia
++      # gpu headers that OHOS still includes stay well formed.  The actual
++      # "no GPU" build happens in graphic_2d via ACE_DISABLE_GL.
++      defines += [ "SK_BUILD_FOR_UNIX" ]
+     }
+     cflags_cc = [ "-Wno-unknown-pragmas" ]
+     libs = []
+@@ -1976,11 +1984,10 @@ if (use_oh_skia) {
+     defines = skia_common_defines
+     cflags = skia_common_cflags
+     if (!defined(ace_enable_gpu) || !ace_enable_gpu) {
+-      defines += [
+-        "SK_BUILD_FOR_UNIX",
+-        "SK_SUPPORT_GPU=0",
+-      ]
+-      defines -= [ "SK_GL" ]
++      # a153: keep the GPU symbols compiled (unused at runtime) so the skia
++      # gpu headers that OHOS still includes stay well formed.  The actual
++      # "no GPU" build happens in graphic_2d via ACE_DISABLE_GL.
++      defines += [ "SK_BUILD_FOR_UNIX" ]
+     }
+     cflags_cc = [ "-Wno-unknown-pragmas" ]
+     libs = []
+diff --git a/include/gpu/vk/GrVkVulkan.h b/include/gpu/vk/GrVkVulkan.h
+index ba18fd784f..241e529032 100644
+--- a/include/gpu/vk/GrVkVulkan.h
++++ b/include/gpu/vk/GrVkVulkan.h
+@@ -9,14 +9,14 @@
+ #define GrVkVulkan_DEFINED
+ 
+ #include "include/core/SkTypes.h"
+-#include "third_party/vulkan-headers/include/vulkan/vulkan_core.h"
++#include <vulkan/vulkan_core.h>
+ 
+ #ifdef VK_USE_PLATFORM_OHOS
+ #include <vulkan/vulkan_ohos.h>
+ #endif
+ 
+ #ifdef SKIA_USE_XEG
+-#include "third_party/vulkan-headers/include/vulkan/vulkan_xeg.h"
++#include <vulkan/vulkan_xeg.h>
+ #endif
+ 
+ #ifdef SK_BUILD_FOR_ANDROID
+diff --git a/src/gpu/vk/GrVulkanTracker.cpp b/src/gpu/vk/GrVulkanTracker.cpp
+index 07249d106a..5bbfb8597a 100644
+--- a/src/gpu/vk/GrVulkanTracker.cpp
++++ b/src/gpu/vk/GrVulkanTracker.cpp
+@@ -14,7 +14,6 @@
+  */
+ 
+ #include "include/gpu/vk/GrVulkanTracker.h"
+-#include "include/gpu/vk/GrVulkanTrackerInterface.h"
+ #include "src/gpu/vk/GrVkImage.h"
+ 
+ namespace RealAllocConfig {

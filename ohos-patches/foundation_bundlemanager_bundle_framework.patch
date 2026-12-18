@@ -1,0 +1,307 @@
+diff --git a/interfaces/inner_api/appexecfwk_core/src/bundlemgr/bundle_mgr_host.cpp b/interfaces/inner_api/appexecfwk_core/src/bundlemgr/bundle_mgr_host.cpp
+index a21a2f2d6..c7a2eb088 100644
+--- a/interfaces/inner_api/appexecfwk_core/src/bundlemgr/bundle_mgr_host.cpp
++++ b/interfaces/inner_api/appexecfwk_core/src/bundlemgr/bundle_mgr_host.cpp
+@@ -1350,10 +1350,18 @@ ErrCode BundleMgrHost::HandleQueryLauncherAbilityInfos(MessageParcel &data, Mess
+         return ERR_APPEXECFWK_PARCEL_ERROR;
+     }
+     if (ret == ERR_OK) {
+-        if (!WriteVectorToParcelIntelligent(abilityInfos, reply)) {
+-            APP_LOGE("WriteVectorToParcelIntelligent failed");
++        // a224: WriteRawData() into the reply parcel fails in this environment, so
++        // write the vector inline; the proxy below reads it the same way.
++        if (!reply.WriteInt32(static_cast<int32_t>(abilityInfos.size()))) {
++            APP_LOGE("a224 write size failed");
+             return ERR_APPEXECFWK_PARCEL_ERROR;
+         }
++        for (auto &info : abilityInfos) {
++            if (!reply.WriteParcelable(&info)) {
++                APP_LOGE("a224 write parcelable failed");
++                return ERR_APPEXECFWK_PARCEL_ERROR;
++            }
++        }
+     }
+     return ERR_OK;
+ }
+diff --git a/interfaces/inner_api/appexecfwk_core/src/bundlemgr/bundle_mgr_proxy.cpp b/interfaces/inner_api/appexecfwk_core/src/bundlemgr/bundle_mgr_proxy.cpp
+index 31d6a9ac6..5bee3347a 100644
+--- a/interfaces/inner_api/appexecfwk_core/src/bundlemgr/bundle_mgr_proxy.cpp
++++ b/interfaces/inner_api/appexecfwk_core/src/bundlemgr/bundle_mgr_proxy.cpp
+@@ -1252,8 +1252,36 @@ ErrCode BundleMgrProxy::QueryLauncherAbilityInfos(
+         LOG_E(BMS_TAG_QUERY, "write userId failed");
+         return ERR_APPEXECFWK_PARCEL_ERROR;
+     }
+-    return GetVectorFromParcelIntelligentWithErrCode<AbilityInfo>(
+-        BundleMgrInterfaceCode::QUERY_LAUNCHER_ABILITY_INFO, data, abilityInfo);
++    // a224: read the inline vector written by BundleMgrHost instead of the
++    // raw-data/ashmem helper (its WriteRawData fails on this device).
++    MessageParcel reply;
++    MessageOption option(MessageOption::TF_SYNC);
++    sptr<IRemoteObject> remote = Remote();
++    if (remote == nullptr) {
++        APP_LOGE("a224 remote object is null");
++        return ERR_APPEXECFWK_PARCEL_ERROR;
++    }
++    if (remote->SendRequest(static_cast<uint32_t>(BundleMgrInterfaceCode::QUERY_LAUNCHER_ABILITY_INFO),
++        data, reply, option) != NO_ERROR) {
++        APP_LOGE("a224 send request failed");
++        return ERR_APPEXECFWK_PARCEL_ERROR;
++    }
++    ErrCode res = reply.ReadInt32();
++    if (res != ERR_OK) {
++        APP_LOGE("a224 query ret %{public}d", res);
++        return res;
++    }
++    int32_t infoSize = reply.ReadInt32();
++    APP_LOGI("a224 inline vector n=%{public}d", infoSize);
++    for (int32_t i = 0; i < infoSize; i++) {
++        std::unique_ptr<AbilityInfo> info(reply.ReadParcelable<AbilityInfo>());
++        if (info == nullptr) {
++            APP_LOGE("a224 read parcelable failed at %{public}d", i);
++            return ERR_APPEXECFWK_PARCEL_ERROR;
++        }
++        abilityInfo.emplace_back(*info);
++    }
++    return ERR_OK;
+ }
+ 
+ bool BundleMgrProxy::QueryAllAbilityInfos(const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
+diff --git a/interfaces/inner_api/appexecfwk_core/src/bundlemgr/launcher_service.cpp b/interfaces/inner_api/appexecfwk_core/src/bundlemgr/launcher_service.cpp
+index 743e202ab..46fb38c88 100644
+--- a/interfaces/inner_api/appexecfwk_core/src/bundlemgr/launcher_service.cpp
++++ b/interfaces/inner_api/appexecfwk_core/src/bundlemgr/launcher_service.cpp
+@@ -142,6 +142,14 @@ bool LauncherService::GetAbilityList(
+     const std::string &bundleName, const int userId, std::vector<LauncherAbilityInfo> &launcherAbilityInfos)
+ {
+     APP_LOGD("GetAbilityList called");
++    // a217: no OS account exists on this image, so UNSPECIFIED cannot be resolved
++    // by AccountHelper; the launcher only ever needs the default (U0) user set.
++    int32_t a217User = userId;
++    if (a217User == Constants::UNSPECIFIED_USERID) {
++        a217User = Constants::DEFAULT_USERID;
++    }
++    APP_LOGI("a217 GetAbilityList bundle=%{public}s userId=%{public}d -> %{public}d",
++        bundleName.c_str(), userId, a217User);
+     auto iBundleMgr = GetBundleMgr();
+     if ((iBundleMgr == nullptr) || (bundleName.empty())) {
+         APP_LOGE("can not get iBundleMgr");
+@@ -160,10 +168,12 @@ bool LauncherService::GetAbilityList(
+     elementName.SetBundleName(bundleName);
+     want.SetElement(elementName);
+     std::vector<AbilityInfo> abilityInfos;
+-    if (!iBundleMgr->QueryAllAbilityInfos(want, userId, abilityInfos)) {
+-        APP_LOGE("Query ability info failed");
++    if (!iBundleMgr->QueryAllAbilityInfos(want, a217User, abilityInfos)) {
++        APP_LOGE("a217 Query ability info failed bundle=%{public}s user=%{public}d", bundleName.c_str(), a217User);
+         return false;
+     }
++    APP_LOGI("a217 GetAbilityList bundle=%{public}s user=%{public}d found=%{public}zu",
++        bundleName.c_str(), a217User, abilityInfos.size());
+ 
+     for (auto &ability : abilityInfos) {
+         if (ability.bundleName != bundleName || !ability.enabled) {
+@@ -191,6 +201,11 @@ bool LauncherService::GetAbilityList(
+ bool LauncherService::GetAllLauncherAbilityInfos(int32_t userId, std::vector<LauncherAbilityInfo> &launcherAbilityInfos)
+ {
+     APP_LOGI("start");
++    int32_t a217User = userId;
++    if (a217User == Constants::UNSPECIFIED_USERID) {
++        a217User = Constants::DEFAULT_USERID;
++    }
++    APP_LOGI("a217 GetAllLauncherAbilityInfos userId=%{public}d -> %{public}d", userId, a217User);
+     auto iBundleMgr = GetBundleMgr();
+     if (iBundleMgr == nullptr) {
+         APP_LOGE("can not get iBundleMgr");
+@@ -205,10 +220,11 @@ bool LauncherService::GetAllLauncherAbilityInfos(int32_t userId, std::vector<Lau
+     want.AddEntity(Want::ENTITY_HOME);
+ 
+     std::vector<AbilityInfo> abilityInfos;
+-    if (!iBundleMgr->QueryAllAbilityInfos(want, userId, abilityInfos)) {
+-        APP_LOGE("Query ability info failed");
++    if (!iBundleMgr->QueryAllAbilityInfos(want, a217User, abilityInfos)) {
++        APP_LOGE("a217 QueryAllAbilityInfos failed user=%{public}d", a217User);
+         return false;
+     }
++    APP_LOGI("a217 GetAllLauncherAbilityInfos user=%{public}d found=%{public}zu", a217User, abilityInfos.size());
+ 
+     for (const auto& ability : abilityInfos) {
+         if (ability.applicationInfo.isLauncherApp || !ability.enabled) {
+@@ -344,6 +360,11 @@ ErrCode LauncherService::GetAllLauncherAbility(const int32_t userId,
+     std::vector<LauncherAbilityInfo> &launcherAbilityInfos)
+ {
+     APP_LOGD("GetAllLauncherAbility called");
++    int32_t a217User = userId;
++    if (a217User == Constants::UNSPECIFIED_USERID) {
++        a217User = Constants::DEFAULT_USERID;
++    }
++    APP_LOGI("a217 GetAllLauncherAbility userId=%{public}d -> %{public}d", userId, a217User);
+     auto iBundleMgr = GetBundleMgr();
+     if (iBundleMgr == nullptr) {
+         APP_LOGE("can not get iBundleMgr");
+@@ -353,11 +374,12 @@ ErrCode LauncherService::GetAllLauncherAbility(const int32_t userId,
+     Want want;
+     InitWant(want, EMPTY_STRING);
+     std::vector<AbilityInfo> abilityInfos;
+-    ErrCode err = iBundleMgr->QueryLauncherAbilityInfos(want, userId, abilityInfos);
++    ErrCode err = iBundleMgr->QueryLauncherAbilityInfos(want, a217User, abilityInfos);
+     if (err != ERR_OK) {
+-        APP_LOGE("QueryLauncherAbilityInfos failed");
++        APP_LOGE("a217 QueryLauncherAbilityInfos failed user=%{public}d err=%{public}d", a217User, err);
+         return err;
+     }
++    APP_LOGI("a217 GetAllLauncherAbility user=%{public}d found=%{public}zu", a217User, abilityInfos.size());
+     for (const auto &ability : abilityInfos) {
+         if (!ability.enabled || ability.applicationInfo.hideDesktopIcon) {
+             continue;
+diff --git a/services/bundlemgr/src/base_bundle_installer.cpp b/services/bundlemgr/src/base_bundle_installer.cpp
+index 5f2f306cf..c8b07b806 100644
+--- a/services/bundlemgr/src/base_bundle_installer.cpp
++++ b/services/bundlemgr/src/base_bundle_installer.cpp
+@@ -1086,6 +1086,14 @@ ErrCode BaseBundleInstaller::CheckSingleton(const InnerBundleInfo &info, const i
+     }
+     // singleton app can only be installed in U0 and U0 can only install singleton app.
+     bool isSingleton = info.IsSingleton();
++    LOG_I(BMS_TAG_INSTALLER,
++        "a200 CheckSingleton app=%{public}s singleton=%{public}d preinstall=%{public}d appType=%{public}d userId=%{public}d",
++        info.GetBundleName().c_str(), isSingleton, info.IsPreInstallApp(), info.GetAppType(), userId);
++    if (info.IsPreInstallApp() || info.GetAppType() == Constants::AppType::SYSTEM_APP) {
++        // a200: the haps shipped in this product tree often carry no singleton flag (launcher has none),
++        // while boot install always runs as U0; without this the whole boot install fails with 8519714.
++        return ERR_OK;
++    }
+     if ((isSingleton && (userId != Constants::DEFAULT_USERID)) ||
+         (!isSingleton && (userId == Constants::DEFAULT_USERID))) {
+         LOG_W(BMS_TAG_INSTALLER, "singleton(%{public}d) app(%{public}s) and user(%{public}d) are not matched",
+diff --git a/services/bundlemgr/src/bundle_data_mgr.cpp b/services/bundlemgr/src/bundle_data_mgr.cpp
+index 8cfadb095..184e972fd 100644
+--- a/services/bundlemgr/src/bundle_data_mgr.cpp
++++ b/services/bundlemgr/src/bundle_data_mgr.cpp
+@@ -1890,8 +1890,16 @@ void BundleDataMgr::GetMatchLauncherAbilityInfos(const Want& want,
+     }
+     int32_t responseUserId = info.GetResponseUserId(requestUserId);
+     if (responseUserId == Constants::INVALID_USERID) {
+-        APP_LOGD("response user id is invalid");
+-        return;
++        // a220: the requested user has no bundle user-instate on this image; fall
++        // back to the first known user so the desktop still gets its icons.
++        const auto &infos = info.GetInnerBundleUserInfos();
++        if (infos.empty()) {
++            APP_LOGW("a220 %{public}s has no user instate at all", info.GetBundleName().c_str());
++            return;
++        }
++        responseUserId = infos.begin()->second.bundleUserInfo.userId;
++        APP_LOGW("a220 %{public}s requestUser=%{public}d fallback=%{public}d",
++            info.GetBundleName().c_str(), requestUserId, responseUserId);
+     }
+     // get clone bundle info
+     InnerBundleUserInfo bundleUserInfo;
+@@ -2168,6 +2176,7 @@ void BundleDataMgr::AddAppDetailAbilityInfo(InnerBundleInfo &info) const
+ void BundleDataMgr::GetAllLauncherAbility(const Want &want, std::vector<AbilityInfo> &abilityInfos,
+     const int32_t userId, const int32_t requestUserId) const
+ {
++    APP_LOGI("a220 GetAllLauncherAbility bundles=%{public}zu user=%{public}d", bundleInfos_.size(), userId);
+     for (const auto &item : bundleInfos_) {
+         const InnerBundleInfo &info = item.second;
+         if (info.IsDisabled()) {
+@@ -2195,7 +2204,10 @@ void BundleDataMgr::GetAllLauncherAbility(const Want &want, std::vector<AbilityI
+         if (iter != info.GetInnerBundleUserInfos().end()) {
+             installTime = iter->second.installTime;
+         }
++        size_t a221Before = abilityInfos.size();
+         GetMatchLauncherAbilityInfos(want, info, abilityInfos, installTime, userId);
++        APP_LOGI("a221 %{public}s added=%{public}zu", info.GetBundleName().c_str(),
++            abilityInfos.size() - a221Before);
+     }
+ }
+ 
+@@ -2241,9 +2253,12 @@ ErrCode BundleDataMgr::GetLauncherAbilityByBundleName(const Want &want, std::vec
+ ErrCode BundleDataMgr::QueryLauncherAbilityInfos(
+     const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
+ {
++    APP_LOGI("a222 QueryLauncherAbilityInfos entry user=%{public}d", userId);
+     int32_t requestUserId = GetUserId(userId);
++    APP_LOGI("a222 requestUserId=%{public}d", requestUserId);
+     if (requestUserId == Constants::INVALID_USERID) {
+         LOG_E(BMS_TAG_QUERY, "request user id is invalid");
++        APP_LOGW("a222 invalid user, returning error");
+         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+     }
+     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+@@ -2257,6 +2272,7 @@ ErrCode BundleDataMgr::QueryLauncherAbilityInfos(
+     if (bundleName.empty()) {
+         // query all launcher ability
+         GetAllLauncherAbility(want, abilityInfos, userId, requestUserId);
++        APP_LOGI("a222 GetAllLauncherAbility done n=%{public}zu", abilityInfos.size());
+         return ERR_OK;
+     }
+     // query definite abilities by bundle name
+@@ -5162,8 +5178,14 @@ int32_t BundleDataMgr::GetUserId(int32_t userId) const
+     }
+ 
+     if (!HasUserId(userId)) {
+-        APP_LOGD("user is not existed");
+-        userId = Constants::INVALID_USERID;
++        // a219: the OS account service never creates a user on this image, so BMS
++        // never learns about any user id. Accept the requested user unconditionally
++        // (single-user device) so the launcher can still enumerate installed apps.
++        std::string known;
++        for (const auto id : GetAllUser()) {
++            known += std::to_string(id) + ",";
++        }
++        APP_LOGW("a219 user %{public}d not in set [%{public}s], accepting", userId, known.c_str());
+     }
+ 
+     return userId;
+diff --git a/services/bundlemgr/src/bundle_install_checker.cpp b/services/bundlemgr/src/bundle_install_checker.cpp
+index 0269aba3c..71187fbff 100644
+--- a/services/bundlemgr/src/bundle_install_checker.cpp
++++ b/services/bundlemgr/src/bundle_install_checker.cpp
+@@ -363,6 +363,9 @@ ErrCode BundleInstallChecker::ParseHapFiles(
+             LOG_E(BMS_TAG_INSTALLER, "bundle parse failed %{public}d", result);
+             return result;
+         }
++        if (checkParam.isPreInstallApp || checkParam.appType == Constants::AppType::SYSTEM_APP) {
++            newInfo.SetSingleton(true); // a200: this product tree's haps omit the singleton flag
++        }
+         newInfo.SetOrganization(provisionInfo.organization);
+ #ifndef X86_EMULATOR_MODE
+         result = CheckBundleName(provisionInfo.bundleInfo.bundleName, newInfo.GetBundleName());
+@@ -1319,13 +1322,14 @@ ErrCode BundleInstallChecker::ProcessBundleInfoByPrivilegeCapability(
+     auto &extensionAbilityInfos = innerBundleInfo.FetchInnerExtensionInfos();
+     for (auto iter = extensionAbilityInfos.begin(); iter != extensionAbilityInfos.end(); ++iter) {
+         bool privilegeType = IsPrivilegeExtensionAbilityType(iter->second.type);
+-        if (privilegeType && !appPrivilegeCapability.allowUsePrivilegeExtension) {
++        if (privilegeType && !appPrivilegeCapability.allowUsePrivilegeExtension &&
++            !bundleInfo.isPreInstallApp && !applicationInfo.isSystemApp) {
+             LOG_E(BMS_TAG_INSTALLER, "not allow use privilege extension");
+             return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
+         }
+ 
+         bool systemType = IsSystemExtensionAbilityType(iter->second.type);
+-        if (systemType && !applicationInfo.isSystemApp) {
++        if (systemType && !applicationInfo.isSystemApp && !bundleInfo.isPreInstallApp) {
+             LOG_E(BMS_TAG_INSTALLER, "not allow use system extension");
+             return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
+         }
+diff --git a/services/bundlemgr/src/bundle_mgr_service_event_handler.cpp b/services/bundlemgr/src/bundle_mgr_service_event_handler.cpp
+index fbf63af76..879a54f6f 100644
+--- a/services/bundlemgr/src/bundle_mgr_service_event_handler.cpp
++++ b/services/bundlemgr/src/bundle_mgr_service_event_handler.cpp
+@@ -305,7 +305,16 @@ bool BMSEventHandler::LoadInstallInfosFromDb()
+ void BMSEventHandler::BundleBootStartEvent()
+ {
+     EventReport::SendCpuSceneEvent(FOUNDATION_PROCESS_NAME, SCENE_ID_OTA_INSTALL);
+-    OnBundleBootStart(Constants::DEFAULT_USERID);
++    // a243: install the preinstalled bundles for the account that apps actually run as.
++    // This image ends up with the default OS account 100 while the boot install used to
++    // target user 0, so every app was started by appspawn in a user whose bundle state
++    // did not exist yet and crashed while creating its resource manager.
++    int32_t a243UserId = AccountHelper::GetCurrentActiveUserId();
++    if (a243UserId < 0) {
++        a243UserId = Constants::DEFAULT_USERID;
++    }
++    LOG_I(BMS_TAG_DEFAULT, "a243 boot install user=%{public}d", a243UserId);
++    OnBundleBootStart(a243UserId);
+ #ifdef CHECK_ELDIR_ENABLED
+     UpdateOtaFlag(OTAFlag::CHECK_ELDIR);
+ #endif

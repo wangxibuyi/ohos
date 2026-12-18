@@ -1,0 +1,13 @@
+diff --git a/framework/innerkitsimpl/data/preset_type_descriptors.cpp b/framework/innerkitsimpl/data/preset_type_descriptors.cpp
+index 7452e5f..f70cc2a 100644
+--- a/framework/innerkitsimpl/data/preset_type_descriptors.cpp
++++ b/framework/innerkitsimpl/data/preset_type_descriptors.cpp
+@@ -40,6 +40,8 @@ std::vector<TypeDescriptorCfg> &PresetTypeDescriptors::GetPresetTypes()
+ 
+ void PresetTypeDescriptors::InitDescriptors()
+ {
++    // A12: neutralize InitDescriptors (avoid SIGSEGV in libutd_client on this image)
++    return;
+     typeDescriptors_ = {
+         {"general.entity",
+          {},

@@ -37,6 +37,7 @@
 
 ```
 README.md              本文件（项目介绍 + 已完成/未完成项目）
+BUILD.md               构建说明（内核 / boot 镜像 / OHOS 补丁的复现步骤）
 LICENSE                MIT
 docs/                  实验日志
   VULKAN_PROGRESS.md   图形 / 显示 / GPU 的完整实验日志
@@ -49,6 +50,10 @@ src/
                        r356_dsi/、r357_display/、disp2_src/（面板 NT36672A、DSI 控制器等源码）、
                        splash/（开机动画与 fb 合成器 desk/splash 源码）
   boot/                ohos_splashprep.sh（开机配置/自愈/调频脚本，最终版）、release_accept_v4.sh（验收脚本）
+build/                 构建材料：pack_boot.py（boot 镜像打包）、cmdline.txt
+dt/                    设备树源：violet-wcn3990.dts（wcn3990 WiFi 节点）
+kernel/                内核构建材料：config/violet-6.6.config、patches/violet-kernel-6.6.patch
+ohos-patches/          OHOS 用户态补丁（各仓 diff，核心：graphic_2d / graphic_surface / window_manager / skia）
 ```
 
 > 说明：按“只保留最终源码 + 实验日志”的要求整理——中间过程的部署/调试工具、测试输出、截图、旧版本

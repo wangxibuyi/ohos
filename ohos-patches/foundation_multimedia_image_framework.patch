@@ -1,0 +1,30 @@
+diff --git a/plugins/common/libs/image/libextplugin/include/ext_decoder.h b/plugins/common/libs/image/libextplugin/include/ext_decoder.h
+index d68c1475..a3d32e90 100644
+--- a/plugins/common/libs/image/libextplugin/include/ext_decoder.h
++++ b/plugins/common/libs/image/libextplugin/include/ext_decoder.h
+@@ -22,8 +22,10 @@
+ #include "abs_image_decoder.h"
+ #if !defined(IOS_PLATFORM) && !defined(ANDROID_PLATFORM)
+ #include "display_type.h"
++#ifdef JPEG_HW_DECODE_ENABLE
+ #include "hardware/jpeg_hw_decoder.h"
+ #endif
++#endif
+ #include "ext_stream.h"
+ #include "exif_info.h"
+ #include "include/codec/SkCodec.h"
+diff --git a/plugins/common/libs/image/libextplugin/src/ext_decoder.cpp b/plugins/common/libs/image/libextplugin/src/ext_decoder.cpp
+index 14c9357f..7ae15960 100644
+--- a/plugins/common/libs/image/libextplugin/src/ext_decoder.cpp
++++ b/plugins/common/libs/image/libextplugin/src/ext_decoder.cpp
+@@ -98,8 +98,10 @@ namespace OHOS {
+ namespace ImagePlugin {
+ using namespace Media;
+ #if !defined(IOS_PLATFORM) && !defined(ANDROID_PLATFORM)
++#ifdef JPEG_HW_DECODE_ENABLE
+ using namespace OHOS::HDI::Base;
+ #endif
++#endif
+ using namespace std;
+ const static string DEFAULT_EXIF_VALUE = "default_exif_value";
+ const static string CODEC_INITED_KEY = "CodecInited";

@@ -1,0 +1,34 @@
+diff --git a/ressched/etc/init/resource_schedule_service.cfg b/ressched/etc/init/resource_schedule_service.cfg
+index 3d4cf38d..4487e41b 100644
+--- a/ressched/etc/init/resource_schedule_service.cfg
++++ b/ressched/etc/init/resource_schedule_service.cfg
+@@ -166,6 +166,7 @@
+         {
+             "name" : "pin_auth_host",
+             "path" : ["/vendor/bin/hdf_devhost"],
++            "disabled" : true,
+             "writepid" : [
+                 "/dev/cpuset/foreground/cgroup.procs",
+                 "/dev/cpu/foreground/cgroup.procs",
+diff --git a/ressched/sched_controller/observer/src/observer_manager.cpp b/ressched/sched_controller/observer/src/observer_manager.cpp
+index 848cd206..9aea2e2a 100644
+--- a/ressched/sched_controller/observer/src/observer_manager.cpp
++++ b/ressched/sched_controller/observer/src/observer_manager.cpp
+@@ -83,7 +83,7 @@ void ObserverManager::InitObserverCbMap()
+         { ABILITY_MGR_SERVICE_ID, [](std::shared_ptr<ObserverManager> mgr) { mgr->InitConnectionSubscriber(); }},
+         { DISTRIBUTED_KV_DATA_SERVICE_ABILITY_ID, [](std::shared_ptr<ObserverManager> mgr) {
+             mgr->InitDataShareObserver(); }},
+-#ifndef RESOURCE_REQUEST_REQUEST
++#ifdef RESSCHED_REQUEST_REQUEST
+         { DOWNLOAD_SERVICE_ID, [](std::shared_ptr<ObserverManager> mgr) { mgr->InitDownloadUploadObserver(); }},
+ #endif
+ #ifdef RESSCHED_MULTIMEDIA_AV_SESSION_ENABLE
+@@ -106,7 +106,7 @@ void ObserverManager::InitObserverCbMap()
+         { ABILITY_MGR_SERVICE_ID, [](std::shared_ptr<ObserverManager> mgr) { mgr->DisableConnectionSubscriber(); }},
+         { DISTRIBUTED_KV_DATA_SERVICE_ABILITY_ID, [](std::shared_ptr<ObserverManager> mgr) {
+             mgr->DisableDataShareObserver(); }},
+-#ifndef RESOURCE_REQUEST_REQUEST
++#ifdef RESSCHED_REQUEST_REQUEST
+         { DOWNLOAD_SERVICE_ID, [](std::shared_ptr<ObserverManager> mgr) { mgr->DisableDownloadUploadObserver(); }},
+ #endif
+ #ifdef RESSCHED_MULTIMEDIA_AV_SESSION_ENABLE

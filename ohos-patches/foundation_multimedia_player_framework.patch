@@ -1,0 +1,12 @@
+diff --git a/services/services/BUILD.gn b/services/services/BUILD.gn
+index 9761b918c..d896cef52 100644
+--- a/services/services/BUILD.gn
++++ b/services/services/BUILD.gn
+@@ -263,6 +263,7 @@ ohos_shared_library("media_service") {
+       "graphic_surface:sync_fence",
+       "relational_store:native_rdb",
+       "window_manager:libdm",
++      "samgr:samgr_proxy",
+     ]
+   }
+ 

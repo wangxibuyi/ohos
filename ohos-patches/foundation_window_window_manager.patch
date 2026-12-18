@@ -1,0 +1,639 @@
+diff --git a/dmserver/BUILD.gn b/dmserver/BUILD.gn
+index 4d74bf604..a8bc93ea1 100644
+--- a/dmserver/BUILD.gn
++++ b/dmserver/BUILD.gn
+@@ -93,7 +93,7 @@ ohos_shared_library("libdms") {
+   }
+ 
+   if (defined(global_parts_info) &&
+-      defined(global_parts_info.resourceschedule_soc_perf)) {
++      defined(global_parts_info.resourceschedule_resource_schedule_service)) {
+     external_deps += [ "soc_perf:socperf_client" ]
+     defines += [ "SOC_PERF_ENABLE" ]
+   }
+diff --git a/window_scene/interfaces/kits/napi/scene_session_manager/BUILD.gn b/window_scene/interfaces/kits/napi/scene_session_manager/BUILD.gn
+index 98ce641ac..32484faca 100644
+--- a/window_scene/interfaces/kits/napi/scene_session_manager/BUILD.gn
++++ b/window_scene/interfaces/kits/napi/scene_session_manager/BUILD.gn
+@@ -73,7 +73,7 @@ ohos_shared_library("scenesessionmanager_napi") {
+ 
+   defines = []
+   if (defined(global_parts_info) &&
+-      defined(global_parts_info.resourceschedule_soc_perf)) {
++      defined(global_parts_info.resourceschedule_resource_schedule_service)) {
+     external_deps += [ "soc_perf:socperf_client" ]
+     defines += [ "SOC_PERF_ENABLE" ]
+   }
+diff --git a/window_scene/session/host/include/scene_session.h b/window_scene/session/host/include/scene_session.h
+index 3f98dd2b5..b95f25b94 100644
+--- a/window_scene/session/host/include/scene_session.h
++++ b/window_scene/session/host/include/scene_session.h
+@@ -487,7 +487,9 @@ public:
+     bool IsTemporarilyShowWhenLocked() const;
+     void SetTemporarilyShowWhenLocked(bool isTemporarilyShowWhenLocked);
+ 
++#ifdef POWER_MANAGER_ENABLE
+     std::shared_ptr<PowerMgr::RunningLock> keepScreenLock_;
++#endif
+ 
+     static const wptr<SceneSession> GetEnterWindow();
+     static void ClearEnterWindow();
+diff --git a/window_scene/session/host/src/move_drag_controller.cpp b/window_scene/session/host/src/move_drag_controller.cpp
+index bf7695b0d..dcd05a6bd 100644
+--- a/window_scene/session/host/src/move_drag_controller.cpp
++++ b/window_scene/session/host/src/move_drag_controller.cpp
+@@ -72,7 +72,9 @@ void MoveDragController::SetStartMoveFlag(bool flag)
+     }
+     NotifyWindowInputPidChange(flag);
+     isStartMove_ = flag;
++#ifdef RES_SCHED_ENABLE
+     ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_MOVE_WINDOW, flag);
++#endif
+     WLOGFI("SetStartMoveFlag, isStartMove_: %{public}d id:%{public}d", isStartMove_, persistentId_);
+ }
+ 
+@@ -312,7 +314,9 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
+                 return false;
+             }
+             reason = SizeChangeReason::DRAG_START;
++#ifdef RES_SCHED_ENABLE
+             ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, true);
++#endif
+             break;
+         }
+         case MMI::PointerEvent::POINTER_ACTION_MOVE: {
+@@ -325,7 +329,9 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
+             reason = SizeChangeReason::DRAG_END;
+             isStartDrag_ = false;
+             hasPointDown_ = false;
++#ifdef RES_SCHED_ENABLE
+             ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, false);
++#endif
+             NotifyWindowInputPidChange(isStartDrag_);
+             break;
+         }
+diff --git a/window_scene/session/host/src/scene_session.cpp b/window_scene/session/host/src/scene_session.cpp
+index 1a0679c91..705e8b3bd 100644
+--- a/window_scene/session/host/src/scene_session.cpp
++++ b/window_scene/session/host/src/scene_session.cpp
+@@ -26,6 +26,7 @@
+ #endif // IMF_ENABLE
+ #include <ipc_skeleton.h>
+ #include <pointer_event.h>
++#include <key_event.h>
+ #include <transaction/rs_sync_transaction_controller.h>
+ #include <transaction/rs_transaction.h>
+ #include <ui/rs_surface_node.h>
+@@ -47,7 +48,9 @@
+ #include "window_helper.h"
+ #include "window_manager_hilog.h"
+ #include "wm_math.h"
++#ifdef POWER_MANAGER_ENABLE
+ #include <running_lock.h>
++#endif
+ #include "screen_manager.h"
+ #include "screen.h"
+ #include "singleton_container.h"
+diff --git a/window_scene/session_manager/BUILD.gn b/window_scene/session_manager/BUILD.gn
+index db1c0dd2d..52cade855 100644
+--- a/window_scene/session_manager/BUILD.gn
++++ b/window_scene/session_manager/BUILD.gn
+@@ -153,7 +153,7 @@ ohos_shared_library("scene_session_manager") {
+   }
+ 
+   if (defined(global_parts_info) &&
+-      defined(global_parts_info.resourceschedule_soc_perf)) {
++      defined(global_parts_info.resourceschedule_resource_schedule_service)) {
+     external_deps += [ "resource_schedule_service:ressched_client" ]
+     defines += [ "RES_SCHED_ENABLE" ]
+   }
+diff --git a/window_scene/session_manager/src/fold_screen_controller/dual_display_fold_policy.cpp b/window_scene/session_manager/src/fold_screen_controller/dual_display_fold_policy.cpp
+index ebc079f1e..b642445a0 100644
+--- a/window_scene/session_manager/src/fold_screen_controller/dual_display_fold_policy.cpp
++++ b/window_scene/session_manager/src/fold_screen_controller/dual_display_fold_policy.cpp
+@@ -16,7 +16,9 @@
+ #include "fold_screen_controller/dual_display_fold_policy.h"
+ #include <hisysevent.h>
+ #include <hitrace_meter.h>
++#ifdef POWER_MANAGER_ENABLE
+ #include <power_mgr_client.h>
++#endif
+ #include <transaction/rs_interfaces.h>
+ #include "dm_common.h"
+ #include "session/screen/include/screen_session.h"
+@@ -166,7 +168,11 @@ void DualDisplayFoldPolicy::SendSensorResult(FoldStatus foldStatus)
+ {
+     TLOGI(WmsLogTag::DMS, "SendSensorResult FoldStatus: %{public}d", foldStatus);
+     FoldDisplayMode displayMode = GetModeMatchStatus();
++#ifdef POWER_MANAGER_ENABLE
+     bool isScreenOn = PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn();
++#else
++    bool isScreenOn = true;
++#endif
+     if (currentDisplayMode_ == FoldDisplayMode::COORDINATION && isScreenOn &&
+         displayMode == FoldDisplayMode::MAIN) {
+         TLOGI(WmsLogTag::DMS, "CurrentDisplayMode is coordination, HalfFold no need to change displaympde");
+@@ -284,7 +290,11 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeInner(sptr<ScreenSession> scr
+     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE, tp.c_str());
+ #endif
+     ReportFoldStatusChangeBegin((int32_t)SCREEN_ID_MAIN, (int32_t)SCREEN_ID_SUB);
++#ifdef POWER_MANAGER_ENABLE
+     bool isScreenOn = PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn();
++#else
++    bool isScreenOn = true;
++#endif
+     TLOGI(WmsLogTag::DMS, "ChangeScreenDisplayModeInner, isScreenOn= %{public}d", isScreenOn);
+     auto taskScreenOff = [=] {
+         TLOGI(WmsLogTag::DMS, "ChangeScreenDisplayMode: off screenId: %{public}" PRIu64 "", offScreenId);
+@@ -303,7 +313,9 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeInner(sptr<ScreenSession> scr
+             ScreenSessionManager::GetInstance().SetKeyguardDrawnDoneFlag(false);
+             ScreenSessionManager::GetInstance().SetScreenPowerForFold(ScreenPowerStatus::POWER_STATUS_ON);
+         } else {
++#ifdef POWER_MANAGER_ENABLE
+             PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
++#endif
+         }
+         SetdisplayModeChangeStatus(false);
+     };
+@@ -317,7 +329,11 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeToCoordination()
+     #ifdef TP_FEATURE_ENABLE
+     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE, MAIN_TP.c_str());
+     #endif
++#ifdef POWER_MANAGER_ENABLE
+     bool isScreenOn = PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn();
++#else
++    bool isScreenOn = true;
++#endif
+     TLOGI(WmsLogTag::DMS, "ChangeScreenDisplayModeToCoordination, isScreenOn= %{public}d", isScreenOn);
+     // on main screen
+     auto taskScreenOnMain = [=] {
+@@ -328,7 +344,9 @@ void DualDisplayFoldPolicy::ChangeScreenDisplayModeToCoordination()
+             ScreenSessionManager::GetInstance().SetScreenPower(ScreenPowerStatus::POWER_STATUS_ON,
+                 PowerStateChangeReason::STATE_CHANGE_REASON_DISPLAY_SWITCH);
+         } else {
++#ifdef POWER_MANAGER_ENABLE
+             PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
++#endif
+         }
+         SetdisplayModeChangeStatus(false);
+     };
+diff --git a/window_scene/session_manager/src/fold_screen_controller/secondary_display_fold_policy.cpp b/window_scene/session_manager/src/fold_screen_controller/secondary_display_fold_policy.cpp
+index d7d000057..a497eaf2d 100644
+--- a/window_scene/session_manager/src/fold_screen_controller/secondary_display_fold_policy.cpp
++++ b/window_scene/session_manager/src/fold_screen_controller/secondary_display_fold_policy.cpp
+@@ -206,7 +206,9 @@ void SecondaryDisplayFoldPolicy::ChangeSuperScreenDisplayMode(sptr<ScreenSession
+     }
+     auto taskScreenOnFullOn = [=] {
+         screenId_ = SCREEN_ID_FULL;
++        #ifdef POWER_MANAGER_ENABLE
+         PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
++        #endif
+         SetdisplayModeChangeStatus(false);
+     };
+     screenPowerTaskScheduler_->PostAsyncTask(taskScreenOnFullOn, "screenOnFullOnTask");
+diff --git a/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/dual_display_sensor_fold_state_manager.cpp b/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/dual_display_sensor_fold_state_manager.cpp
+index a4776c80c..26bc4847f 100644
+--- a/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/dual_display_sensor_fold_state_manager.cpp
++++ b/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/dual_display_sensor_fold_state_manager.cpp
+@@ -21,6 +21,7 @@
+ #include <string>
+ #include <utility>
+ #include <vector>
++#include "singleton.h"
+ 
+ #include "app_mgr_client.h"
+ #include "app_service_manager.h"
+@@ -94,8 +95,11 @@ void DualDisplaySensorFoldStateManager::HandleAngleChange(float angle, int hall,
+ void DualDisplaySensorFoldStateManager::HandleHallChange(float angle, int hall,
+     sptr<FoldScreenPolicy> foldScreenPolicy)
+ {
+-    if (applicationStateObserver_ != nullptr && hall == HALL_THRESHOLD
+-        && PowerMgr::PowerMgrClient::GetInstance().IsScreenOn()) {
++    bool isScreenOn = true;
++#ifdef POWER_MANAGER_ENABLE
++    isScreenOn = PowerMgr::PowerMgrClient::GetInstance().IsScreenOn();
++#endif
++    if (applicationStateObserver_ != nullptr && hall == HALL_THRESHOLD && isScreenOn) {
+         if (std::count(hallSwitchPackageNameList_.begin(), hallSwitchPackageNameList_.end(),
+             applicationStateObserver_->GetForegroundApp())) {
+             isHallSwitchApp_ = false;
+diff --git a/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/secondary_display_sensor_fold_state_manager.cpp b/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/secondary_display_sensor_fold_state_manager.cpp
+index 96566d270..477400d14 100644
+--- a/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/secondary_display_sensor_fold_state_manager.cpp
++++ b/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/secondary_display_sensor_fold_state_manager.cpp
+@@ -82,7 +82,10 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldState(const std::v
+         FoldScreenStateInternel::TransVec2Str(halls, "hall").c_str());
+ 
+     FoldStatus state = FoldStatus::UNKNOWN;
+-    bool isPowerOn = PowerMgr::PowerMgrClient::GetInstance().IsScreenOn();
++    bool isPowerOn = true;
++#ifdef POWER_MANAGER_ENABLE
++    isPowerOn = PowerMgr::PowerMgrClient::GetInstance().IsScreenOn();
++#endif
+     if (angles.size() != ANGLES_AXIS_SIZE || halls.size() != HALLS_AXIS_SIZE) {
+         TLOGE(WmsLogTag::DMS, "angles or halls size is not right, angles size %{public}zu, halls size %{public}zu",
+             angles.size(), halls.size());
+diff --git a/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/sensor_fold_state_manager.cpp b/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/sensor_fold_state_manager.cpp
+index e32f5cb45..27cad8515 100644
+--- a/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/sensor_fold_state_manager.cpp
++++ b/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/sensor_fold_state_manager.cpp
+@@ -61,7 +61,9 @@ void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, float angl
+     }
+     WLOGFI("current state: %{public}d, next state: %{public}d.", mState_, nextState);
+     ReportNotifyFoldStatusChange((int32_t)mState_, (int32_t)nextState, angle);
++    #ifdef POWER_MANAGER_ENABLE
+     PowerMgr::PowerMgrClient::GetInstance().RefreshActivity();
++    #endif
+ 
+     NotifyReportFoldStatusToScb(mState_, nextState, angle);
+ 
+@@ -89,7 +91,9 @@ void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, const std:
+     }
+     WLOGFI("current state: %{public}d, next state: %{public}d.", mState_, nextState);
+     ReportNotifyFoldStatusChange(static_cast<int32_t>(mState_), static_cast<int32_t>(nextState), angles);
++    #ifdef POWER_MANAGER_ENABLE
+     PowerMgr::PowerMgrClient::GetInstance().RefreshActivity();
++    #endif
+ 
+     NotifyReportFoldStatusToScb(mState_, nextState, angles);
+ 
+diff --git a/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/single_display_sensor_pocket_fold_state_manager.cpp b/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/single_display_sensor_pocket_fold_state_manager.cpp
+index 38d9d8df2..4e70893c6 100644
+--- a/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/single_display_sensor_pocket_fold_state_manager.cpp
++++ b/window_scene/session_manager/src/fold_screen_controller/sensor_fold_state_manager/single_display_sensor_pocket_fold_state_manager.cpp
+@@ -15,6 +15,7 @@
+ 
+ #include <parameters.h>
+ #include <hisysevent.h>
++#include "singleton.h"
+ 
+ #include "fold_screen_controller/fold_screen_policy.h"
+ #include "fold_screen_controller/sensor_fold_state_manager/single_display_sensor_pocket_fold_state_manager.h"
+@@ -91,7 +92,9 @@ void SingleDisplaySensorPocketFoldStateManager::HandleHallChange(float angle, in
+         HandleSensorChange(FoldStatus::FOLDED, angle, foldScreenPolicy);
+         SetCameraRotationStatusChange(angle, hall);
+         if (hall == HALL_THRESHOLD) {
++            #ifdef POWER_MANAGER_ENABLE
+             PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
++            #endif
+         }
+         return;
+     }
+diff --git a/window_scene/session_manager/src/fold_screen_controller/single_display_fold_policy.cpp b/window_scene/session_manager/src/fold_screen_controller/single_display_fold_policy.cpp
+index 1c91f861a..3ededc962 100644
+--- a/window_scene/session_manager/src/fold_screen_controller/single_display_fold_policy.cpp
++++ b/window_scene/session_manager/src/fold_screen_controller/single_display_fold_policy.cpp
+@@ -293,7 +293,12 @@ void SingleDisplayFoldPolicy::ChangeScreenDisplayModeToMain(sptr<ScreenSession>
+     #ifdef TP_FEATURE_ENABLE
+     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE, MAIN_TP.c_str());
+     #endif
+-    if (PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn()) {
++#ifdef POWER_MANAGER_ENABLE
++    bool isFoldScreenOn = PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn();
++#else
++    bool isFoldScreenOn = true;
++#endif
++    if (isFoldScreenOn) {
+         TLOGI(WmsLogTag::DMS, "IsFoldScreenOn is true, begin.");
+         ChangeScreenDisplayModeToMainWhenFoldScreenOn(screenSession);
+     } else { // When the screen is off and folded, it is not powered on
+@@ -344,7 +349,9 @@ void SingleDisplayFoldPolicy::ChangeScreenDisplayModeToFullWhenFoldScreenOff(spt
+             RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE_POWER_CTRL, FULL_TP_OFF.c_str());
+ #endif
+         } else {
++            #ifdef POWER_MANAGER_ENABLE
+             PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
++            #endif
+         }
+         SetdisplayModeChangeStatus(false);
+     };
+@@ -363,7 +370,12 @@ void SingleDisplayFoldPolicy::ChangeScreenDisplayModeToFull(sptr<ScreenSession>
+     #ifdef TP_FEATURE_ENABLE
+     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE, FULL_TP.c_str());
+     #endif
+-    if (PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn()) {
++#ifdef POWER_MANAGER_ENABLE
++    bool isFoldScreenOn = PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn();
++#else
++    bool isFoldScreenOn = true;
++#endif
++    if (isFoldScreenOn) {
+         ChangeScreenDisplayModeToFullWhenFoldScreenOn(screenSession);
+     } else { //AOD scene
+         if (ScreenSessionManager::GetInstance().TryToCancelScreenOff()) {
+diff --git a/window_scene/session_manager/src/fold_screen_controller/single_display_pocket_fold_policy.cpp b/window_scene/session_manager/src/fold_screen_controller/single_display_pocket_fold_policy.cpp
+index 7423ab921..fcead014a 100644
+--- a/window_scene/session_manager/src/fold_screen_controller/single_display_pocket_fold_policy.cpp
++++ b/window_scene/session_manager/src/fold_screen_controller/single_display_pocket_fold_policy.cpp
+@@ -303,7 +303,9 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeToMainWhenFoldScreenO
+         RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE_POWER_CTRL, MAIN_TP_OFF.c_str());
+ #endif
+         if (ifTentMode) {
++            #ifdef POWER_MANAGER_ENABLE
+             PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
++            #endif
+         }
+         SetdisplayModeChangeStatus(false);
+     };
+@@ -323,7 +325,12 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeToMain(sptr<ScreenSes
+     #ifdef TP_FEATURE_ENABLE
+     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE, MAIN_TP.c_str());
+     #endif
+-    if (PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn()) {
++#ifdef POWER_MANAGER_ENABLE
++    bool isFoldScreenOn = PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn();
++#else
++    bool isFoldScreenOn = true;
++#endif
++    if (isFoldScreenOn) {
+         ChangeScreenDisplayModeToMainWhenFoldScreenOn(screenSession);
+     } else { // When the screen is off and folded, it is not powered on
+         ScreenSessionManager::GetInstance().ForceSkipScreenOffAnimation();
+@@ -373,7 +380,9 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeToFullWhenFoldScreenO
+             RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE_POWER_CTRL, FULL_TP_OFF.c_str());
+ #endif
+         } else {
++            #ifdef POWER_MANAGER_ENABLE
+             PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
++            #endif
+         }
+         SetdisplayModeChangeStatus(false);
+     };
+@@ -394,7 +403,12 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeToFull(sptr<ScreenSes
+ #ifdef TP_FEATURE_ENABLE
+     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE, FULL_TP.c_str());
+ #endif
+-    if (PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn()) {
++#ifdef POWER_MANAGER_ENABLE
++    bool isFoldScreenOn = PowerMgr::PowerMgrClient::GetInstance().IsFoldScreenOn();
++#else
++    bool isFoldScreenOn = true;
++#endif
++    if (isFoldScreenOn) {
+         ChangeScreenDisplayModeToFullWhenFoldScreenOn(screenSession);
+     } else { //AOD scene
+         if (ScreenSessionManager::GetInstance().TryToCancelScreenOff()) {
+@@ -480,7 +494,9 @@ void SingleDisplayPocketFoldPolicy::ChangeOnTentMode(FoldStatus currentState)
+     } else if (currentState == FoldStatus::FOLDED) {
+         RSInterfaces::GetInstance().SetScreenPowerStatus(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_OFF);
+         ChangeScreenDisplayMode(FoldDisplayMode::MAIN);
++        #ifdef POWER_MANAGER_ENABLE
+         PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
++        #endif
+     } else {
+         TLOGE(WmsLogTag::DMS, "current state:%{public}d invalid", currentState);
+     }
+@@ -488,7 +504,9 @@ void SingleDisplayPocketFoldPolicy::ChangeOnTentMode(FoldStatus currentState)
+ 
+ void SingleDisplayPocketFoldPolicy::ChangeOffTentMode()
+ {
++    #ifdef POWER_MANAGER_ENABLE
+     PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
++    #endif
+     FoldDisplayMode displayMode = GetModeMatchStatus();
+     ChangeScreenDisplayMode(displayMode);
+ }
+@@ -534,7 +552,9 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeToCoordination()
+         ScreenSessionManager::GetInstance().SetKeyguardDrawnDoneFlag(false);
+         ScreenSessionManager::GetInstance().SetScreenPowerForFold(SCREEN_ID_MAIN,
+             ScreenPowerStatus::POWER_STATUS_ON);
++        #ifdef POWER_MANAGER_ENABLE
+         PowerMgr::PowerMgrClient::GetInstance().RefreshActivity();
++        #endif
+     };
+     screenPowerTaskScheduler_->PostAsyncTask(taskScreenOnMainOn, "ScreenToCoordinationTask");
+     AddOrRemoveDisplayNodeToTree(SCREEN_ID_MAIN, ADD_DISPLAY_NODE);
+diff --git a/window_scene/session_manager/src/scene_session_manager.cpp b/window_scene/session_manager/src/scene_session_manager.cpp
+index 9b2d4d19f..033812400 100644
+--- a/window_scene/session_manager/src/scene_session_manager.cpp
++++ b/window_scene/session_manager/src/scene_session_manager.cpp
+@@ -63,7 +63,9 @@
+ #include "perform_reporter.h"
+ #include "anr_manager.h"
+ #include "dms_reporter.h"
++#ifdef RES_SCHED_ENABLE
+ #include "res_sched_client.h"
++#endif
+ #include "anomaly_detection.h"
+ #include "session/host/include/ability_info_manager.h"
+ 
+@@ -2393,7 +2395,7 @@ void SceneSessionManager::InitSnapshotCache()
+     if (SNAPSHOT_CACHE_CAPACITY_MAP.find(uiType) != SNAPSHOT_CACHE_CAPACITY_MAP.end()) {
+         snapshotCapacity_ = SNAPSHOT_CACHE_CAPACITY_MAP.at(systemConfig_.uiType_);
+     }
+-    TLOGI(WmsLogTag::WMS_PATTERN, "type: %{public}s, capacity: %{public}u",
++    TLOGI(WmsLogTag::WMS_PATTERN, "type: %{public}s, capacity: %{public}zu",
+         systemConfig_.uiType_.c_str(), snapshotCapacity_);
+     snapshotLRUCache_ = std::make_unique<LRUCache>(snapshotCapacity_);
+ }
+@@ -4328,7 +4330,9 @@ void SceneSessionManager::PostBrightnessTask(float brightness)
+     if (std::fabs(brightness - UNDEFINED_BRIGHTNESS) < std::numeric_limits<float>::min()) {
+         if (!isPC) {
+             auto task = [] {
++                #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
+                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness();
++                #endif
+             };
+             postTaskRet = eventHandler_->PostTask(task, "DisplayPowerMgr:RestoreBrightness", 0);
+         }
+@@ -4336,11 +4340,15 @@ void SceneSessionManager::PostBrightnessTask(float brightness)
+     } else {
+         auto task = [brightness, isPC] {
+             if (isPC) {
++                #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
+                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().SetBrightness(
+                     static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
++                #endif
+             } else {
++                #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
+                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
+                     static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
++                #endif
+             }
+         };
+         postTaskRet = eventHandler_->PostTask(task, "DisplayPowerMgr:OverrideBrightness", 0);
+@@ -4370,7 +4378,9 @@ WSError SceneSessionManager::UpdateBrightness(int32_t persistentId)
+         if (GetDisplayBrightness() != brightness) {
+             TLOGI(WmsLogTag::WMS_ATTRIBUTE, "adjust brightness with default value");
+             if (!isPC) {
++                #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
+                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness();
++                #endif
+             }
+             SetDisplayBrightness(UNDEFINED_BRIGHTNESS); // UNDEFINED_BRIGHTNESS means system default brightness
+         }
+@@ -4379,11 +4389,15 @@ WSError SceneSessionManager::UpdateBrightness(int32_t persistentId)
+         if (GetDisplayBrightness() != brightness) {
+             TLOGI(WmsLogTag::WMS_ATTRIBUTE, "adjust brightness with value");
+             if (isPC) {
++                #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
+                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().SetBrightness(
+                     static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
++                #endif
+             } else {
++                #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
+                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
+                     static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
++                #endif
+             }
+             SetDisplayBrightness(brightness);
+         }
+@@ -5803,6 +5817,7 @@ std::string SceneSessionManager::GetHighlightIdsStr()
+ int32_t SceneSessionManager::NotifyRssThawApp(const int32_t uid, const std::string& bundleName,
+     const std::string& reason)
+ {
++#ifdef RES_SCHED_ENABLE
+     uint32_t resType = ResourceSchedule::ResType::SYNC_RES_TYPE_THAW_ONE_APP;
+     nlohmann::json payload;
+     payload.emplace("uid", uid);
+@@ -5811,6 +5826,9 @@ int32_t SceneSessionManager::NotifyRssThawApp(const int32_t uid, const std::stri
+     nlohmann::json reply;
+     int32_t ret = ResourceSchedule::ResSchedClient::GetInstance().ReportSyncEvent(resType, 0, payload, reply);
+     return ret;
++#else
++    return -1;
++#endif
+ }
+ 
+ void SceneSessionManager::NotifyFocusStatusByMission(sptr<SceneSession>& prevSession, sptr<SceneSession>& currSession)
+diff --git a/window_scene/session_manager/src/screen_session_dumper.cpp b/window_scene/session_manager/src/screen_session_dumper.cpp
+index a6eee302c..657ce0587 100644
+--- a/window_scene/session_manager/src/screen_session_dumper.cpp
++++ b/window_scene/session_manager/src/screen_session_dumper.cpp
+@@ -13,6 +13,7 @@
+  * limitations under the License.
+  */
+ #include "screen_session_dumper.h"
++#include "singleton.h"
+ 
+ #include <csignal>
+ #include <fstream>
+diff --git a/window_scene/session_manager/src/screen_session_manager.cpp b/window_scene/session_manager/src/screen_session_manager.cpp
+index 0f92439a4..fc9088a7e 100644
+--- a/window_scene/session_manager/src/screen_session_manager.cpp
++++ b/window_scene/session_manager/src/screen_session_manager.cpp
+@@ -14,6 +14,7 @@
+  */
+ 
+ #include "session_manager/include/screen_session_manager.h"
++#include "singleton.h"
+ 
+ #include <csignal>
+ #include <cstdint>
+@@ -34,7 +35,9 @@
+ #include <transaction/rs_interfaces.h>
+ #include <xcollie/watchdog.h>
+ #include <hisysevent.h>
++#ifdef POWER_MANAGER_ENABLE
+ #include <power_mgr_client.h>
++#endif
+ 
+ #include "dm_common.h"
+ #include "fold_screen_state_internel.h"
+@@ -245,10 +248,12 @@ void ScreenSessionManager::FoldScreenPowerInit()
+ 
+ void ScreenSessionManager::FixPowerStatus()
+ {
++#ifdef POWER_MANAGER_ENABLE
+     if (!PowerMgr::PowerMgrClient::GetInstance().IsScreenOn()) {
+         PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync();
+         TLOGI(WmsLogTag::DMS, "Fix Screen Power State");
+     }
++#endif
+ }
+ 
+ void ScreenSessionManager::Init()
+diff --git a/wm/src/window_extension_session_impl.cpp b/wm/src/window_extension_session_impl.cpp
+index 53aa846be..73c52e18e 100644
+--- a/wm/src/window_extension_session_impl.cpp
++++ b/wm/src/window_extension_session_impl.cpp
+@@ -36,7 +36,7 @@ namespace OHOS {
+ namespace Rosen {
+ namespace {
+ constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowExtensionSessionImpl"};
+-constexpr int64_t DISPATCH_KEY_EVENT_TIMEOUT_TIME_MS = 1000;
++constexpr int64_t DISPATCH_KEY_EVENT_TIMEOUT_TIME_MS [[maybe_unused]] = 1000;
+ constexpr int32_t UIEXTENTION_ROTATION_ANIMATION_TIME = 400;
+ }
+ 
+diff --git a/wmserver/BUILD.gn b/wmserver/BUILD.gn
+index 765c90d75..d41cd4eb3 100644
+--- a/wmserver/BUILD.gn
++++ b/wmserver/BUILD.gn
+@@ -245,7 +245,7 @@ if (window_manager_use_sceneboard) {
+     }
+ 
+     if (defined(global_parts_info) &&
+-        defined(global_parts_info.resourceschedule_soc_perf)) {
++        defined(global_parts_info.resourceschedule_resource_schedule_service)) {
+       external_deps += [ "soc_perf:socperf_client" ]
+       defines += [ "SOC_PERF_ENABLE" ]
+     }
+diff --git a/wmserver/include/window_node_container.h b/wmserver/include/window_node_container.h
+index 4f0f60510..df5295618 100644
+--- a/wmserver/include/window_node_container.h
++++ b/wmserver/include/window_node_container.h
+@@ -46,6 +46,7 @@ public:
+     WMError DestroyWindowNode(sptr<WindowNode>& node, std::vector<uint32_t>& windowIds);
+     const std::vector<uint32_t>& Destroy();
+     void AssignZOrder();
++    bool AssignZOrderForNode(const sptr<WindowNode>& node); // a251: per-window z assignment, home window goes first
+     WMError SetFocusWindow(uint32_t windowId);
+     uint32_t GetFocusWindow() const;
+     WMError SetActiveWindow(uint32_t windowId, bool byRemoved);
+diff --git a/wmserver/src/window_node_container.cpp b/wmserver/src/window_node_container.cpp
+index fc06dbc55..bae9033f4 100644
+--- a/wmserver/src/window_node_container.cpp
++++ b/wmserver/src/window_node_container.cpp
+@@ -1072,7 +1072,26 @@ void WindowNodeContainer::UpdateBrightness(uint32_t id, bool byRemoved)
+ void WindowNodeContainer::AssignZOrder()
+ {
+     zOrder_ = 0;
+-    WindowNodeOperationFunc func = [this](sptr<WindowNode> node) {
++    // a251: the traversal below stacks windows in tree insertion order, and the home window is
++    // re-added every time the launcher (re)starts, so it lands on top of application windows and
++    // hides them. Run the pass twice: the home window first (bottom of the stack), then the rest.
++    for (int a251Pass = 0; a251Pass < 2; ++a251Pass) {
++        const bool a251HomePass = (a251Pass == 0);
++        WindowNodeOperationFunc a251Func = [this, a251HomePass](sptr<WindowNode> node) {
++            const bool a251IsHome = node->GetWindowName().find("EntryView") != std::string::npos;
++            if (a251IsHome != a251HomePass) {
++                return false;
++            }
++            return AssignZOrderForNode(node);
++        };
++        TraverseWindowTree(a251Func, false);
++    }
++    displayGroupController_->UpdateDisplayGroupWindowTree();
++}
++
++bool WindowNodeContainer::AssignZOrderForNode(const sptr<WindowNode>& node)
++{
++    {
+         if (!node->leashWinSurfaceNode_ && !node->surfaceNode_ && !node->startingWinSurfaceNode_) {
+             ++zOrder_;
+             WLOGFE("Id: %{public}u has no surface nodes", node->GetWindowId());
+@@ -1094,9 +1113,7 @@ void WindowNodeContainer::AssignZOrder()
+             node->startingWinSurfaceNode_->SetPositionZ(zOrder_);
+         }
+         return false;
+-    };
+-    TraverseWindowTree(func, false);
+-    displayGroupController_->UpdateDisplayGroupWindowTree();
++    }
+ }
+ 
+ WMError WindowNodeContainer::SetFocusWindow(uint32_t windowId)
+diff --git a/wmserver/src/window_root.cpp b/wmserver/src/window_root.cpp
+index 79c5591dd..59dacb7e4 100644
+--- a/wmserver/src/window_root.cpp
++++ b/wmserver/src/window_root.cpp
+@@ -486,7 +486,7 @@ void WindowRoot::NotifyWindowVisibilityChange(std::shared_ptr<RSOcclusionData> o
+     for (const auto& elem : visibilityChangeInfo) {
+         uint64_t surfaceId = elem.first;
+         WindowVisibilityState visibilityState = elem.second;
+-        bool isVisible = visibilityState < WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION;
++        [[maybe_unused]] bool isVisible = visibilityState < WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION;
+         auto iter = surfaceIdWindowNodeMap_.find(surfaceId);
+         if (iter == surfaceIdWindowNodeMap_.end()) {
+             continue;

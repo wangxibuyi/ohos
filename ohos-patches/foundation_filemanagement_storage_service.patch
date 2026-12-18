@@ -1,0 +1,13 @@
+diff --git a/services/storage_daemon/storage_daemon.cfg b/services/storage_daemon/storage_daemon.cfg
+index 15582546..6c77260c 100644
+--- a/services/storage_daemon/storage_daemon.cfg
++++ b/services/storage_daemon/storage_daemon.cfg
+@@ -15,7 +15,7 @@
+             "name" : "storage_daemon",
+             "path" : ["/system/bin/storage_daemon"],
+             "disabled" : 1,
+-            "critical" : [1, 4, 240],
++            "critical" : [0, 4, 240],
+             "uid" : "root",
+             "gid" : ["root"],
+             "sandbox": 0,

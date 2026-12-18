@@ -1,0 +1,1 @@
+hardware=violet enforcing=0 selinux=1 ignore_loglevel loglevel=8 panic=10 kpti=off printk.devkmsg=on printk.threaded=0 keep_bootcon fw_devlink=off deferred_probe_timeout=5 clk_ignore_unused pd_ignore_unused log_buf_len=4M androidboot.hardware=qcom androidboot.usbcontroller=a600000.dwc3 ohos.boot.hardware=violet ohos.boot.sn=OHOSVIOLET01

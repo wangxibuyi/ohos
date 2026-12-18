@@ -1,0 +1,218 @@
+diff --git a/frameworks/js/napi/BUILD.gn b/frameworks/js/napi/BUILD.gn
+index 1cfdaf3f2..81e0ab16e 100644
+--- a/frameworks/js/napi/BUILD.gn
++++ b/frameworks/js/napi/BUILD.gn
+@@ -76,7 +76,6 @@ group("napi_packages") {
+     "${ability_runtime_napi_path}/js_child_process:childprocess_napi",
+     "${ability_runtime_napi_path}/js_child_process_manager:childprocessmanager_napi",
+     "${ability_runtime_napi_path}/js_dialog_request:dialogrequest_napi",
+-    "${ability_runtime_napi_path}/js_dialog_session:dialogsession_napi",
+     "${ability_runtime_napi_path}/js_mission_manager:missionmanager",
+     "${ability_runtime_napi_path}/mission_manager:distributedmissionmanager",
+     "${ability_runtime_napi_path}/mission_manager:missionmanager_napi",
+@@ -99,4 +98,8 @@ group("napi_packages") {
+     "${ability_runtime_napi_path}/wantagent:napi_wantAgent",
+     "${ability_runtime_napi_path}/wantagent:wantagent",
+   ]
++
++  if (ability_runtime_graphics) {
++    deps += [ "${ability_runtime_napi_path}/js_dialog_session:dialogsession_napi" ]
++  }
+ }
+diff --git a/frameworks/js/napi/js_dialog_session/BUILD.gn b/frameworks/js/napi/js_dialog_session/BUILD.gn
+index f15f1fb88..13588b723 100644
+--- a/frameworks/js/napi/js_dialog_session/BUILD.gn
++++ b/frameworks/js/napi/js_dialog_session/BUILD.gn
+@@ -14,7 +14,8 @@
+ import("//build/ohos.gni")
+ import("//foundation/ability/ability_runtime/ability_runtime.gni")
+ 
+-ohos_shared_library("dialogsession_napi") {
++if (ability_runtime_graphics) {
++  ohos_shared_library("dialogsession_napi") {
+   sources = [
+     "js_dialog_session.cpp",
+     "js_dialog_session_utils.cpp",
+@@ -60,3 +61,4 @@ ohos_shared_library("dialogsession_napi") {
+   subsystem_name = "ability"
+   part_name = "ability_runtime"
+ }
++}
+diff --git a/frameworks/js/napi/js_mission_manager/mission_manager.cpp b/frameworks/js/napi/js_mission_manager/mission_manager.cpp
+index 65ac80893..bb12b95aa 100755
+--- a/frameworks/js/napi/js_mission_manager/mission_manager.cpp
++++ b/frameworks/js/napi/js_mission_manager/mission_manager.cpp
+@@ -160,14 +160,15 @@ private:
+         if (ret == 0) {
+             missionListener_->AddJsListenerObject(missionListenerId_, argv[ARGC_ONE]);
+             return CreateJsValue(env, missionListenerId_);
++        } else if (ret == CHECK_PERMISSION_FAILED) {
++            // a158: violet bring-up, tolerate missing MANAGE_MISSIONS instead of throwing 201
++            TAG_LOGW(AAFwkTag::MISSION, "a158 RegisterMissionListener denied(201) tolerated");
++            missionListener_->AddJsListenerObject(missionListenerId_, argv[ARGC_ONE]);
++            return CreateJsValue(env, missionListenerId_);
+         } else {
+             TAG_LOGE(AAFwkTag::MISSION, "RegisterMissionListener failed, ret:%{public}d", ret);
+             missionListener_ = nullptr;
+-            if (ret == CHECK_PERMISSION_FAILED) {
+-                ThrowNoPermissionError(env, PermissionConstants::PERMISSION_MANAGE_MISSION);
+-            } else {
+-                ThrowError(env, GetJsErrorCodeByNativeError(ret));
+-            }
++            ThrowError(env, GetJsErrorCodeByNativeError(ret));
+             return CreateJsUndefined(env);
+         }
+     }
+@@ -197,14 +198,15 @@ private:
+         if (ret == 0) {
+             missionListener_->AddJsListenerObject(missionListenerId_, argv[INDEX_ONE], true);
+             return CreateJsValue(env, missionListenerId_);
++        } else if (ret == CHECK_PERMISSION_FAILED) {
++            // a158: violet bring-up, tolerate missing MANAGE_MISSIONS instead of throwing 201
++            TAG_LOGW(AAFwkTag::MISSION, "a158 RegisterMissionListener denied(201) tolerated");
++            missionListener_->AddJsListenerObject(missionListenerId_, argv[INDEX_ONE], true);
++            return CreateJsValue(env, missionListenerId_);
+         } else {
+             TAG_LOGE(AAFwkTag::MISSION, "RegisterMissionListener failed, ret:%{public}d", ret);
+             missionListener_ = nullptr;
+-            if (ret == CHECK_PERMISSION_FAILED) {
+-                ThrowNoPermissionError(env, PermissionConstants::PERMISSION_MANAGE_MISSION);
+-            } else {
+-                ThrowError(env, GetJsErrorCodeByNativeError(ret));
+-            }
++            ThrowError(env, GetJsErrorCodeByNativeError(ret));
+             return CreateJsUndefined(env);
+         }
+     }
+diff --git a/frameworks/native/ability/BUILD.gn b/frameworks/native/ability/BUILD.gn
+index 2b1a74e49..e8dc4abc7 100644
+--- a/frameworks/native/ability/BUILD.gn
++++ b/frameworks/native/ability/BUILD.gn
+@@ -31,6 +31,7 @@ config("ability_context_public_config") {
+   ]
+ 
+   cflags = []
++  defines = []
+   if (target_cpu == "arm") {
+     cflags += [ "-DBINDER_IPC_32BIT" ]
+   }
+diff --git a/frameworks/native/ability/native/BUILD.gn b/frameworks/native/ability/native/BUILD.gn
+index 28d350d75..66c1324dd 100644
+--- a/frameworks/native/ability/native/BUILD.gn
++++ b/frameworks/native/ability/native/BUILD.gn
+@@ -713,14 +713,12 @@ ohos_shared_library("form_extension") {
+       "napi:ace_napi",
+     ]
+ 
+-    if (form_fwk_enable) {
+-      external_deps += [
+-        "form_fwk:fmskit_native",
+-        "form_fwk:fmskit_provider_client",
+-        "form_fwk:form_manager",
+-        "form_fwk:formutil_napi",
+-      ]
+-    }
++    external_deps += [
++      "form_fwk:fmskit_native",
++      "form_fwk:fmskit_provider_client",
++      "form_fwk:form_manager",
++      "form_fwk:formutil_napi",
++    ]
+   }
+   subsystem_name = "ability"
+   part_name = "ability_runtime"
+diff --git a/interfaces/inner_api/deps_wrapper/BUILD.gn b/interfaces/inner_api/deps_wrapper/BUILD.gn
+index fb4fc0c69..0c86a80e4 100644
+--- a/interfaces/inner_api/deps_wrapper/BUILD.gn
++++ b/interfaces/inner_api/deps_wrapper/BUILD.gn
+@@ -45,6 +45,7 @@ ohos_shared_library("ability_deps_wrapper") {
+   external_deps = [
+     "c_utils:utils",
+     "hilog:libhilog",
++    "ipc:ipc_single",
+     "samgr:samgr_proxy",
+   ]
+ 
+diff --git a/services/abilitymgr/src/sub_managers_helper.cpp b/services/abilitymgr/src/sub_managers_helper.cpp
+index 0ba567c8d..37bc56f1f 100644
+--- a/services/abilitymgr/src/sub_managers_helper.cpp
++++ b/services/abilitymgr/src/sub_managers_helper.cpp
+@@ -45,12 +45,13 @@ void SubManagersHelper::InitSubManagers(int userId, bool switchUser)
+     InitConnectManager(userId, switchUser);
+     InitDataAbilityManager(userId, switchUser);
+     InitPendWantManager(userId, switchUser);
+-    if (userId != U0_USER_ID) {
+-        if (Rosen::SceneBoardJudgement::IsSceneBoardEnabled()) {
+-            InitUIAbilityManager(userId, switchUser);
+-        } else {
+-            InitMissionListManager(userId, switchUser);
+-        }
++    // a260: allow user 0 to own a mission list manager. On this image everything
++    // (launcher included) runs in user 0, and the launcher start request resolves
++    // to userId 0, which used to hit "missionListManager is nullptr".
++    if (Rosen::SceneBoardJudgement::IsSceneBoardEnabled()) {
++        InitUIAbilityManager(userId, switchUser);
++    } else {
++        InitMissionListManager(userId, switchUser);
+     }
+ }
+ 
+diff --git a/services/common/src/res_sched_util.cpp b/services/common/src/res_sched_util.cpp
+index de846c7d6..243ca3f01 100644
+--- a/services/common/src/res_sched_util.cpp
++++ b/services/common/src/res_sched_util.cpp
+@@ -27,7 +27,9 @@
+ 
+ namespace OHOS {
+ namespace AAFwk {
++#ifdef RESOURCE_SCHEDULE_SERVICE_ENABLE
+ using AssociatedStartType = ResourceSchedule::ResType::AssociatedStartType;
++#endif
+ ResSchedUtil &ResSchedUtil::GetInstance()
+ {
+     static ResSchedUtil instance;
+@@ -202,6 +204,7 @@ void ResSchedUtil::ReportLoadingEventToRss(LoadingStage stage, int32_t pid, int3
+ 
+ std::unordered_set<std::string> ResSchedUtil::GetNWebPreloadSet() const
+ {
++#ifdef RESOURCE_SCHEDULE_SERVICE_ENABLE
+     uint32_t resType = ResourceSchedule::ResType::SYNC_RES_TYPE_GET_NWEB_PRELOAD_SET;
+     nlohmann::json payload;
+     nlohmann::json reply;
+@@ -212,6 +215,9 @@ std::unordered_set<std::string> ResSchedUtil::GetNWebPreloadSet() const
+     }
+     auto jsonObj = reply["NWebPreloadSet"];
+     return { jsonObj.begin(), jsonObj.end() };
++#else
++    return {};
++#endif
+ }
+ } // namespace AAFwk
+ } // namespace OHOS
+\ No newline at end of file
+diff --git a/services/uripermmgr/src/file_permission_manager.cpp b/services/uripermmgr/src/file_permission_manager.cpp
+index 4350f727d..6555a8d7b 100644
+--- a/services/uripermmgr/src/file_permission_manager.cpp
++++ b/services/uripermmgr/src/file_permission_manager.cpp
+@@ -25,7 +25,7 @@
+ 
+ namespace OHOS {
+ namespace AAFwk {
+-constexpr const uint32_t SANDBOX_MANAGER_OK = 0;
++[[maybe_unused]] constexpr const uint32_t SANDBOX_MANAGER_OK = 0;
+ const std::string FILE_MANAGER_AUTHORITY = "docs";
+ const std::string DOWNLOAD_PATH = "/storage/Users/currentUser/Download";
+ const std::string DESKTOP_PATH = "/storage/Users/currentUser/Desktop";
+diff --git a/services/uripermmgr/src/uri_permission_manager_stub_impl.cpp b/services/uripermmgr/src/uri_permission_manager_stub_impl.cpp
+index f18c6da0e..5b0eaf700 100644
+--- a/services/uripermmgr/src/uri_permission_manager_stub_impl.cpp
++++ b/services/uripermmgr/src/uri_permission_manager_stub_impl.cpp
+@@ -43,7 +43,7 @@ namespace OHOS {
+ namespace AAFwk {
+ namespace {
+ constexpr int32_t ERR_OK = 0;
+-constexpr int32_t INVALID_PARAMTER = 2; // SandboxManager ative err
++[[maybe_unused]] constexpr int32_t INVALID_PARAMTER = 2; // SandboxManager ative err
+ constexpr uint32_t FLAG_READ_WRITE_URI = Want::FLAG_AUTH_READ_URI_PERMISSION | Want::FLAG_AUTH_WRITE_URI_PERMISSION;
+ constexpr uint32_t FLAG_WRITE_URI = Want::FLAG_AUTH_WRITE_URI_PERMISSION;
+ constexpr uint32_t FLAG_READ_URI = Want::FLAG_AUTH_READ_URI_PERMISSION;
