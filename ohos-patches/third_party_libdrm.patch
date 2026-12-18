@@ -1,0 +1,62 @@
+diff --git a/BUILD.gn b/BUILD.gn
+index 68cf71a..81de959 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -26,6 +26,12 @@ config("libdrm_config") {
+   ]
+ }
+ 
++config("libdrm_freedreno_config") {
++  visibility = [ ":*" ]
++
++  include_dirs = [ "freedreno" ]
++}
++
+ config("libdrm_public_config") {
+   include_dirs = [
+     ".",
+@@ -47,8 +53,19 @@ ohos_shared_library("libdrm") {
+     "xf86drmMode.c",
+     "xf86drmRandom.c",
+   ]
++  sources += [
++    "freedreno/freedreno_bo.c",
++    "freedreno/freedreno_bo_cache.c",
++    "freedreno/freedreno_device.c",
++    "freedreno/freedreno_pipe.c",
++    "freedreno/freedreno_ringbuffer.c",
++    "freedreno/msm/msm_bo.c",
++    "freedreno/msm/msm_device.c",
++    "freedreno/msm/msm_pipe.c",
++    "freedreno/msm/msm_ringbuffer.c",
++  ]
+ 
+-  configs = [ ":libdrm_config" ]
++  configs = [ ":libdrm_config", ":libdrm_freedreno_config" ]
+ 
+   public_configs = [ ":libdrm_public_config" ]
+ 
+diff --git a/xf86atomic.h b/xf86atomic.h
+index efa47a7..8fc0dd7 100644
+--- a/xf86atomic.h
++++ b/xf86atomic.h
+@@ -98,6 +98,19 @@ typedef struct { LIBDRM_ATOMIC_TYPE atomic; } atomic_t;
+ 
+ #endif
+ 
++#if !defined(HAS_ATOMIC_OPS) && defined(__GNUC__)
++#define HAS_ATOMIC_OPS 1
++typedef struct { int atomic; } atomic_t;
++#define atomic_read(x) __atomic_load_n(&(x)->atomic, __ATOMIC_RELAXED)
++#define atomic_set(x, val) __atomic_store_n(&(x)->atomic, (val), __ATOMIC_RELAXED)
++#define atomic_inc(x) ((void)__atomic_add_fetch(&(x)->atomic, 1, __ATOMIC_RELAXED))
++#define atomic_inc_return(x) (__atomic_add_fetch(&(x)->atomic, 1, __ATOMIC_RELAXED))
++#define atomic_add(x, v) ((void)__atomic_add_fetch(&(x)->atomic, (v), __ATOMIC_RELAXED))
++#define atomic_dec(x, v) ((void)__atomic_sub_fetch(&(x)->atomic, (v), __ATOMIC_RELAXED))
++#define atomic_dec_and_test(x) (__atomic_sub_fetch(&(x)->atomic, 1, __ATOMIC_RELAXED) == 0)
++#define atomic_cmpxchg(x, oldv, newv) __atomic_val_compare_and_swap(&(x)->atomic, (oldv), (newv))
++#endif
++
+ #if !defined(HAS_ATOMIC_OPS)
+ #error libdrm requires atomic operations, please define them for your CPU/compiler.
+ #endif

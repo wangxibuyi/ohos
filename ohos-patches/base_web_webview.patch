@@ -1,0 +1,13 @@
+diff --git a/config.gni b/config.gni
+index 7984f7fb..10f103bc 100644
+--- a/config.gni
++++ b/config.gni
+@@ -28,7 +28,7 @@ declare_args() {
+   webview_enable_heif_decoder = false
+ 
+   if (defined(global_parts_info) &&
+-      !defined(global_parts_info.resourceschedule_soc_perf)) {
++      !defined(global_parts_info.resourceschedule_resource_schedule_service)) {
+     webview_soc_perf_enable = false
+   }
+   if (defined(global_parts_info) &&

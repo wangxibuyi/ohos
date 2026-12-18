@@ -1,0 +1,13 @@
+diff --git a/services/BUILD.gn b/services/BUILD.gn
+index a3b0bbc..c4c0cc9 100644
+--- a/services/BUILD.gn
++++ b/services/BUILD.gn
+@@ -134,7 +134,7 @@ ohos_shared_library("thermalservice") {
+   }
+ 
+   if (defined(global_parts_info) &&
+-      defined(global_parts_info.resourceschedule_soc_perf)) {
++      defined(global_parts_info.resourceschedule_resource_schedule_service)) {
+     external_deps += [ "soc_perf:socperf_client" ]
+     defines += [ "SOC_PERF_ENABLE" ]
+   }

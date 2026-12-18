@@ -1,0 +1,20 @@
+diff --git a/BUILD.gn b/BUILD.gn
+index 77cfe271..125a1d1e 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -21,6 +21,7 @@ import("//build/ohos.gni")
+ 
+ config("vulkan_internal_config") {
+   defines = [ "VK_ENABLE_BETA_EXTENSIONS" ]
++  include_dirs = [ "loader" ]
+   cflags = [
+     "-Wno-conversion",
+     "-Wno-extra-semi",
+@@ -41,7 +42,6 @@ config("vulkan_internal_config") {
+ config("vulkan_loader_config") {
+   include_dirs = [
+     "loader/generated",
+-    "loader",
+     "openharmony",
+   ]
+   defines = [ "LOADER_USE_UNSAFE_FILE_SEARCH=1" ]

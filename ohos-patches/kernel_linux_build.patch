@@ -1,0 +1,12 @@
+diff --git a/kernel.mk b/kernel.mk
+index 5cbda86..f8a8f2d 100644
+--- a/kernel.mk
++++ b/kernel.mk
+@@ -40,6 +40,7 @@ ifeq ($(KERNEL_ARCH), arm)
+ else ifeq ($(KERNEL_ARCH), arm64)
+     KERNEL_TARGET_TOOLCHAIN := $(PREBUILTS_GCC_DIR)/linux-x86/aarch64/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/bin
+     KERNEL_TARGET_TOOLCHAIN_PREFIX := $(KERNEL_TARGET_TOOLCHAIN)/aarch64-linux-gnu-
++    KERNEL_CROSS_COMPILE += LLVM_IAS=1
+ else ifeq ($(KERNEL_ARCH), riscv64)
+     PATH := $(CLANG_HOST_TOOLCHAIN):$(PATH)
+     KERNEL_ARCH := riscv

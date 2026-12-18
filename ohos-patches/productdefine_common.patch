@@ -1,0 +1,56 @@
+diff --git a/inherit/rich.json b/inherit/rich.json
+index 60b9e7e..f618a5b 100644
+--- a/inherit/rich.json
++++ b/inherit/rich.json
+@@ -194,9 +194,7 @@
+         },
+         {
+           "component": "init",
+-          "features": [
+-            "enable_ohos_startup_init_feature_loader = true"
+-          ]
++          "features": []
+         }
+       ]
+     },
+diff --git a/products/system_arm64_default.json b/products/system_arm64_default.json
+index 7d83875..95fa1cf 100755
+--- a/products/system_arm64_default.json
++++ b/products/system_arm64_default.json
+@@ -7,7 +7,9 @@
+   "version": "3.0",
+   "enable_ramdisk": true,
+   "build_selinux": true,
+-  "inherit": [ "productdefine/common/inherit/rich.json" ],
++  "inherit": [
++    "productdefine/common/inherit/rich.json"
++  ],
+   "subsystems": [
+     {
+       "subsystem": "security",
+@@ -19,8 +21,8 @@
+       ]
+     },
+     {
+-      "subsystem":"hdf",
+-      "components":[
++      "subsystem": "hdf",
++      "components": [
+         {
+           "component": "drivers_peripheral_codec",
+           "features": []
+@@ -34,8 +36,12 @@
+           "features": [
+             "drivers_peripheral_input_feature_model = true"
+           ]
++        },
++        {
++          "component": "drivers_peripheral_camera",
++          "features": []
+         }
+       ]
+     }
+   ]
+-}
++}
+\ No newline at end of file

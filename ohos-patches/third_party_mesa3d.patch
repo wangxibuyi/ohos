@@ -1,0 +1,1091 @@
+diff --git a/meson.build b/meson.build
+index adf9a7371b7..cd3676be1b3 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1617,8 +1617,8 @@ endif
+ if host_machine.system() == 'darwin'
+   dep_expat = meson.get_compiler('c').find_library('expat')
+ elif host_machine.system() != 'windows'
+-  dep_expat = dependency('expat', fallback : ['expat', 'expat_dep'],
+-                         required: not with_platform_android)
++  # OHOS qemu cross build: no arm libexpat available, disable xmlconfig(driconf)
++  dep_expat = null_dep
+ else
+   dep_expat = null_dep
+ endif
+diff --git a/ohos/BUILD.gn b/ohos/BUILD.gn
+index d89c760a176..e9d0ba97064 100755
+--- a/ohos/BUILD.gn
++++ b/ohos/BUILD.gn
+@@ -23,7 +23,10 @@ import("//build/ohos.gni")
+ import("dependency_inputs.gni")
+ mesa3d_libs_dir = "$root_build_dir/packages/phone/mesa3d"
+ 
+-mesa3d_gallium_symlinks = [ "panfrost_dri.so" ]
++# a172: freedreno loads its per-driver name (msm_dri.so). All *_dri.so files
++# are symlinks to libgallium_dri.so; only the listed ones are installed.
++# panfrost is not built in this tree, so it is not listed.
++mesa3d_gallium_symlinks = [ "msm_dri.so" ]
+ 
+ mesa3d_all_lib_items = [
+   [
+diff --git a/ohos/build_mesa3d.py b/ohos/build_mesa3d.py
+index 16b466becd3..9d1ae699366 100755
+--- a/ohos/build_mesa3d.py
++++ b/ohos/build_mesa3d.py
+@@ -30,7 +30,7 @@ import glob
+ import shutil
+ from meson_cross_process import prepare_environment
+ 
+-# input /path/to/openharmony/out/rk3568
++# input /path/to/openharmony/out/arm64
+ 
+ nproc = multiprocessing.cpu_count()
+ out_dir = sys.argv[1]
+@@ -49,8 +49,127 @@ path_filter = lambda p: not p.endswith('/prebuilts/python/linux-x86/3.8.5/bin')
+ path_new = ':'.join(filter(path_filter, path_old))
+ os.environ['PATH'] = path_new
+ 
++# ---------------------------------------------------------------------------
++# aarch64 cross file
++#
++# meson_cross_process.py always emits an armv7 (32-bit, qemu-arm-linux) cross
++# file.  The Adreno 612 (SM6150) target is arm64, so cross_file is overwritten
++# below, right after prepare_environment(), with an aarch64-linux-ohos one that
++# uses the out/<product>/obj/third_party/musl sysroot of the real build tree.
++# ---------------------------------------------------------------------------
++CROSS_FILE_TEMPLATE = '''
++[properties]
++needs_exe_wrapper = true
++
++c_args = [
++    '--target=aarch64-linux-ohos',
++    '--sysroot=@SYSROOT@',
++    '-fPIC']
++
++cpp_args = [
++    '--target=aarch64-linux-ohos',
++    '--sysroot=@SYSROOT@',
++    '-fPIC']
++
++c_link_args = [
++    '--target=aarch64-linux-ohos',
++    '--sysroot=@SYSROOT@',
++    '-fPIC',
++    '-L@SYSROOT@/usr/lib/aarch64-linux-ohos',
++    '-L@CLANGLIB@',
++    '--rtlib=compiler-rt']
++
++cpp_link_args = [
++    '--target=aarch64-linux-ohos',
++    '--sysroot=@SYSROOT@',
++    '-L@SYSROOT@/usr/lib/aarch64-linux-ohos',
++    '-L@CLANGLIB@',
++    '-fPIC',
++    '-Wl,--exclude-libs=libunwind_llvm.a',
++    '-Wl,--exclude-libs=libc++_static.a',
++    '-Wl,--warn-shared-textrel',
++    '--rtlib=compiler-rt']
++
++[binaries]
++ar = '@CLANGBIN@/llvm-ar'
++c = ['ccache', '@CLANGBIN@/clang']
++cpp = ['ccache', '@CLANGBIN@/clang++']
++c_ld = '@CLANGBIN@/ld.lld'
++cpp_ld = '@CLANGBIN@/ld.lld'
++strip = '@CLANGBIN@/llvm-strip'
++pkgconfig = '/usr/bin/pkg-config'
++
++[host_machine]
++system = 'linux'
++cpu_family = 'aarch64'
++cpu = 'aarch64'
++endian = 'little'
++'''
++
++
++def write_aarch64_cross_file():
++    clang_root = os.path.join(project_dir, 'prebuilts', 'clang', 'ohos',
++                              'linux-x86_64', 'llvm')
++    clang_bin = os.path.join(clang_root, 'bin')
++    sysroot = os.path.join(project_dir, 'out', product, 'obj',
++                           'third_party', 'musl')
++    cands = sorted(glob.glob(os.path.join(clang_root, 'lib', 'clang', '*',
++                                          'lib', 'aarch64-linux-ohos')))
++    if not cands:
++        raise SystemExit('no clang aarch64 runtime dir under ' + clang_root)
++    clang_lib = cands[-1]
++    with open(os.path.join(mesa3d_dir, 'cross_file'), 'w') as f:
++        f.write(CROSS_FILE_TEMPLATE
++                .replace('@CLANGBIN@', clang_bin)
++                .replace('@SYSROOT@', sysroot)
++                .replace('@CLANGLIB@', clang_lib))
++    print('wrote aarch64 cross_file (sysroot=%s)' % sysroot)
++
++
++def fix_pkgconfig_for_arm64():
++    """The shipped .pc templates still describe the armv7/qemu layout.  Point
++    libsurface/libhilog at the real aarch64 outputs of this build tree."""
++    ohos = project_dir
++    out64 = 'out/' + product
++
++    surface_pc = '''ohos_project_dir=%s
++libdir=${ohos_project_dir}/%s/graphic/graphic_surface
++includedir=${ohos_project_dir}/%s/innerkits/ohos-arm64/graphic_surface/surface/include
++
++Name: libsurface
++Version: 2.4.1
++Description: libsurface
++Libs: -L${libdir} -lsurface.z
++Cflags: -I${includedir} -I${ohos_project_dir}/drivers/peripheral/display/interfaces/include -I${ohos_project_dir}/drivers/peripheral/base
++''' % (ohos, out64, out64)
++
++    hilog_pc = '''ohos_project_dir=%s
++libdir=${ohos_project_dir}/%s/hiviewdfx/hilog
++includedir=${ohos_project_dir}/base/hiviewdfx/hilog/interfaces/native/innerkits/include
++
++Name: libhilog
++Version: 2.4.1
++Description: libhilog
++Libs: -L${libdir} -lhilog
++Cflags: -I${includedir}
++''' % (ohos, out64)
++
++    for name, content in (('libsurface.pc', surface_pc),
++                          ('libhilog.pc', hilog_pc)):
++        with open(os.path.join(pkgconf_dir, name), 'w') as f:
++            f.write(content)
++    print('rewrote libsurface.pc / libhilog.pc for aarch64 layout')
++
++
+ os.chdir(mesa3d_dir)
+ prepare_environment(project_dir, product)
++write_aarch64_cross_file()
++fix_pkgconfig_for_arm64()
++
++build_dir = os.path.join(mesa3d_dir, 'build-ohos')
++if os.path.isdir(build_dir):
++    print('removing stale %s' % build_dir)
++    shutil.rmtree(build_dir)
+ 
+ meson_cmd = [
+     'meson',
+@@ -60,14 +179,14 @@ meson_cmd = [
+     '-Dplatforms=ohos',
+     '-Degl-native-platform=ohos',
+     '-Ddri-drivers=',
+-    '-Dgallium-drivers=panfrost',
++    '-Dgallium-drivers=freedreno',
+     '-Dvulkan-drivers=',
+     '-Dgbm=enabled',
+     '-Degl=enabled',
+     '-Dcpp_rtti=false',
+     '-Dglx=disabled',
+-    '-Dtools=panfrost',
+-    '-Ddri-search-path=/system/lib',
++    '-Dtools=',
++    '-Ddri-search-path=/system/lib64',
+     '--cross-file=cross_file',
+     F'--prefix={mesa3d_dir}/build-ohos/install',
+ ]
+@@ -79,12 +198,18 @@ subprocess.run(F'ninja -C build-ohos install', shell=True, check=True)
+ build_lib = os.path.join(mesa3d_dir, 'build-ohos', 'install', 'lib')
+ build_lib_dri = os.path.join(build_lib, 'dri')
+ 
+-# install to out/rk3568/packages/phone/mesa3d
++# install to out/arm64/packages/phone/mesa3d
+ shutil.rmtree(mesa3d_install_dir, ignore_errors=True)
+ os.makedirs(mesa3d_install_dir, exist_ok=True)
+ for item in glob.glob(os.path.join(build_lib, 'lib*.so.*.*.*')):
+     shutil.copy(item, mesa3d_install_dir)
+-for item in glob.glob(os.path.join(build_lib_dri, '*_dri.so')):
+-    # all *_dir.so are same file, we need only copy one and rename it to libgallium_dri.so
+-    shutil.copy(item, os.path.join(mesa3d_install_dir, 'libgallium_dri.so')) # consider create symlink or hardlink
+-    break
++for item in sorted(glob.glob(os.path.join(build_lib_dri, '*_dri.so'))):
++    # all *_dri.so are the same file; copy one as libgallium_dri.so and keep
++    # the per-driver names as symlinks (freedreno loads msm_dri.so / kgsl_dri.so)
++    if item.endswith('libgallium_dri.so'):
++        continue
++    dst = os.path.join(mesa3d_install_dir, 'libgallium_dri.so')
++    if not os.path.exists(dst):
++        shutil.copy(item, dst)
++    os.symlink('libgallium_dri.so',
++               os.path.join(mesa3d_install_dir, os.path.basename(item)))
+diff --git a/src/egl/drivers/dri2/egl_dri2.c b/src/egl/drivers/dri2/egl_dri2.c
+index 026f8597cdb..f5a0cfb5fb0 100644
+--- a/src/egl/drivers/dri2/egl_dri2.c
++++ b/src/egl/drivers/dri2/egl_dri2.c
+@@ -3543,6 +3543,14 @@ dri2_set_blob_cache_funcs(_EGLDisplay *disp,
+                           EGLGetBlobFuncANDROID get)
+ {
+    struct dri2_egl_display *dri2_dpy = dri2_egl_display(disp);
++   /* a204: swrast/sw-only builds have no EGL_ANDROID_blob_cache extension;
++    * skip instead of dereferencing a NULL blob vtable (launcher SIGSEGV). */
++   if (dri2_dpy == NULL) {
++      return;
++   }
++   if (dri2_dpy->blob == NULL) {
++      return;
++   }
+    dri2_dpy->blob->set_cache_funcs(dri2_dpy->dri_screen,
+                                    disp->BlobCacheSet,
+                                    disp->BlobCacheGet);
+diff --git a/src/egl/drivers/dri2/platform_ohos.c b/src/egl/drivers/dri2/platform_ohos.c
+index 5922cc5433b..d52ea3c2378 100644
+--- a/src/egl/drivers/dri2/platform_ohos.c
++++ b/src/egl/drivers/dri2/platform_ohos.c
+@@ -56,6 +56,47 @@
+ 
+ #define ALIGN(val, align) (((val) + (align)-1) & ~((align)-1))
+ 
++/* a172: GPU bring-up control.
++ *
++ * Default is the hardware path: open /dev/dri/renderD128 (card0 as fallback),
++ * ask the loader which DRI driver matches that node (kernel "msm" maps to
++ * msm_dri.so = libgallium_dri.so) and create a real screen. Software
++ * rendering stays selectable at runtime without rebuilding:
++ *   GALLIUM_DRIVER=swrast | OHOS_EGL_FORCE_SWRAST=1 | MESA_LOADER_DRIVER_OVERRIDE=swrast
++ * OHOS_EGL_DRIVER=<name> pins the DRI module name (e.g. "msm") and is the
++ * escape hatch if loader_get_driver_for_fd() trips over the vendor libdrm.
++ */
++static bool
++ohos_env_force_swrast(void)
++{
++    const char *gallium = getenv("GALLIUM_DRIVER");
++    const char *force = getenv("OHOS_EGL_FORCE_SWRAST");
++    const char *loader = getenv("MESA_LOADER_DRIVER_OVERRIDE");
++
++    if (force && (!strcmp(force, "1") || !strcmp(force, "true")))
++        return true;
++    if (gallium && (!strcmp(gallium, "swrast") ||
++                    !strcmp(gallium, "softpipe") ||
++                    !strcmp(gallium, "llvmpipe")))
++        return true;
++    if (loader && (!strcmp(loader, "swrast") ||
++                   !strcmp(loader, "kms_swrast")))
++        return true;
++    return false;
++}
++
++static bool
++ohos_env_hw_enabled(void)
++{
++    const char *hw = getenv("OHOS_EGL_HW");
++
++    /* a176: this vendor image has no usable hardware GL stack (mainline
++     * adreno is blocked by the secure world, kgsl is a separate kernel
++     * module).  Software swrast is therefore the default; the DRI/DRM path
++     * stays available with OHOS_EGL_HW=1 for future hardware bring-up. */
++    return hw && (!strcmp(hw, "1") || !strcmp(hw, "true"));
++}
++
+ static int
+ get_format_bpp(int native)
+ {
+@@ -167,6 +208,16 @@ ohos_create_image_from_buffer_info(struct dri2_egl_display *dri2_dpy,
+ {
+     unsigned error;
+ 
++    /* VK_PORT: software (swrast) drivers do not implement dma-buf image
++     * import; calling the NULL hook below would crash. Fail gracefully so
++     * callers (e.g. RenderService) can fall back to CPU paths. */
++    if (dri2_dpy->image->createImageFromDmaBufs2 == NULL &&
++        dri2_dpy->image->createImageFromDmaBufs == NULL) {
++        _eglError(EGL_BAD_PARAMETER,
++                  "eglCreateEGLImageKHR: driver lacks dma-buf image import");
++        return NULL;
++    }
++
+     if (dri2_dpy->image->base.version >= 15 &&
+         dri2_dpy->image->createImageFromDmaBufs2 != NULL) {
+         return dri2_dpy->image->createImageFromDmaBufs2(
+@@ -1016,6 +1067,15 @@ static const __DRImutableRenderBufferLoaderExtension ohos_mutable_render_buffer_
+     .displaySharedBuffer = ohos_display_shared_buffer,
+ };
+ 
++/* a171: pure software swrast needs the swrast (pbuffer) loader extension,
++ * the DRI3 image loader one leads to a crash inside createNewScreen. */
++static const __DRIextension *ohos_swrast_loader_extensions[] = {
++    &swrast_pbuffer_loader_extension.base,
++    &image_lookup_extension.base,
++    &use_invalidate.base,
++    NULL,
++};
++
+ static const __DRIextension *ohos_image_loader_extensions[] = {
+     &ohos_image_loader_extension.base,
+     &image_lookup_extension.base,
+@@ -1029,10 +1089,33 @@ ohos_load_driver(_EGLDisplay *disp, bool swrast)
+ {
+     struct dri2_egl_display *dri2_dpy = dri2_egl_display(disp);
+ 
+-    dri2_dpy->driver_name = loader_get_driver_for_fd(dri2_dpy->fd);
++    /* a172: swrast is explicit (env); otherwise let the loader pick the DRI
++     * driver for the DRM node opened in ohos_open_device() (msm -> "msm"). */
++    if (swrast) {
++        dri2_dpy->driver_name = strdup("swrast");
++    } else {
++        const char *forced = getenv("OHOS_EGL_DRIVER");
++
++        if (forced != NULL && forced[0] != '\0') {
++            dri2_dpy->driver_name = strdup(forced);
++        } else {
++            dri2_dpy->driver_name = loader_get_driver_for_fd(dri2_dpy->fd);
++            if (dri2_dpy->driver_name != NULL &&
++                dri2_dpy->driver_name[0] == '\0') {
++                free(dri2_dpy->driver_name);
++                dri2_dpy->driver_name = NULL;
++            }
++        }
++        if (dri2_dpy->driver_name == NULL) {
++            /* a172: deterministic fallback for msm boards */
++            dri2_dpy->driver_name = strdup("msm");
++        }
++    }
+     if (dri2_dpy->driver_name == NULL) {
+         return false;
+     }
++    _eglLog(_EGL_WARNING, "a172: dri driver=%{public}s swrast=%{public}d",
++            dri2_dpy->driver_name, swrast);
+ 
+ #ifdef HAVE_DRM_GRALLOC
+     /* Handle control nodes using __DRI_DRI2_LOADER extension and GEM names
+@@ -1043,23 +1126,20 @@ ohos_load_driver(_EGLDisplay *disp, bool swrast)
+         goto error;
+     }
+ #else
++    /* a172: driver_name already selected above */
++
+     if (swrast) {
+-        /* Use kms swrast only with vgem / virtio_gpu.
+-         * virtio-gpu fallbacks to software rendering when 3D features
+-         * are unavailable since 6c5ab.
+-         */
+-        if (strcmp(dri2_dpy->driver_name, "vgem") == 0 ||
+-            strcmp(dri2_dpy->driver_name, "virtio_gpu") == 0) {
+-            free(dri2_dpy->driver_name);
+-            dri2_dpy->driver_name = strdup("kms_swrast");
+-        } else {
++        /* a168/a171: pure software swrast must use the swrast driver loader
++         * (dri2_load_driver_dri3 requires DRI_IMAGE_DRIVER, which swrast lacks) */
++        if (!dri2_load_driver_swrast(disp)) {
++            goto error;
++        }
++        dri2_dpy->loader_extensions = ohos_swrast_loader_extensions;
++    } else {
++        dri2_dpy->loader_extensions = ohos_image_loader_extensions;
++        if (!dri2_load_driver_dri3(disp)) {
+             goto error;
+         }
+-    }
+-
+-    dri2_dpy->loader_extensions = ohos_image_loader_extensions;
+-    if (!dri2_load_driver_dri3(disp)) {
+-        goto error;
+     }
+ #endif
+ 
+@@ -1109,7 +1189,6 @@ ohos_probe_device(_EGLDisplay *disp, bool swrast)
+     if (!ohos_load_driver(disp, swrast)) {
+         return EGL_FALSE;
+     }
+-
+     if (!dri2_create_screen(disp)) {
+         _eglLog(_EGL_WARNING, "DRI2: failed to create screen");
+         ohos_unload_driver(disp);
+@@ -1159,6 +1238,50 @@ ohos_open_device(_EGLDisplay *disp, bool swrast)
+     drmDevicePtr device, devices[MAX_DRM_DEVICES] = {NULL};
+     int num_devices;
+ 
++    /* OHOS_QEMU_DIRECT_DEVICE: open card0 directly, skip drmGetDevices2 */
++    (void) device;
++    (void) devices;
++    (void) num_devices;
++    {
++        /* a172: prefer the render node; card0 is only a fallback (different
++         * ioctl surface and permissions). */
++        static const char *hw_nodes[] = {
++            "/dev/dri/renderD128",
++            "/dev/dri/card0",
++        };
++
++        if (swrast) {
++            /* a168: swrast needs no fd (mirrors device_probe_device_sw) */
++            dri2_dpy->fd = -1;
++            _eglLog(_EGL_WARNING, "a168: swrast fd=-1 (no DRM node needed)");
++        } else {
++            for (unsigned i = 0; i < ARRAY_SIZE(hw_nodes); i++) {
++                dri2_dpy->fd = loader_open_device(hw_nodes[i]);
++                if (dri2_dpy->fd >= 0) {
++                    _eglLog(_EGL_WARNING, "a172: opened %{public}s",
++                            hw_nodes[i]);
++                    break;
++                }
++                _eglLog(_EGL_WARNING, "a172: cannot open %{public}s",
++                        hw_nodes[i]);
++            }
++        }
++        /* a169: only non-swrast needs a real DRM fd */
++        if (!swrast && dri2_dpy->fd < 0) {
++            _eglLog(_EGL_WARNING, "ohos_open_device: no usable DRM node");
++            return EGL_FALSE;
++        }
++        if (!ohos_probe_device(disp, swrast)) {
++            _eglLog(_EGL_WARNING, "ohos_open_device: probe device failed");
++            if (dri2_dpy->fd >= 0) {
++                close(dri2_dpy->fd);
++            }
++            dri2_dpy->fd = -1;
++            return EGL_FALSE;
++        }
++        return EGL_TRUE;
++    }
++
+     char *vendor_name = NULL;
+ 
+ #ifdef EGL_FORCE_RENDERNODE
+@@ -1248,20 +1371,29 @@ dri2_initialize_ohos(_EGLDisplay *disp)
+     dri2_dpy->fd = -1;
+ 
+     disp->DriverData = (void *)dri2_dpy;
+-    device_opened = ohos_open_device(disp, disp->Options.ForceSoftware);
++    /* a176: software by default on this image; hardware is opt-in via
++     * OHOS_EGL_HW=1 (future bring-up).  OHOS_EGL_FORCE_SWRAST still pins it. */
++    bool swrast = ohos_env_force_swrast() || !ohos_env_hw_enabled();
++    device_opened = ohos_open_device(disp, swrast);
++    if (!device_opened && !swrast) {
++        _eglLog(_EGL_WARNING, "a172: hardware bring-up failed, retry swrast");
++        device_opened = ohos_open_device(disp, true);
++    }
+ 
+     if (!device_opened) {
+         err = "DRI2: failed to open device";
+         goto cleanup;
+     }
+ 
+-    dev = _eglAddDevice(dri2_dpy->fd, false);
+-    if (!dev) {
+-        err = "DRI2: failed to find EGLDevice";
+-        goto cleanup;
++    if (dri2_dpy->fd >= 0) {
++        dev = _eglAddDevice(dri2_dpy->fd, false);
++        if (!dev) {
++            err = "DRI2: failed to find EGLDevice";
++            goto cleanup;
++        }
++        disp->Device = dev;
+     }
+-
+-    disp->Device = dev;
++    /* a170: software (swrast) displays have no DRM fd/EGLDevice */
+ 
+     if (!dri2_setup_extensions(disp)) {
+         err = "DRI2: failed to setup extensions";
+diff --git a/src/egl/main/eglapi.c b/src/egl/main/eglapi.c
+index c1a1d8540af..79e6159ba56 100644
+--- a/src/egl/main/eglapi.c
++++ b/src/egl/main/eglapi.c
+@@ -90,6 +90,25 @@
+ #endif
+ 
+ #include <assert.h>
++#include <unistd.h> /* a175 */
++#include <sys/syscall.h> /* a175 */
++#define gettid() ((pid_t)syscall(SYS_gettid)) /* a175 */
++#include <stdio.h> /* a203 */
++#ifdef LOG_TAG
++#undef LOG_TAG
++#endif
++#define LOG_TAG "MESAEGL" /* a203 */
++#ifdef LOG_DOMAIN
++#undef LOG_DOMAIN
++#endif
++#define LOG_DOMAIN 0xD001401 /* a203 */
++#include <hilog/log.h> /* a203 */
++static inline void a203_trace(const char *fn, const void *disp, const void *obj)
++{
++   char tmp[128];
++   snprintf(tmp, sizeof(tmp), "%s dpy=%p obj=%p tid=%ld", fn, disp, obj, (long)gettid());
++   HILOG_INFO(LOG_CORE, "a203 %{public}s", tmp);
++}
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -431,6 +450,9 @@ eglGetPlatformDisplayEXT(EGLenum platform, void *native_display,
+ 
+    _EGL_FUNC_START(NULL, EGL_OBJECT_THREAD_KHR, NULL, EGL_NO_DISPLAY);
+ 
++   if (native_display == NULL)  /* a173 */
++      return eglGetDisplay(EGL_DEFAULT_DISPLAY);
++
+    if (_eglConvertIntsToAttribs(int_attribs, &attrib_list) != EGL_SUCCESS)
+       RETURN_EGL_ERROR(NULL, EGL_BAD_ALLOC, NULL);
+ 
+@@ -443,6 +465,11 @@ EGLDisplay EGLAPIENTRY
+ eglGetPlatformDisplay(EGLenum platform, void *native_display,
+                       const EGLAttrib *attrib_list)
+ {
++   /* a173: OHOS has no platform display hook for swrast; treat NULL native display
++    * exactly like eglGetDisplay(EGL_DEFAULT_DISPLAY). */
++   if (native_display == NULL)
++      return eglGetDisplay(EGL_DEFAULT_DISPLAY);
++
+    _EGL_FUNC_START(NULL, EGL_OBJECT_THREAD_KHR, NULL, EGL_NO_DISPLAY);
+    return _eglGetPlatformDisplayCommon(platform, native_display, attrib_list);
+ }
+@@ -614,6 +641,7 @@ _eglComputeVersion(_EGLDisplay *disp)
+ EGLBoolean EGLAPIENTRY
+ eglInitialize(EGLDisplay dpy, EGLint *major, EGLint *minor)
+ {
++   fprintf(stderr, "a175 eglInitialize dpy=%p tid=%ld\n", (void*)dpy, (long)gettid()); /* a175 */
+    _EGLDisplay *disp = _eglLockDisplay(dpy);
+ 
+    _EGL_FUNC_START(disp, EGL_OBJECT_DISPLAY_KHR, NULL, EGL_FALSE);
+diff --git a/src/egl/meson.build b/src/egl/meson.build
+index 3d2b613ad6f..69b5d4af17e 100644
+--- a/src/egl/meson.build
++++ b/src/egl/meson.build
+@@ -205,7 +205,7 @@ libegl = shared_library(
+   include_directories : incs_for_egl,
+   link_with : [link_for_egl, libglapi],
+   link_args : [ld_args_bsymbolic, ld_args_gc_sections],
+-  dependencies : [deps_for_egl, dep_dl, dep_libdrm, dep_clock, dep_thread, idep_mesautil],
++  dependencies : [deps_for_egl, dep_dl, dep_libdrm, dep_clock, dep_thread, idep_mesautil, dep_hilog],  # a203 trace
+   install : true,
+   version : egl_lib_version,
+   soversion : egl_lib_soversion,
+diff --git a/src/freedreno/common/freedreno_devices.py b/src/freedreno/common/freedreno_devices.py
+index fe93ea52500..6cc05dcddbf 100644
+--- a/src/freedreno/common/freedreno_devices.py
++++ b/src/freedreno/common/freedreno_devices.py
+@@ -283,6 +283,7 @@ a6xx_gen4 = dict(
+ 
+ add_gpus([
+         GPUId(615),
++        GPUId(612),  # TODO: Test it, based only on libwrapfake dumps
+         GPUId(616),
+         GPUId(618),
+         GPUId(619),
+diff --git a/src/freedreno/vulkan/tu_device.c b/src/freedreno/vulkan/tu_device.c
+index 4b25d559090..0c65d14ef26 100644
+--- a/src/freedreno/vulkan/tu_device.c
++++ b/src/freedreno/vulkan/tu_device.c
+@@ -241,6 +241,7 @@ tu_physical_device_init(struct tu_physical_device *device,
+    VkResult result = VK_SUCCESS;
+ 
+    const char *fd_name = fd_dev_name(&device->dev_id);
++   fprintf(stderr, "[TU] pdev init: name=%s\n", fd_name ? fd_name : "(null)"); fflush(stderr);
+    if (strncmp(fd_name, "FD", 2) == 0) {
+       device->name = vk_asprintf(&instance->vk.alloc,
+                                  VK_SYSTEM_ALLOCATION_SCOPE_INSTANCE,
+@@ -256,6 +257,7 @@ tu_physical_device_init(struct tu_physical_device *device,
+    }
+ 
+    const struct fd_dev_info *info = fd_dev_info(&device->dev_id);
++   fprintf(stderr, "[TU] fd_dev_info=%p\n", (void*)info); fflush(stderr);
+    if (!info) {
+       result = vk_startup_errorf(instance, VK_ERROR_INITIALIZATION_FAILED,
+                                  "device %s is unsupported", device->name);
+@@ -274,12 +276,14 @@ tu_physical_device_init(struct tu_physical_device *device,
+       goto fail_free_name;
+    }
+    if (tu_device_get_cache_uuid(device, device->cache_uuid)) {
++   fprintf(stderr, "[TU] cache uuid done\n"); fflush(stderr);
+       result = vk_startup_errorf(instance, VK_ERROR_INITIALIZATION_FAILED,
+                                  "cannot generate UUID");
+       goto fail_free_name;
+    }
+ 
+    fd_get_driver_uuid(device->driver_uuid);
++   fprintf(stderr, "[TU] driver uuid done\n"); fflush(stderr);
+    fd_get_device_uuid(device->device_uuid, &device->dev_id);
+ 
+    struct vk_device_extension_table supported_extensions;
+@@ -298,6 +302,7 @@ tu_physical_device_init(struct tu_physical_device *device,
+       goto fail_free_name;
+ 
+    device->vk.supported_sync_types = device->sync_types;
++   fprintf(stderr, "[TU] vk_physical_device_init done\n"); fflush(stderr);
+ 
+ #if TU_HAS_SURFACE
+    result = tu_wsi_init(device);
+@@ -314,6 +319,7 @@ tu_physical_device_init(struct tu_physical_device *device,
+    char buf[VK_UUID_SIZE * 2 + 1];
+    disk_cache_format_hex_id(buf, device->cache_uuid, VK_UUID_SIZE * 2);
+    device->vk.disk_cache = disk_cache_create(device->name, buf, 0);
++   fprintf(stderr, "[TU] disk_cache=%p\n", (void*)device->vk.disk_cache); fflush(stderr);
+ 
+    device->vk.pipeline_cache_import_ops = cache_import_ops;
+ 
+@@ -1489,8 +1495,10 @@ tu_queue_init(struct tu_device *device,
+    const int priority = 1;
+ 
+    VkResult result = vk_queue_init(&queue->vk, &device->vk, create_info, idx);
+-   if (result != VK_SUCCESS)
++   if (result != VK_SUCCESS) {
++      fprintf(stderr, "[TU] vk_queue_init failed %d\n", (int)result); fflush(stderr);
+       return result;
++   }
+ 
+    queue->device = device;
+ #ifndef TU_USE_KGSL
+@@ -1498,9 +1506,12 @@ tu_queue_init(struct tu_device *device,
+ #endif
+ 
+    int ret = tu_drm_submitqueue_new(device, priority, &queue->msm_queue_id);
+-   if (ret)
++   if (ret) {
++      fprintf(stderr, "[TU] submitqueue_new failed ret=%d errno=%d\n", ret, errno); fflush(stderr);
+       return vk_startup_errorf(device->instance, VK_ERROR_INITIALIZATION_FAILED,
+                                "submitqueue create failed");
++   }
++   fprintf(stderr, "[TU] queue init ok id=%u\n", queue->msm_queue_id); fflush(stderr);
+ 
+    queue->fence = -1;
+ 
+@@ -1780,6 +1791,7 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
+                 const VkAllocationCallbacks *pAllocator,
+                 VkDevice *pDevice)
+ {
++   fprintf(stderr, "[TU] tu_CreateDevice entry phys=%p ci=%p\n", (void *)physicalDevice, (const void *)pCreateInfo);
+    TU_FROM_HANDLE(tu_physical_device, physical_device, physicalDevice);
+    VkResult result;
+    struct tu_device *device;
+@@ -1831,6 +1843,7 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
+       return vk_startup_errorf(physical_device->instance, result,
+                                "vk_device_init failed");
+    }
++   fprintf(stderr, "[TU] vk_device_init ok\n"); fflush(stderr);
+ 
+    device->instance = physical_device->instance;
+    device->physical_device = physical_device;
+@@ -1869,10 +1882,13 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
+       for (unsigned q = 0; q < queue_create->queueCount; q++) {
+          result = tu_queue_init(device, &device->queues[qfi][q], q,
+                                 queue_create);
+-         if (result != VK_SUCCESS)
++         if (result != VK_SUCCESS) {
++            fprintf(stderr, "[TU] tu_queue_init qfi=%u q=%u -> %d\n", qfi, q, (int)result); fflush(stderr);
+             goto fail_queues;
++         }
+       }
+    }
++   fprintf(stderr, "[TU] queues done\n"); fflush(stderr);
+ 
+    device->compiler =
+       ir3_compiler_create(NULL, &physical_device->dev_id,
+@@ -1907,15 +1923,19 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
+    result = tu_bo_init_new(device, &device->global_bo, global_size,
+                            TU_BO_ALLOC_ALLOW_DUMP);
+    if (result != VK_SUCCESS) {
++      fprintf(stderr, "[TU] global_bo init -> %d errno=%d\n", (int)result, errno); fflush(stderr);
+       vk_startup_errorf(device->instance, result, "BO init");
+       goto fail_global_bo;
+    }
++   fprintf(stderr, "[TU] global_bo init ok\n"); fflush(stderr);
+ 
+    result = tu_bo_map(device, device->global_bo);
+    if (result != VK_SUCCESS) {
++      fprintf(stderr, "[TU] global_bo map -> %d errno=%d\n", (int)result, errno); fflush(stderr);
+       vk_startup_errorf(device->instance, result, "BO map");
+       goto fail_global_bo_map;
+    }
++   fprintf(stderr, "[TU] global_bo map ok ptr=%p\n", device->global_bo->map); fflush(stderr);
+ 
+    struct tu6_global *global = device->global_bo->map;
+    tu_init_clear_blit_shaders(device);
+diff --git a/src/freedreno/vulkan/tu_kgsl.c b/src/freedreno/vulkan/tu_kgsl.c
+index 8c05da40c5d..6108bac8b1e 100644
+--- a/src/freedreno/vulkan/tu_kgsl.c
++++ b/src/freedreno/vulkan/tu_kgsl.c
+@@ -17,6 +17,8 @@
+ 
+ #include "tu_cmd_buffer.h"
+ #include "tu_cs.h"
++#include <stdio.h>
++#include <stdlib.h>
+ #include "tu_device.h"
+ #include "tu_dynamic_rendering.h"
+ 
+@@ -79,6 +81,8 @@ tu_bo_init_new(struct tu_device *dev, struct tu_bo **out_bo, uint64_t size,
+    if (flags & TU_BO_ALLOC_GPU_READ_ONLY)
+       req.flags |= KGSL_MEMFLAGS_GPUREADONLY;
+ 
++   /* attempt: use driver default cache flags to test GPU stability */
++
+    int ret;
+ 
+    ret = safe_ioctl(dev->physical_device->local_fd,
+@@ -100,6 +104,9 @@ tu_bo_init_new(struct tu_device *dev, struct tu_bo **out_bo, uint64_t size,
+ 
+    *out_bo = bo;
+ 
++   fprintf(stderr, "[BO+] %llx size=%llu\n",
++           (unsigned long long)req.gpuaddr, (unsigned long long)req.mmapsize);
++
+    return VK_SUCCESS;
+ }
+ 
+@@ -191,6 +198,9 @@ tu_bo_finish(struct tu_device *dev, struct tu_bo *bo)
+       .id = bo->gem_handle
+    };
+ 
++   fprintf(stderr, "[BO-] %llx size=%llu\n",
++           (unsigned long long)bo->iova, (unsigned long long)bo->size);
++
+    /* Tell sparse array that entry is free */
+    memset(bo, 0, sizeof(*bo));
+ 
+@@ -216,6 +226,7 @@ tu_enumerate_devices(struct tu_instance *instance)
+    int fd;
+ 
+    struct tu_physical_device *device = &instance->physical_devices[0];
++   fprintf(stderr, "[TU] enumerate entry\n"); fflush(stderr);
+ 
+    if (instance->vk.enabled_extensions.KHR_display)
+       return vk_errorf(instance, VK_ERROR_INCOMPATIBLE_DRIVER,
+@@ -227,14 +238,17 @@ tu_enumerate_devices(struct tu_instance *instance)
+       return vk_errorf(instance, VK_ERROR_INCOMPATIBLE_DRIVER,
+                        "failed to open device %s", path);
+    }
++   fprintf(stderr, "[TU] opened kgsl fd=%d\n", fd); fflush(stderr);
+ 
+    struct kgsl_devinfo info;
+    if (get_kgsl_prop(fd, KGSL_PROP_DEVICE_INFO, &info, sizeof(info)))
+       goto fail;
++   fprintf(stderr, "[TU] devinfo chip_id=0x%08x gmem=%zu\n", info.chip_id, info.gmem_sizebytes); fflush(stderr);
+ 
+    uint64_t gmem_iova;
+    if (get_kgsl_prop(fd, KGSL_PROP_UCHE_GMEM_VADDR, &gmem_iova, sizeof(gmem_iova)))
+       goto fail;
++   fprintf(stderr, "[TU] gmem_iova=0x%llx\n", (unsigned long long)gmem_iova); fflush(stderr);
+ 
+    /* kgsl version check? */
+ 
+@@ -259,6 +273,7 @@ tu_enumerate_devices(struct tu_instance *instance)
+ 
+    if (tu_physical_device_init(device, instance) != VK_SUCCESS)
+       goto fail;
++   fprintf(stderr, "[TU] physical_device_init OK\n"); fflush(stderr);
+ 
+    instance->physical_device_count = 1;
+ 
+@@ -423,8 +438,8 @@ tu_QueueSubmit2(VkQueue _queue,
+                &cmdbuf->device->perfcntrs_pass_cs_entries[perf_info->counterPassIndex];
+ 
+             cmds[entry_idx++] = (struct kgsl_command_object) {
+-               .offset = perf_cs_entry->offset,
+-               .gpuaddr = perf_cs_entry->bo->iova,
++               .offset = 0, /* KGSL doesn't use offset */
++               .gpuaddr = perf_cs_entry->bo->iova + perf_cs_entry->offset,
+                .size = perf_cs_entry->size,
+                .flags = KGSL_CMDLIST_IB,
+                .id = perf_cs_entry->bo->gem_handle,
+@@ -433,12 +448,38 @@ tu_QueueSubmit2(VkQueue _queue,
+ 
+          for (unsigned k = 0; k < cs->entry_count; k++) {
+             cmds[entry_idx++] = (struct kgsl_command_object) {
+-               .offset = cs->entries[k].offset,
+-               .gpuaddr = cs->entries[k].bo->iova,
++               .offset = 0, /* KGSL doesn't use offset */
++               .gpuaddr = cs->entries[k].bo->iova + cs->entries[k].offset,
+                .size = cs->entries[k].size,
+                .flags = KGSL_CMDLIST_IB,
+                .id = cs->entries[k].bo->gem_handle,
+             };
++            if (getenv("TU_DUMP_IB")) {
++               const struct tu_cs_entry *ent = &cs->entries[k];
++               const uint32_t *wp = (const uint32_t *)ent->bo->map + ent->offset / 4;
++               uint32_t n4 = 0;
++               uint32_t tail4 = MIN2(ent->size / 4, 128u);
++               fprintf(stderr, "[IB] cmdbuf=%p entry=%u gpuaddr=%llx size=%u bo_size=%llu off=%u\n",
++                       (void *)cmdbuf, k, (unsigned long long)(ent->bo->iova + ent->offset),
++                       ent->size, (unsigned long long)ent->bo->size, ent->offset);
++               for (uint32_t q = 0; q < n4; q += 8) {
++                  fprintf(stderr, "[IB]  +%03x:", q * 4);
++                  for (uint32_t z = 0; z < 8 && (q + z) < n4; z++)
++                     fprintf(stderr, " %08x", wp[q + z]);
++                  fprintf(stderr, "\n");
++               }
++               {
++                  uint32_t nwords = ent->size / 4;
++                  uint32_t startw = nwords > tail4 ? nwords - tail4 : 0;
++                  fprintf(stderr, "[IB]  ---- tail %u words (of %u) ----\n", tail4, nwords);
++                  for (uint32_t q = startw; q < nwords; q += 8) {
++                     fprintf(stderr, "[IB]  @%03x:", q * 4);
++                     for (uint32_t z = 0; z < 8 && (q + z) < nwords; z++)
++                        fprintf(stderr, " %08x", wp[q + z]);
++                     fprintf(stderr, "\n");
++                  }
++               }
++            }
+          }
+       }
+ 
+@@ -449,8 +490,8 @@ tu_QueueSubmit2(VkQueue _queue,
+                                   cmd_buffers,
+                                   cmdbuf_count);
+          cmds[entry_idx++] = (struct kgsl_command_object) {
+-            .offset = autotune_cs->entries[0].offset,
+-            .gpuaddr = autotune_cs->entries[0].bo->iova,
++            .offset = 0, /* KGSL doesn't use offset */
++            .gpuaddr = autotune_cs->entries[0].bo->iova + autotune_cs->entries[0].offset,
+             .size = autotune_cs->entries[0].size,
+             .flags = KGSL_CMDLIST_IB,
+             .id = autotune_cs->entries[0].bo->gem_handle,
+diff --git a/src/freedreno/vulkan/tu_pipeline.c b/src/freedreno/vulkan/tu_pipeline.c
+index 8d406e0f23e..4c2e3fb7356 100644
+--- a/src/freedreno/vulkan/tu_pipeline.c
++++ b/src/freedreno/vulkan/tu_pipeline.c
+@@ -2872,7 +2872,9 @@ tu_pipeline_builder_compile_shaders(struct tu_pipeline_builder *builder,
+ 
+       int64_t stage_start = os_time_get_nano();
+ 
++      fprintf(stderr, "[TU-GP] spirv->nir stage=%d\n", (int)stage); fflush(stderr);
+       nir[stage] = tu_spirv_to_nir(builder->device, builder->mem_ctx, stage_info, stage);
++      fprintf(stderr, "[TU-GP] nir ok stage=%d\n", (int)stage); fflush(stderr);
+       if (!nir[stage]) {
+          result = VK_ERROR_OUT_OF_HOST_MEMORY;
+          goto fail;
+@@ -2902,7 +2904,9 @@ tu_pipeline_builder_compile_shaders(struct tu_pipeline_builder *builder,
+       }
+    }
+ 
++   fprintf(stderr, "[TU-GP] pre-link\n"); fflush(stderr);
+    tu_link_shaders(builder, nir, ARRAY_SIZE(nir));
++   fprintf(stderr, "[TU-GP] post-link\n"); fflush(stderr);
+ 
+    uint32_t desc_sets = 0;
+    for (gl_shader_stage stage = MESA_SHADER_VERTEX;
+@@ -2912,9 +2916,11 @@ tu_pipeline_builder_compile_shaders(struct tu_pipeline_builder *builder,
+ 
+       int64_t stage_start = os_time_get_nano();
+ 
++      fprintf(stderr, "[TU-GP] create stage %d\n", (int)stage); fflush(stderr);
+       struct tu_shader *shader =
+          tu_shader_create(builder->device, nir[stage], &keys[stage],
+                           builder->layout, builder->alloc);
++      fprintf(stderr, "[TU-GP] stage %d -> %p\n", (int)stage, (void*)shader); fflush(stderr);
+       if (!shader) {
+          result = VK_ERROR_OUT_OF_HOST_MEMORY;
+          goto fail;
+@@ -4004,6 +4010,7 @@ tu_graphics_pipeline_create(VkDevice device,
+ {
+    TU_FROM_HANDLE(tu_device, dev, device);
+    TU_FROM_HANDLE(vk_pipeline_cache, cache, pipelineCache);
++   fprintf(stderr, "[TU-GP] enter\n"); fflush(stderr);
+ 
+    cache = cache ? cache : dev->mem_cache;
+ 
+diff --git a/src/freedreno/vulkan/tu_shader.c b/src/freedreno/vulkan/tu_shader.c
+index 8c984522e02..e4d3c677b1e 100644
+--- a/src/freedreno/vulkan/tu_shader.c
++++ b/src/freedreno/vulkan/tu_shader.c
+@@ -725,6 +725,7 @@ tu_shader_create(struct tu_device *dev,
+ {
+    struct tu_shader *shader;
+ 
++   fprintf(stderr, "[TU-SH] enter stage=%d\n", (int)nir->info.stage); fflush(stderr);
+    shader = vk_zalloc2(
+       &dev->vk.alloc, alloc,
+       sizeof(*shader),
+@@ -831,6 +832,7 @@ tu_shader_create(struct tu_device *dev,
+    if (shared_consts_enable)
+       assert(!shader->push_consts.dwords);
+ 
++   fprintf(stderr, "[TU-SH] pre-ir3_from_nir stage=%d\n", (int)nir->info.stage); fflush(stderr);
+    shader->ir3_shader =
+       ir3_shader_from_nir(dev->compiler, nir, &(struct ir3_shader_options) {
+                            .reserved_user_consts = reserved_consts_vec4,
+diff --git a/src/gallium/auxiliary/pipe-loader/pipe_loader_sw.c b/src/gallium/auxiliary/pipe-loader/pipe_loader_sw.c
+index 12bc7930557..fd8da54c17c 100644
+--- a/src/gallium/auxiliary/pipe-loader/pipe_loader_sw.c
++++ b/src/gallium/auxiliary/pipe-loader/pipe_loader_sw.c
+@@ -1,3 +1,4 @@
++#include <stdio.h>
+ /**************************************************************************
+  *
+  * Copyright 2012 Francisco Jerez
+diff --git a/src/gallium/meson.build b/src/gallium/meson.build
+index a678dc02705..07b0d4effc6 100644
+--- a/src/gallium/meson.build
++++ b/src/gallium/meson.build
+@@ -182,6 +182,11 @@ if with_gallium_opencl
+   subdir('frontends/clover')
+   subdir('targets/opencl')
+ endif
++if with_gallium_softpipe
++  # OHOS 自定义：构建 pipe_swrast.so（pipe-loader 模块），供 drisw/DRISW 的
++  # pipe_loader_sw_probe_dri 动态加载（默认上游只在 clover 开启时才构建）。
++  subdir('targets/pipe-loader')
++endif
+ if with_dri
+   subdir('frontends/dri')
+   subdir('targets/dri')
+diff --git a/src/util/build_id.c b/src/util/build_id.c
+index e56eecd4d6b..21de1923dfa 100644
+--- a/src/util/build_id.c
++++ b/src/util/build_id.c
+@@ -109,6 +109,10 @@ build_id_find_nhdr_callback(struct dl_phdr_info *info, size_t size, void *data_)
+ const struct build_id_note *
+ build_id_find_nhdr_for_addr(const void *addr)
+ {
++   /* a271: OHOS musl dl_iterate_phdr note walk faults in build_id_find_nhdr_callback;
++      build id is only used for disk-cache keys, so disable it */
++   (void)addr;
++   return NULL;
+    Dl_info info;
+ 
+    if (!dladdr(addr, &info))
+diff --git a/src/util/xmlconfig.c b/src/util/xmlconfig.c
+index 491dc4be64b..dec3665df3f 100644
+--- a/src/util/xmlconfig.c
++++ b/src/util/xmlconfig.c
+@@ -1,3 +1,5 @@
++/* DISABLED_FOR_OHOS_QEMU: no arm libexpat in cross build */
++#if 0
+ /*
+  * XML DRI client-side driver configuration
+  * Copyright (C) 2003 Felix Kuehling
+@@ -1297,3 +1299,123 @@ driQueryOptionstr(const driOptionCache *cache, const char *name)
+    assert(cache->info[i].type == DRI_STRING);
+    return cache->values[i]._string;
+ }
++
++#endif
++
++
++/* OHOS_QEMU_XMLCONFIG_STUB: minimal no-expat implementation */
++#include "xmlconfig.h"
++#include <stdlib.h>
++
++void
++driParseOptionInfo(driOptionCache *info,
++                   const driOptionDescription *configOptions,
++                   unsigned numOptions)
++{
++   (void) configOptions;
++   (void) numOptions;
++   if (!info)
++      return;
++   info->tableSize = 7;
++   info->info = (driOptionInfo *) calloc((size_t)1 << info->tableSize, sizeof(driOptionInfo));
++   info->values = (driOptionValue *) calloc((size_t)1 << info->tableSize, sizeof(driOptionValue));
++}
++
++void
++driParseConfigFiles(driOptionCache *cache, const driOptionCache *info,
++                    int screenNum, const char *driverName,
++                    const char *kernelDriverName,
++                    const char *deviceName,
++                    const char *applicationName, uint32_t applicationVersion,
++                    const char *engineName, uint32_t engineVersion)
++{
++   (void) cache; (void) info; (void) screenNum; (void) driverName;
++   (void) kernelDriverName; (void) deviceName; (void) applicationName;
++   (void) applicationVersion; (void) engineName; (void) engineVersion;
++   if (!cache)
++      return;
++   /* Keep the cache internally consistent: callers iterate over info[]
++    * (e.g. driComputeOptionsSha1), so it must never be NULL. */
++   if (!cache->info) {
++      cache->tableSize = 7;
++      cache->info = (driOptionInfo *) calloc((size_t)1 << cache->tableSize, sizeof(driOptionInfo));
++      cache->values = (driOptionValue *) calloc((size_t)1 << cache->tableSize, sizeof(driOptionValue));
++   }
++}
++
++void
++driDestroyOptionInfo(driOptionCache *info)
++{
++   if (!info)
++      return;
++   free(info->info);
++   info->info = NULL;
++   free(info->values);
++   info->values = NULL;
++}
++
++void
++driDestroyOptionCache(driOptionCache *cache)
++{
++   if (!cache)
++      return;
++   free(cache->values);
++   cache->values = NULL;
++}
++
++unsigned char
++driCheckOption(const driOptionCache *cache, const char *name, driOptionType type)
++{
++   (void) cache; (void) name; (void) type;
++   return 0;
++}
++
++unsigned char
++driQueryOptionb(const driOptionCache *cache, const char *name)
++{
++   (void) cache; (void) name;
++   return 0;
++}
++
++int
++driQueryOptioni(const driOptionCache *cache, const char *name)
++{
++   (void) cache; (void) name;
++   return 0;
++}
++
++float
++driQueryOptionf(const driOptionCache *cache, const char *name)
++{
++   (void) cache; (void) name;
++   return 0.0f;
++}
++
++char *
++driQueryOptionstr(const driOptionCache *cache, const char *name)
++{
++   (void) cache; (void) name;
++   static char dbg_empty[] = "";
++   return dbg_empty;
++}
++
++void
++driInjectDataDir(const char *dir)
++{
++   (void) dir;
++}
++
++void
++driInjectExecName(const char *exec)
++{
++   (void) exec;
++}
++
++/* OHOS_QEMU_GETOPTIONSXML_STUB */
++char *
++driGetOptionsXml(const driOptionDescription *configOptions, unsigned numOptions)
++{
++   (void) configOptions;
++   (void) numOptions;
++   return NULL;
++}
+diff --git a/src/vulkan/wsi/wsi_common_display.c b/src/vulkan/wsi/wsi_common_display.c
+index 6421a3d58a5..4a30db82484 100644
+--- a/src/vulkan/wsi/wsi_common_display.c
++++ b/src/vulkan/wsi/wsi_common_display.c
+@@ -53,6 +53,12 @@
+ #include "vk_util.h"
+ #include "wsi_common_entrypoints.h"
+ #include "wsi_common_private.h"
++
++#if defined(__OHOS__)
++/* OHOS/musl ships the prototype but not the symbol; display WSI is unused on OHOS. */
++int pthread_setcanceltype(int type, int *oldtype) { (void)type; (void)oldtype; return 0; }
++int pthread_cancel(pthread_t thread) { (void)thread; return 0; }
++#endif
+ #include "wsi_common_display.h"
+ #include "wsi_common_queue.h"
+ 

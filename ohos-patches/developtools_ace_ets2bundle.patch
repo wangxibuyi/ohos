@@ -1,0 +1,151 @@
+diff --git a/compiler/package-lock.json b/compiler/package-lock.json
+index 3aa764b4..427d0b5d 100644
+--- a/compiler/package-lock.json
++++ b/compiler/package-lock.json
+@@ -1538,6 +1538,44 @@
+         "picomatch": "^2.3.1"
+       }
+     },
++    "@sinonjs/commons": {
++      "version": "3.0.1",
++      "resolved": "https://repo.huaweicloud.com/repository/npm/@sinonjs/commons/-/commons-3.0.1.tgz",
++      "integrity": "sha512-K3mCHKQ9sVh8o1C9cxkwxaOmXoAMlDxC1mYyHrjqOWEcBjYr76t96zL2zlj5dUGZ3HSw240X1qgH3Mjf1yJWpQ==",
++      "requires": {
++        "type-detect": "4.0.8"
++      }
++    },
++    "@sinonjs/fake-timers": {
++      "version": "10.3.0",
++      "resolved": "https://repo.huaweicloud.com/repository/npm/@sinonjs/fake-timers/-/fake-timers-10.3.0.tgz",
++      "integrity": "sha512-V4BG07kuYSUkTCSBHG8G8TNhM+F19jXFWnQtzj+we8DrkpSBCee9Z3Ms8yiGer/dlmhe35/Xdgyo3/0rQKg7YA==",
++      "requires": {
++        "@sinonjs/commons": "^3.0.0"
++      }
++    },
++    "@sinonjs/samsam": {
++      "version": "8.0.2",
++      "resolved": "https://repo.huaweicloud.com/repository/npm/@sinonjs/samsam/-/samsam-8.0.2.tgz",
++      "integrity": "sha512-v46t/fwnhejRSFTGqbpn9u+LQ9xJDse10gNnPgAcxgdoCDMXj/G2asWAC/8Qs+BAZDicX+MNZouXT1A7c83kVw==",
++      "requires": {
++        "@sinonjs/commons": "^3.0.1",
++        "lodash.get": "^4.4.2",
++        "type-detect": "^4.1.0"
++      },
++      "dependencies": {
++        "type-detect": {
++          "version": "4.1.0",
++          "resolved": "https://repo.huaweicloud.com/repository/npm/type-detect/-/type-detect-4.1.0.tgz",
++          "integrity": "sha512-Acylog8/luQ8L7il+geoSxhEkazvkslg7PSNKOX59mbB9cOveP5aq9h74Y7YU8yDpJwetzQQrfIwtf4Wp4LKcw=="
++        }
++      }
++    },
++    "@sinonjs/text-encoding": {
++      "version": "0.7.3",
++      "resolved": "https://repo.huaweicloud.com/repository/npm/@sinonjs/text-encoding/-/text-encoding-0.7.3.tgz",
++      "integrity": "sha512-DE427ROAphMQzU4ENbliGYrBSYPXF+TtLg9S8vzeA+OF4ZKzoDdzfL8sxuMUGS/lgRhM6j1URSk9ghf7Xo1tyA=="
++    },
+     "@types/eslint": {
+       "version": "8.40.2",
+       "resolved": "https://repo.huaweicloud.com/repository/npm/@types/eslint/-/eslint-8.40.2.tgz",
+@@ -3207,6 +3245,11 @@
+         "graceful-fs": "^4.1.6"
+       }
+     },
++    "just-extend": {
++      "version": "6.2.0",
++      "resolved": "https://repo.huaweicloud.com/repository/npm/just-extend/-/just-extend-6.2.0.tgz",
++      "integrity": "sha512-cYofQu2Xpom82S6qD778jBDpwvvy39s1l/hrYij2u9AMdQcGRpaBu6kY4mVhuno5kJVi1DAz4aiphA2WI1/OAw=="
++    },
+     "kind-of": {
+       "version": "6.0.3",
+       "resolved": "https://repo.huaweicloud.com/repository/npm/kind-of/-/kind-of-6.0.3.tgz",
+@@ -3246,6 +3289,11 @@
+       "integrity": "sha512-FT1yDzDYEoYWhnSGnpE/4Kj1fLZkDFyqRb7fNt6FdYOSxlUWAtp42Eh6Wb0rGIv/m9Bgo7x4GhQbm5Ys4SG5ow==",
+       "dev": true
+     },
++    "lodash.get": {
++      "version": "4.4.2",
++      "resolved": "https://repo.huaweicloud.com/repository/npm/lodash.get/-/lodash.get-4.4.2.tgz",
++      "integrity": "sha512-z+Uw/vLuy6gQe8cfaFWD7p0wVv8fJl3mbzXh33RS+0oW2wvUqiRXiQ69gLWSLpgB5/6sU+r6BlQR0MBILadqTQ=="
++    },
+     "lodash.merge": {
+       "version": "4.6.2",
+       "resolved": "https://repo.huaweicloud.com/repository/npm/lodash.merge/-/lodash.merge-4.6.2.tgz",
+@@ -3523,6 +3571,28 @@
+       "resolved": "https://repo.huaweicloud.com/repository/npm/neo-async/-/neo-async-2.6.2.tgz",
+       "integrity": "sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw=="
+     },
++    "nise": {
++      "version": "5.1.9",
++      "resolved": "https://repo.huaweicloud.com/repository/npm/nise/-/nise-5.1.9.tgz",
++      "integrity": "sha512-qOnoujW4SV6e40dYxJOb3uvuoPHtmLzIk4TFo+j0jPJoC+5Z9xja5qH5JZobEPsa8+YYphMrOSwnrshEhG2qww==",
++      "requires": {
++        "@sinonjs/commons": "^3.0.0",
++        "@sinonjs/fake-timers": "^11.2.2",
++        "@sinonjs/text-encoding": "^0.7.2",
++        "just-extend": "^6.2.0",
++        "path-to-regexp": "^6.2.1"
++      },
++      "dependencies": {
++        "@sinonjs/fake-timers": {
++          "version": "11.3.1",
++          "resolved": "https://repo.huaweicloud.com/repository/npm/@sinonjs/fake-timers/-/fake-timers-11.3.1.tgz",
++          "integrity": "sha512-EVJO7nW5M/F5Tur0Rf2z/QoMo+1Ia963RiMtapiQrEWvY0iBUvADo8Beegwjpnle5BHkyHuoxSTW3jF43H1XRA==",
++          "requires": {
++            "@sinonjs/commons": "^3.0.1"
++          }
++        }
++      }
++    },
+     "node-releases": {
+       "version": "2.0.12",
+       "resolved": "https://repo.huaweicloud.com/repository/npm/node-releases/-/node-releases-2.0.12.tgz",
+@@ -3631,6 +3701,11 @@
+       "resolved": "https://repo.huaweicloud.com/repository/npm/path-parse/-/path-parse-1.0.7.tgz",
+       "integrity": "sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw=="
+     },
++    "path-to-regexp": {
++      "version": "6.3.0",
++      "resolved": "https://repo.huaweicloud.com/repository/npm/path-to-regexp/-/path-to-regexp-6.3.0.tgz",
++      "integrity": "sha512-Yhpw4T9C6hPpgPeA28us07OJeqZ5EzQTkbfwuhsUg0c237RomFoETJgmp2sa3F/41gfLE6G5cqcYwznmeEeOlQ=="
++    },
+     "path-type": {
+       "version": "4.0.0",
+       "resolved": "https://repo.huaweicloud.com/repository/npm/path-type/-/path-type-4.0.0.tgz",
+@@ -3930,6 +4005,26 @@
+       "resolved": "https://repo.huaweicloud.com/repository/npm/shebang-regex/-/shebang-regex-3.0.0.tgz",
+       "integrity": "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A=="
+     },
++    "sinon": {
++      "version": "15.2.0",
++      "resolved": "https://repo.huaweicloud.com/repository/npm/sinon/-/sinon-15.2.0.tgz",
++      "integrity": "sha512-nPS85arNqwBXaIsFCkolHjGIkFo+Oxu9vbgmBJizLAhqe6P2o3Qmj3KCUoRkfhHtvgDhZdWD3risLHAUJ8npjw==",
++      "requires": {
++        "@sinonjs/commons": "^3.0.0",
++        "@sinonjs/fake-timers": "^10.3.0",
++        "@sinonjs/samsam": "^8.0.0",
++        "diff": "^5.1.0",
++        "nise": "^5.1.4",
++        "supports-color": "^7.2.0"
++      },
++      "dependencies": {
++        "diff": {
++          "version": "5.2.0",
++          "resolved": "https://repo.huaweicloud.com/repository/npm/diff/-/diff-5.2.0.tgz",
++          "integrity": "sha512-uIFDxqpRZGZ6ThOk84hEfqWoHx2devRFvpTZcTHur85vImfaxUbTW9Ryh4CpCuDnToOP1CEtXKIgytHBPVff5A=="
++        }
++      }
++    },
+     "slash": {
+       "version": "3.0.0",
+       "resolved": "https://repo.huaweicloud.com/repository/npm/slash/-/slash-3.0.0.tgz",
+@@ -4096,8 +4191,7 @@
+     "type-detect": {
+       "version": "4.0.8",
+       "resolved": "https://repo.huaweicloud.com/repository/npm/type-detect/-/type-detect-4.0.8.tgz",
+-      "integrity": "sha512-0fr/mIH1dlO+x7TlcMy+bIDqKPsw/70tVyeHW787goQjhmqaZe10uwLujubK9q9Lg6Fiho1KUKDYz0Z7k7g5/g==",
+-      "dev": true
++      "integrity": "sha512-0fr/mIH1dlO+x7TlcMy+bIDqKPsw/70tVyeHW787goQjhmqaZe10uwLujubK9q9Lg6Fiho1KUKDYz0Z7k7g5/g=="
+     },
+     "type-fest": {
+       "version": "0.20.2",

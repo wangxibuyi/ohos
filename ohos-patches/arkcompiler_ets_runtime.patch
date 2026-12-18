@@ -1,0 +1,83 @@
+diff --git a/ecmascript/compiler/codegen/maple/maple_be/BUILD.gn b/ecmascript/compiler/codegen/maple/maple_be/BUILD.gn
+index badda67c6..3ad41911b 100644
+--- a/ecmascript/compiler/codegen/maple/maple_be/BUILD.gn
++++ b/ecmascript/compiler/codegen/maple/maple_be/BUILD.gn
+@@ -174,6 +174,7 @@ src_libcgx8664 = [
+   "src/cg/x86_64/asm_assembler.cpp",
+ ]
+ 
++if (TARGET == "riscv64") {
+ src_libcgriscv64 = [
+   "src/cg/riscv64/mpl_atomic.cpp",
+   "src/cg/riscv64/riscv64_abi.cpp",
+@@ -205,8 +206,11 @@ src_libcgriscv64 = [
+   "src/cg/riscv64/riscv64_yieldpoint.cpp",
+   "src/cg/riscv64/riscv64_ra_opt.cpp",
+ ]
++}
+ 
++if (TARGET == "ark") {
+ src_libcgark = [ "src/cg/ark/foo.cpp" ]
++}
+ 
+ src_libcgphases = [
+   "src/cg/cfi_generator.cpp",
+@@ -393,32 +397,36 @@ ohos_source_set("libcgx86phases") {
+   subsystem_name = "arkcompiler"
+ }
+ 
+-ohos_source_set("libcgriscv64") {
+-  stack_protector_ret = false
+-  configs = [ "${MAPLEALL_ROOT}:mapleallcompilecfg" ]
+-  sources = src_libcgriscv64
+-  include_dirs = include_directories
+-  external_deps = [ "bounds_checking_function:libsec_static" ]
+-  part_name = "ets_runtime"
+-  subsystem_name = "arkcompiler"
++if (TARGET == "riscv64") {
++  ohos_source_set("libcgriscv64") {
++    stack_protector_ret = false
++    configs = [ "${MAPLEALL_ROOT}:mapleallcompilecfg" ]
++    sources = src_libcgriscv64
++    include_dirs = include_directories
++    external_deps = [ "bounds_checking_function:libsec_static" ]
++    part_name = "ets_runtime"
++    subsystem_name = "arkcompiler"
++  }
+ }
+ 
+-ohos_static_library("libcgark") {
+-  stack_protector_ret = false
+-  if (enable_sanitize) {
+-    sanitize = {
+-      cfi = true
+-      cfi_cross_dso = true
+-      debug = false
++if (TARGET == "ark") {
++  ohos_static_library("libcgark") {
++    stack_protector_ret = false
++    if (enable_sanitize) {
++      sanitize = {
++        cfi = true
++        cfi_cross_dso = true
++        debug = false
++      }
++      branch_protector_ret = "pac_ret"
+     }
+-    branch_protector_ret = "pac_ret"
++    configs = [ "${MAPLEALL_ROOT}:mapleallcompilecfg" ]
++    sources = src_libcgark
++    include_dirs = include_directories
++    external_deps = [ "bounds_checking_function:libsec_static" ]
++    part_name = "ets_runtime"
++    subsystem_name = "arkcompiler"
+   }
+-  configs = [ "${MAPLEALL_ROOT}:mapleallcompilecfg" ]
+-  sources = src_libcgark
+-  include_dirs = include_directories
+-  external_deps = [ "bounds_checking_function:libsec_static" ]
+-  part_name = "ets_runtime"
+-  subsystem_name = "arkcompiler"
+ }
+ 
+ ohos_source_set("libcgphases") {

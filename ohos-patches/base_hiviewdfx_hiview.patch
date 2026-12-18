@@ -1,0 +1,25 @@
+diff --git a/interfaces/inner_api/unified_collection/client/BUILD.gn b/interfaces/inner_api/unified_collection/client/BUILD.gn
+index ea35c3f2..1ec5cca1 100644
+--- a/interfaces/inner_api/unified_collection/client/BUILD.gn
++++ b/interfaces/inner_api/unified_collection/client/BUILD.gn
+@@ -41,6 +41,7 @@ ohos_shared_library("libucollection_client") {
+     "platformsdk",
+   ]
+ 
++  install_enable = true
+   part_name = "hiview"
+ 
+   subsystem_name = "hiviewdfx"
+diff --git a/plugins/eventlogger/log_catcher/peer_binder_catcher.cpp b/plugins/eventlogger/log_catcher/peer_binder_catcher.cpp
+index c156683b..6cf39784 100644
+--- a/plugins/eventlogger/log_catcher/peer_binder_catcher.cpp
++++ b/plugins/eventlogger/log_catcher/peer_binder_catcher.cpp
+@@ -405,7 +405,7 @@ void PeerBinderCatcher::DumpHiperf(const std::set<int>& pids)
+             FileUtil::RemoveFile(fullPath);
+         }
+     }
+-    DoExecHiperf(fileName, pids, processId, perfCmd);
++    DoExecHiperf(fileName, pids);
+ #endif
+ }
+ #endif

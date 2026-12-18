@@ -69,7 +69,7 @@ src/
 build/                 构建材料：pack_boot.py（boot 镜像打包）、cmdline.txt
 dt/                    设备树源：violet-wcn3990.dts（wcn3990 WiFi 节点）
 kernel/                内核构建材料：config/violet-6.6.config、patches/violet-kernel-6.6.patch
-ohos-patches/          OHOS 用户态补丁（各仓 diff，核心：graphic_2d / graphic_surface / window_manager / skia）
+ohos-patches/          OHOS 用户态补丁：60 个仓库补丁 + map.txt（全部检测到实质改动的仓库；核心 graphic_2d / graphic_surface / window_manager / skia / mesa3d）
 ```
 
 > 说明：按“只保留最终源码 + 实验日志”的要求整理——中间过程的部署/调试工具、测试输出、截图、旧版本

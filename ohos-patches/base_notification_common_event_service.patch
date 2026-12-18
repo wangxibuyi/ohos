@@ -1,0 +1,22 @@
+diff --git a/services/src/inner_common_event_manager.cpp b/services/src/inner_common_event_manager.cpp
+index f61d88a..df4a104 100644
+--- a/services/src/inner_common_event_manager.cpp
++++ b/services/src/inner_common_event_manager.cpp
+@@ -87,7 +87,16 @@ constexpr size_t HIDUMP_OPTION_MAX_SIZE = 2;
+ bool InnerCommonEventManager::GetJsonFromFile(const char *path, nlohmann::json &root)
+ {
+     std::ifstream file(path);
+-    root = nlohmann::json::parse(file);
++    if (!file.is_open()) {
++        EVENT_LOGE("GetJsonFromFile fail as file can not be opened.");
++        return false;
++    }
++    try {
++        root = nlohmann::json::parse(file);
++    } catch (const std::exception &e) {
++        EVENT_LOGE("GetJsonFromFile fail as json parse error: %{public}s", e.what());
++        return false;
++    }
+     if (root.is_null() || root.empty() || !root.is_object()) {
+         EVENT_LOGE("GetJsonFromFile fail as invalid root.");
+         return false;

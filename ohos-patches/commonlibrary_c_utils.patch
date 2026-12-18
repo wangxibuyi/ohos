@@ -1,0 +1,63 @@
+diff --git a/base/src/ashmem.cpp b/base/src/ashmem.cpp
+index 9c347ce..e8cf15a 100644
+--- a/base/src/ashmem.cpp
++++ b/base/src/ashmem.cpp
+@@ -105,8 +105,20 @@ int AshmemCreate(const char *name, size_t size)
+     int ret;
+     int fd = AshmemOpen();
+     if (fd < 0) {
+-        UTILS_LOGE("%{public}s: Failed to exec AshmemOpen fd = %{public}d", __func__, fd);
+-        return fd;
++        /* /dev/ashmem 不存在时（如 QEMU 内核未启用 ashmem 驱动）回退到 memfd，
++         * memfd 同样支持 mmap 与跨进程 fd 传递，可满足 HDI SMQ 的使用方式 */
++        int mfd = static_cast<int>(syscall(SYS_memfd_create, (name != nullptr) ? name : "ashmem", 1));
++        if (mfd < 0) {
++            UTILS_LOGE("%{public}s: memfd_create failed, errno = %{public}d", __func__, errno);
++            return -1;
++        }
++        if (ftruncate(mfd, static_cast<off_t>(size)) != 0) {
++            UTILS_LOGE("%{public}s: ftruncate failed, size = %{public}zu, errno = %{public}d",
++                __func__, size, errno);
++            close(mfd);
++            return -1;
++        }
++        return mfd;
+     }
+ 
+     if (name != nullptr) {
+@@ -137,12 +149,33 @@ int AshmemCreate(const char *name, size_t size)
+ 
+ int AshmemSetProt(int fd, int prot)
+ {
+-    return TEMP_FAILURE_RETRY(ioctl(fd, ASHMEM_SET_PROT_MASK, prot));
++    if (fd < 0) {
++        return -1;
++    }
++    int ret = TEMP_FAILURE_RETRY(ioctl(fd, ASHMEM_SET_PROT_MASK, prot));
++    if (ret < 0 && (errno == ENOTTY || errno == EINVAL)) {
++        /* a226: AshmemCreate() falls back to memfd when /dev/ashmem is absent, but
++         * memfd has no protection mask. Every caller maps the fd again with
++         * PROT_READ|PROT_WRITE right after this call, so report success instead of
++         * breaking the image decoders (they abort on a failed AshmemSetProt). */
++        return 0;
++    }
++    return ret;
+ }
+ 
+ int AshmemGetSize(int fd)
+ {
+-    return TEMP_FAILURE_RETRY(ioctl(fd, ASHMEM_GET_SIZE, NULL));
++    if (fd < 0) {
++        return -1;
++    }
++    int ret = TEMP_FAILURE_RETRY(ioctl(fd, ASHMEM_GET_SIZE, NULL));
++    if (ret < 0) {
++        struct stat st = {};
++        if (fstat(fd, &st) == 0) {   // a226: memfd fallback
++            return static_cast<int>(st.st_size);
++        }
++    }
++    return ret;
+ }
+ 
+ Ashmem::Ashmem(int fd, int32_t size) : memoryFd_(fd), memorySize_(size), flag_(0), startAddr_(nullptr)

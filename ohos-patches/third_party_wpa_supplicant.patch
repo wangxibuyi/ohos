@@ -1,0 +1,13 @@
+diff --git a/wpa_supplicant-2.9_standard/hostapd/ap_config_file.c b/wpa_supplicant-2.9_standard/hostapd/ap_config_file.c
+index 76e6238..555d43d 100755
+--- a/wpa_supplicant-2.9_standard/hostapd/ap_config_file.c
++++ b/wpa_supplicant-2.9_standard/hostapd/ap_config_file.c
+@@ -4845,7 +4845,7 @@ static void hostapd_config_set_bandWidth(struct hostapd_config *conf,
+ #endif
+ }
+ 
+-static void CheckApBand(struct hostapd_config *conf)
++static void __attribute__((unused)) CheckApBand(struct hostapd_config *conf)
+ {
+ 	if (conf->ieee80211ac || conf->hw_mode != HOSTAPD_MODE_IEEE80211A) {
+ 		return;

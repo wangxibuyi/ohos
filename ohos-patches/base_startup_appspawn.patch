@@ -1,0 +1,41 @@
+diff --git a/bundle.json b/bundle.json
+index 55e68eb..81ac276 100644
+--- a/bundle.json
++++ b/bundle.json
+@@ -73,7 +73,8 @@
+                 "bounds_checking_function",
+                 "zlib",
+                 "selinux",
+-                "cJSON"
++                "cJSON",
++                "json"
+             ]
+         },
+         "build": {
+@@ -107,4 +108,4 @@
+             ]
+         }
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/modules/sandbox/BUILD.gn b/modules/sandbox/BUILD.gn
+index bfdcd36..32f4a56 100644
+--- a/modules/sandbox/BUILD.gn
++++ b/modules/sandbox/BUILD.gn
+@@ -38,6 +38,7 @@ if (defined(appspawn_sandbox_new) && appspawn_sandbox_new) {
+     deps = [
+       "${appspawn_path}/modules/module_engine:libappspawn_module_engine",
+       "${appspawn_path}/util:libappspawn_util",
++      "//third_party/json:nlohmann_json_static",
+     ]
+     external_deps = [
+       "cJSON:cjson",
+@@ -90,6 +91,7 @@ if (defined(appspawn_sandbox_new) && appspawn_sandbox_new) {
+     deps = [
+       "${appspawn_path}/modules/module_engine:libappspawn_module_engine",
+       "${appspawn_path}/util:libappspawn_util",
++      "//third_party/json:nlohmann_json_static",
+     ]
+     external_deps = [
+       "cJSON:cjson",

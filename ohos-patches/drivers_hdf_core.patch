@@ -1,0 +1,403 @@
+diff --git a/adapter/uhdf2/hdi/src/iservmgr_client.cpp b/adapter/uhdf2/hdi/src/iservmgr_client.cpp
+index d058a579..5d0f82e1 100644
+--- a/adapter/uhdf2/hdi/src/iservmgr_client.cpp
++++ b/adapter/uhdf2/hdi/src/iservmgr_client.cpp
+@@ -143,7 +143,8 @@ sptr<IRemoteObject> ServiceManagerProxy::GetService(const char *serviceName)
+         return nullptr;
+     }
+     HDF_LOGD("get hdi service %{public}s success ", serviceName);
+-    return reply.ReadRemoteObject();
++    sptr<IRemoteObject> obj = reply.ReadRemoteObject();
++    return obj;
+ }
+ 
+ static void HdfDevMgrDbgFillServiceInfo(std::vector<HdiServiceInfo> &serviceInfos, MessageParcel &reply)
+diff --git a/adapter/uhdf2/hdi/src/servmgr_client.c b/adapter/uhdf2/hdi/src/servmgr_client.c
+index 27bba53d..ebf1e12e 100644
+--- a/adapter/uhdf2/hdi/src/servmgr_client.c
++++ b/adapter/uhdf2/hdi/src/servmgr_client.c
+@@ -13,6 +13,7 @@
+  * limitations under the License.
+  */
+ 
++#include <stdio.h>
+ #include <devsvc_manager_proxy.h>
+ #include <devsvc_manager_stub.h>
+ #include <hdf_base.h>
+@@ -141,8 +142,10 @@ struct HdfRemoteService *HDIServMgrGetService(struct HDIServiceManager *iServMgr
+             break;
+         }
+         int status = ServiceManagerHdiCall(servMgrClient, DEVSVC_MANAGER_GET_SERVICE, data, reply);
++        (void)fprintf(stderr, "DBG_SVC_GET name=%s status=%d\n", serviceName, status);
+         if (status == HDF_SUCCESS) {
+             service = HdfSbufReadRemoteService(reply);
++            (void)fprintf(stderr, "DBG_SVC_GET name=%s ptr=%p\n", serviceName, (const void *)service);
+         } else {
+             HDF_LOGI("%{public}s: %{public}s not found", __func__, serviceName);
+         }
+@@ -219,6 +222,7 @@ void HDIServiceManagerConstruct(struct HDIServiceManager *inst)
+ struct HDIServiceManager *HDIServiceManagerGet(void)
+ {
+     struct HdfRemoteService *remote = HdfRemoteServiceGet(DEVICE_SERVICE_MANAGER_SA_ID);
++    (void)fprintf(stderr, "DBG_SVC_MGR remote=%p\n", (const void *)remote);
+     if (remote == NULL) {
+         HDF_LOGE("%{public}s: hdi service %{public}s not found", __func__, DEVICE_SERVICE_MANAGER);
+         return NULL;
+diff --git a/adapter/uhdf2/host/devhost.c b/adapter/uhdf2/host/devhost.c
+index 1f8381a5..9e9b68ad 100644
+--- a/adapter/uhdf2/host/devhost.c
++++ b/adapter/uhdf2/host/devhost.c
+@@ -13,6 +13,9 @@
+  * limitations under the License.
+  */
+ 
++#include <unistd.h>
++#include <fcntl.h>
++#include <stdio.h>
+ #include <errno.h>
+ #include <limits.h>
+ #include <sched.h>
+@@ -145,11 +148,25 @@ static void SetMallopt(int argc, char **argv)
+ 
+ int main(int argc, char **argv)
+ {
++    /* DBG_SELFKMSG: 确保本进程日志进入内核日志 */
++    {
++        int dbgKf = open("/dev/kmsg", O_WRONLY);
++        if (dbgKf >= 0) {
++            (void)dup2(dbgKf, STDOUT_FILENO);
++            (void)dup2(dbgKf, STDERR_FILENO);
++            if (dbgKf > STDERR_FILENO) {
++                (void)close(dbgKf);
++            }
++        }
++    }
++
+     if (argc < DEVHOST_MIN_INPUT_PARAM_NUM) {
+         HDF_LOGE("Devhost main parameter error, argc: %{public}d", argc);
+         return HDF_ERR_INVALID_PARAM;
+     }
+ 
++    (void)fprintf(stderr, "DBG_DH_MAIN argc=%d hostIdArg=%s hostName=%s\n",
++        argc, argv[1], argv[2]);
+     prctl(PR_SET_PDEATHSIG, SIGKILL); // host process should exit with devmgr process
+ 
+     int hostId = 0;
+@@ -171,6 +188,7 @@ int main(int argc, char **argv)
+     }
+ 
+     struct IDevHostService *instance = DevHostServiceNewInstance(hostId, hostName);
++    (void)fprintf(stderr, "DBG_DH_INST host=%s ptr=%p\n", hostName, (const void *)instance);
+     if (instance == NULL || instance->StartService == NULL) {
+         HDF_LOGE("DevHostServiceGetInstance fail");
+         return HDF_ERR_INVALID_OBJECT;
+@@ -179,7 +197,9 @@ int main(int argc, char **argv)
+ 
+     DevHostDumpInit();
+     HDF_LOGD("%{public}s start device service begin", hostName);
++    (void)fprintf(stderr, "DBG_DH_START host=%s begin\n", hostName);
+     int status = instance->StartService(instance);
++    (void)fprintf(stderr, "DBG_DH_START host=%s ret=%d\n", hostName, status);
+     if (status != HDF_SUCCESS) {
+         HDF_LOGE("Devhost StartService fail, return: %{public}d", status);
+         DevHostServiceFreeInstance(instance);
+@@ -192,6 +212,7 @@ int main(int argc, char **argv)
+     struct HdfMessageLooper *looper = &fullService->looper;
+     if ((looper != NULL) && (looper->Start != NULL)) {
+         HDF_LOGI("%{public}s start loop", hostName);
++        (void)fprintf(stderr, "DBG_DH_LOOP host=%s begin\n", hostName);
+         looper->Start(looper);
+     }
+ 
+diff --git a/adapter/uhdf2/host/src/devhost_service_full.c b/adapter/uhdf2/host/src/devhost_service_full.c
+index c9331f5c..841fca9f 100644
+--- a/adapter/uhdf2/host/src/devhost_service_full.c
++++ b/adapter/uhdf2/host/src/devhost_service_full.c
+@@ -13,6 +13,7 @@
+  * limitations under the License.
+  */
+ 
++#include <stdio.h>
+ #include "devhost_service_full.h"
+ #include "devmgr_service_clnt.h"
+ #include "hdf_base.h"
+@@ -155,7 +156,9 @@ static int DevHostServiceFullStartService(struct IDevHostService *service)
+         return HDF_FAILURE;
+     }
+ 
++    (void)fprintf(stderr, "DBG_DH_ATTACH hostId=%u begin\n", (unsigned)hostService->hostId);
+     int ret = DevmgrServiceClntAttachDeviceHost(hostService->hostId, service);
++    (void)fprintf(stderr, "DBG_DH_ATTACH hostId=%u ret=%d\n", (unsigned)hostService->hostId, ret);
+     if (ret != HDF_SUCCESS) {
+         HDF_LOGE("failed to start host service, attach host error %{public}d", ret);
+         return ret;
+diff --git a/adapter/uhdf2/host/src/driver_loader_full.c b/adapter/uhdf2/host/src/driver_loader_full.c
+index ed55d411..a131b129 100644
+--- a/adapter/uhdf2/host/src/driver_loader_full.c
++++ b/adapter/uhdf2/host/src/driver_loader_full.c
+@@ -13,6 +13,7 @@
+  * limitations under the License.
+  */
+ 
++#include <stdio.h>
+ #include "driver_loader_full.h"
+ 
+ #include <dlfcn.h>
+@@ -42,6 +43,8 @@ struct HdfDriver *HdfDriverLoaderGetDriver(const char *moduleName)
+     }
+ 
+     void *handle = dlopen(moduleName, RTLD_LAZY);
++    (void)fprintf(stderr, "DBG_HDF_DLOPEN name=%s handle=%p err=%s\n",
++        moduleName, handle, (handle == NULL) ? dlerror() : "");
+     if (handle == NULL) {
+         HDF_LOGE("get driver handle, %{public}s dlopen failed, %{public}s", moduleName, dlerror());
+         OsalMemFree(driver);
+diff --git a/adapter/uhdf2/ipc/src/hdf_remote_adapter.cpp b/adapter/uhdf2/ipc/src/hdf_remote_adapter.cpp
+index 84066fbd..b0214eb9 100644
+--- a/adapter/uhdf2/ipc/src/hdf_remote_adapter.cpp
++++ b/adapter/uhdf2/ipc/src/hdf_remote_adapter.cpp
+@@ -13,6 +13,7 @@
+  * limitations under the License.
+  */
+ 
++#include <stdio.h>
+ #include <ipc_skeleton.h>
+ #include <iservice_registry.h>
+ #include <regex>
+@@ -324,9 +325,13 @@ int HdfRemoteAdapterAddSa(int32_t saId, struct HdfRemoteService *service)
+         stub->SetRequestSidFlag(true);
+ #endif
+         int ret = HDF_FAILURE;
++        (void)fprintf(stderr, "DBG_SA_REG begin saId=%d\n", saId);
++        /* devmgr 重启时 samgr 可能仍持有已失效的旧对象，先移除避免僵尸 SA */
++        (void)saManager->RemoveSystemAbility(saId);
+         for (uint32_t cnt = 0; cnt < waitTimes; ++cnt) {
+             HDF_LOGI("waiting for addSa... %{public}d", cnt);
+             ret = saManager->AddSystemAbility(saId, holder->remote_);
++            (void)fprintf(stderr, "DBG_SA_REG saId=%d cnt=%u ret=%d\n", saId, cnt, ret);
+             if (ret == HDF_SUCCESS) {
+                 HDF_LOGI("addsa %{public}d, success", saId);
+                 break;
+diff --git a/adapter/uhdf2/manager/device_manager.c b/adapter/uhdf2/manager/device_manager.c
+index 30a0a4ea..1c8e4aea 100644
+--- a/adapter/uhdf2/manager/device_manager.c
++++ b/adapter/uhdf2/manager/device_manager.c
+@@ -13,6 +13,9 @@
+  * limitations under the License.
+  */
+ 
++#include <unistd.h>
++#include <fcntl.h>
++#include <stdio.h>
+ #include "devmgr_service.h"
+ #include "devmgr_service_full.h"
+ #include "devmgr_uevent.h"
+@@ -27,9 +30,23 @@ const char *BOOTEVENT_HDF_DEVMGR_READY = "bootevent.hdf_devmgr.ready";
+ 
+ int main()
+ {
++    /* DBG_SELFKMSG: 确保本进程日志进入内核日志 */
++    {
++        int dbgKf = open("/dev/kmsg", O_WRONLY);
++        if (dbgKf >= 0) {
++            (void)dup2(dbgKf, STDOUT_FILENO);
++            (void)dup2(dbgKf, STDERR_FILENO);
++            if (dbgKf > STDERR_FILENO) {
++                (void)close(dbgKf);
++            }
++        }
++    }
++
+     HDF_LOGI("start hdf device manager");
++    (void)fprintf(stderr, "DBG_DM_MAIN begin\n");
+     int status = HDF_FAILURE;
+     struct IDevmgrService* instance = DevmgrServiceGetInstance();
++    (void)fprintf(stderr, "DBG_DM_INST ptr=%p\n", (const void *)instance);
+     if (instance == NULL) {
+         HDF_LOGE("Getting DevmgrService instance failed");
+         return status;
+@@ -37,6 +54,7 @@ int main()
+ 
+     if (instance->StartService != NULL) {
+         status = instance->StartService(instance);
++        (void)fprintf(stderr, "DBG_DM_START ret=%d\n", status);
+         HDF_LOGI("device manager start service success");
+     }
+     (void)DevMgrUeventReceiveStart();
+@@ -47,6 +65,7 @@ int main()
+         struct HdfMessageLooper *looper = &fullService->looper;
+         if ((looper != NULL) && (looper->Start != NULL)) {
+             HDF_LOGI("device manager start loop");
++            (void)fprintf(stderr, "DBG_DM_LOOP begin\n");
+             looper->Start(looper);
+         }
+     }
+diff --git a/framework/core/common/src/hdf_attribute.c b/framework/core/common/src/hdf_attribute.c
+index 2337c49d..037aeb20 100644
+--- a/framework/core/common/src/hdf_attribute.c
++++ b/framework/core/common/src/hdf_attribute.c
+@@ -6,6 +6,7 @@
+  * See the LICENSE file in the root of this repository for complete details.
+  */
+ 
++#include <stdio.h>
+ #include "devhost_service_clnt.h"
+ #include "hcs_tree_if.h"
+ #include "hdf_attribute_manager.h"
+@@ -58,6 +59,7 @@ static bool GetHostInfo(const struct DeviceResourceNode *hostNode, struct HdfHos
+         return false;
+     }
+     hostInfo->priority = readNum;
++    (void)fprintf(stderr, "DBG_HDF_HOST name=%s pri=%u\n", hostInfo->hostName, (unsigned)readNum);
+     return true;
+ }
+ 
+@@ -191,6 +193,7 @@ static bool GetDevcieNodeList(
+             return false;
+         }
+         if (!GetDeviceNodeInfo(devNodeResource, deviceNodeInfo)) {
++            (void)fprintf(stderr, "DBG_HDF_NODE_FAIL node=%s\n", devNodeResource->name);
+             HdfDeviceInfoFreeInstance(deviceNodeInfo);
+             HDF_LOGE("%{public}s: failed to parse device node info, ignore", __func__);
+             continue;
+@@ -225,15 +228,19 @@ int HdfAttributeManagerGetDeviceList(struct DevHostServiceClnt *hostClnt)
+     }
+ 
+     hostNode = GetHostNode(hostClnt->hostName);
++    (void)fprintf(stderr, "DBG_HDF_DEVLIST host=%s id=%u node=%p\n",
++        hostClnt->hostName, (unsigned)hostClnt->hostId, (const void *)hostNode);
+     if (hostNode == NULL) {
+         return ret;
+     }
+ 
+     for (device = hostNode->child; device != NULL; device = device->sibling, deviceIdx++) {
+         if (!GetDevcieNodeList(device, hostClnt, deviceIdx)) {
++            (void)fprintf(stderr, "DBG_HDF_DEVFAIL host=%s dev=%s\n", hostClnt->hostName, device->name);
+             return ret;
+         }
+     }
++    (void)fprintf(stderr, "DBG_HDF_DEVDONE host=%s ok\n", hostClnt->hostName);
+ 
+     return HDF_SUCCESS;
+ }
+\ No newline at end of file
+diff --git a/framework/core/host/src/devhost_service.c b/framework/core/host/src/devhost_service.c
+index 166dc7d4..7b05ba31 100644
+--- a/framework/core/host/src/devhost_service.c
++++ b/framework/core/host/src/devhost_service.c
+@@ -6,6 +6,7 @@
+  * See the LICENSE file in the root of this repository for complete details.
+  */
+ 
++#include <stdio.h>
+ #include "devhost_service.h"
+ #include "devmgr_service_clnt.h"
+ #include "hdf_base.h"
+@@ -84,6 +85,8 @@ int DevHostServiceAddDevice(struct IDevHostService *inst, const struct HdfDevice
+         HDF_LOGE("failed to add device, device already exist");
+         return HDF_ERR_DEVICE_BUSY;
+     }
++    (void)fprintf(stderr, "DBG_HDF_ADDDEV name=%s svc=%s\n",
++        deviceInfo->moduleName, deviceInfo->svcName);
+     driver = driverLoader->GetDriver(deviceInfo->moduleName);
+     if (driver == NULL) {
+         HDF_LOGE("failed to add device %{public}s, get driver failed", deviceInfo->moduleName);
+@@ -101,7 +104,11 @@ int DevHostServiceAddDevice(struct IDevHostService *inst, const struct HdfDevice
+     devNode->hostService = hostService;
+     devNode->device = device;
+     devNode->driver = driver;
++    (void)fprintf(stderr, "DBG_HDF_ATTACH_NODE mod=%s devId=%u\n",
++        deviceInfo->moduleName, (unsigned)deviceInfo->deviceId);
+     ret = device->super.Attach(&device->super, devNode);
++    (void)fprintf(stderr, "DBG_HDF_ATTACH_NODE mod=%s ret=%d\n",
++        deviceInfo->moduleName, ret);
+     if (ret != HDF_SUCCESS) {
+         HDF_LOGE("failed to add device, attach devNode failed");
+         HdfDeviceNodeFreeInstance(devNode);
+diff --git a/framework/core/host/src/hdf_device_node.c b/framework/core/host/src/hdf_device_node.c
+index 063645e4..19da69cd 100644
+--- a/framework/core/host/src/hdf_device_node.c
++++ b/framework/core/host/src/hdf_device_node.c
+@@ -6,6 +6,7 @@
+  * See the LICENSE file in the root of this repository for complete details.
+  */
+ 
++#include <stdio.h>
+ #include "hdf_device_node.h"
+ #include "devhost_service.h"
+ #include "devmgr_service_clnt.h"
+@@ -104,22 +105,33 @@ int HdfDeviceLaunchNode(struct HdfDeviceNode *devNode)
+     }
+     devNode->devStatus = DEVNODE_LAUNCHED;
+ 
++    (void)fprintf(stderr, "DBG_NODE_LAUNCH svc=%s mod=%s policy=%d\n",
++        devNode->servName ? devNode->servName : "-",
++        driverEntry->moduleName ? driverEntry->moduleName : "-", (int)devNode->policy);
+     ret = DeviceDriverBind(devNode);
++    (void)fprintf(stderr, "DBG_NODE_BIND svc=%s ret=%d\n",
++        devNode->servName ? devNode->servName : "-", ret);
+     if (ret != HDF_SUCCESS) {
+         return ret;
+     }
+ 
+     ret = driverEntry->Init(&devNode->deviceObject);
++    (void)fprintf(stderr, "DBG_NODE_INIT svc=%s ret=%d\n",
++        devNode->servName ? devNode->servName : "-", ret);
+     if (ret != HDF_SUCCESS) {
+         return HDF_DEV_ERR_DEV_INIT_FAIL;
+     }
+ 
+     ret = HdfDeviceNodePublishService(devNode);
++    (void)fprintf(stderr, "DBG_NODE_PUB svc=%s ret=%d\n",
++        devNode->servName ? devNode->servName : "-", ret);
+     if (ret != HDF_SUCCESS) {
+         return HDF_DEV_ERR_PUBLISH_FAIL;
+     }
+ 
+     ret = DevmgrServiceClntAttachDevice(devNode->token);
++    (void)fprintf(stderr, "DBG_NODE_ATTACHDEV svc=%s ret=%d\n",
++        devNode->servName ? devNode->servName : "-", ret);
+     if (ret != HDF_SUCCESS) {
+         return HDF_DEV_ERR_ATTACHDEV_FAIL;
+     }
+diff --git a/framework/core/manager/src/devhost_service_clnt.c b/framework/core/manager/src/devhost_service_clnt.c
+index 354b4e04..cdd43207 100644
+--- a/framework/core/manager/src/devhost_service_clnt.c
++++ b/framework/core/manager/src/devhost_service_clnt.c
+@@ -6,6 +6,7 @@
+  * See the LICENSE file in the root of this repository for complete details.
+  */
+ 
++#include <stdio.h>
+ #include "devhost_service_clnt.h"
+ #include "device_token_clnt.h"
+ #include "devmgr_service_start.h"
+@@ -47,6 +48,8 @@ int DevHostServiceClntInstallDriver(struct DevHostServiceClnt *hostClnt)
+             deviceInfo->preload == DEVICE_PRELOAD_ENABLE_STEP2) {
+             continue;
+         }
++        (void)fprintf(stderr, "DBG_HDF_INSTALL dev=%s mod=%s\n",
++            deviceInfo->svcName, deviceInfo->moduleName);
+         ret = devHostSvcIf->AddDevice(devHostSvcIf, deviceInfo);
+         if (ret != HDF_SUCCESS) {
+             HDF_LOGE("failed to AddDevice %{public}s, ret = %{public}d", deviceInfo->svcName, ret);
+diff --git a/framework/core/manager/src/devmgr_service.c b/framework/core/manager/src/devmgr_service.c
+index 63ee9958..f8139fa8 100644
+--- a/framework/core/manager/src/devmgr_service.c
++++ b/framework/core/manager/src/devmgr_service.c
+@@ -6,6 +6,7 @@
+  * See the LICENSE file in the root of this repository for complete details.
+  */
+ 
++#include <stdio.h>
+ #include "devmgr_service.h"
+ #include "devhost_service_clnt.h"
+ #include "device_token_clnt.h"
+@@ -292,6 +293,7 @@ static int DevmgrServiceAttachDeviceHost(
+     struct IDevmgrService *inst, uint16_t hostId, struct IDevHostService *hostService)
+ {
+     struct DevHostServiceClnt *hostClnt = DevmgrServiceFindDeviceHost(inst, hostId);
++    (void)fprintf(stderr, "DBG_HDF_ATTACH hostId=%u clnt=%p\n", (unsigned)hostId, (const void *)hostClnt);
+     if (hostClnt == NULL) {
+         HDF_LOGE("failed to attach device host, hostClnt is null");
+         return HDF_FAILURE;

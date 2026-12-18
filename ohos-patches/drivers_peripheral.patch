@@ -1,0 +1,778 @@
+diff --git a/display/buffer/hdi_service/src/allocator_service.cpp b/display/buffer/hdi_service/src/allocator_service.cpp
+index 3d6046924..672d6d3bd 100644
+--- a/display/buffer/hdi_service/src/allocator_service.cpp
++++ b/display/buffer/hdi_service/src/allocator_service.cpp
+@@ -137,7 +137,9 @@ int32_t AllocatorService::AllocMem(const AllocInfo& info, sptr<NativeBuffer>& ha
+     HdfTrace trace(__func__, "HDI:DISP:");
+ 
+     BufferHandle* buffer = nullptr;
+-    CHECK_NULLPOINTER_RETURN_VALUE(vdiImpl_, HDF_FAILURE);
++    if (vdiImpl_ == nullptr) {
++        return HDF_FAILURE;
++    }
+     {
+         DisplayBufferDfx dfxIns("HDI:Display:AllocatorService:AllocMem");
+         dfxIns.SetTimer();
+diff --git a/display/buffer/vdi_base/BUILD.gn b/display/buffer/vdi_base/BUILD.gn
+index 984fd0c4b..97b25ff6b 100644
+--- a/display/buffer/vdi_base/BUILD.gn
++++ b/display/buffer/vdi_base/BUILD.gn
+@@ -52,9 +52,8 @@ ohos_shared_library("display_buffer_vdi_impl_default") {
+     "libdrm:libdrm",
+   ]
+ 
+-  install_enable = false
++  install_enable = true
+   install_images = [ chipset_base_dir ]
+-  innerapi_tags = [ "chipsetsdk" ]
+   subsystem_name = "hdf"
+   part_name = "drivers_peripheral_display"
+ }
+diff --git a/display/buffer/vdi_base/src/display_gralloc_gbm.cpp b/display/buffer/vdi_base/src/display_gralloc_gbm.cpp
+index ed06d77d3..a8c1adc20 100644
+--- a/display/buffer/vdi_base/src/display_gralloc_gbm.cpp
++++ b/display/buffer/vdi_base/src/display_gralloc_gbm.cpp
+@@ -41,7 +41,8 @@ namespace DISPLAY {
+ using namespace OHOS::HDI::Display::Composer::V1_0;
+ using namespace OHOS::HDI::Display::Buffer::V1_0;
+ 
+-const char *g_drmFileNode = "/dev/dri/renderD128";
++/* virtio-gpu only exposes the card node on this target. */
++const char *g_drmFileNode = "/dev/dri/card0";
+ static GrallocManager *g_grallocManager = nullptr;
+ static pthread_mutex_t g_lock;
+ 
+@@ -281,24 +282,36 @@ int32_t GbmAllocMem(const AllocInfo *info, BufferHandle **buffer)
+     DISPLAY_CHK_RETURN((buffer == nullptr), HDF_FAILURE, DISPLAY_LOGE("buffer is null"));
+     PriBufferHandle *priBuffer = nullptr;
+     uint32_t drmFmt = ConvertFormatToDrm(static_cast<PixelFormat>(info->format));
+-    DISPLAY_CHK_RETURN((drmFmt == INVALID_PIXEL_FMT), HDF_ERR_NOT_SUPPORT,
+-        DISPLAY_LOGE("format %{public}d can not support", info->format));
++    if (drmFmt == INVALID_PIXEL_FMT) {
++        return HDF_ERR_NOT_SUPPORT;
++    }
+     DISPLAY_LOGD("requeset width %{public}d, heigt %{public}d, format %{public}d",
+         info->width, info->height, drmFmt);
+ 
+-        GRALLOC_LOCK();
++    GRALLOC_LOCK();
+     GrallocManager *grallocManager = GetGrallocManager();
+-    DISPLAY_CHK_RETURN((grallocManager == nullptr), HDF_ERR_INVALID_PARAM, DISPLAY_LOGE("gralloc manager failed");
+-        GRALLOC_UNLOCK());
++    if (grallocManager == nullptr) {
++        GRALLOC_UNLOCK();
++        return HDF_FAILURE;
++    }
++    if (grallocManager->gbmDevice == nullptr) {
++        GRALLOC_UNLOCK();
++        return HDF_FAILURE;
++    }
+     struct gbm_bo *bo =
+         HdiGbmBoCreate(grallocManager->gbmDevice, info->width, info->height, drmFmt, ConvertUsageToGbm(info->usage));
+-    DISPLAY_CHK_RETURN((bo == nullptr), HDF_DEV_ERR_NO_MEMORY, DISPLAY_LOGE("gbm create bo failed"); \
+-        GRALLOC_UNLOCK());
++    if (bo == nullptr) {
++        DISPLAY_LOGE("gbm bo create failed");
++        GRALLOC_UNLOCK();
++        return HDF_FAILURE;
++    }
+ 
+     int fd = HdiGbmBoGetFd(bo);
+-    DISPLAY_CHK_RETURN((fd < 0), HDF_ERR_BAD_FD, DISPLAY_LOGE("gbm can not get fd"); \
+-        HdiGbmBoDestroy(bo); \
+-        GRALLOC_UNLOCK());
++    if (fd < 0) {
++        HdiGbmBoDestroy(bo);
++        GRALLOC_UNLOCK();
++        return HDF_FAILURE;
++    }
+ 
+     errno_t eok = EOK;
+     priBuffer = (PriBufferHandle *)malloc(sizeof(PriBufferHandle));
+diff --git a/display/buffer/vdi_base/src/hi_gbm.cpp b/display/buffer/vdi_base/src/hi_gbm.cpp
+index c448bea76..5768f2d89 100644
+--- a/display/buffer/vdi_base/src/hi_gbm.cpp
++++ b/display/buffer/vdi_base/src/hi_gbm.cpp
+@@ -139,6 +139,9 @@ struct gbm_bo *HdiGbmBoCreate(struct gbm_device *gbm, uint32_t width, uint32_t h
+     DISPLAY_LOGD("fmt 0x%{public}x create dumb width: %{public}d  height: %{public}d bpp: %{public}u pitch"
+         "%{public}d size %{public}llu",
+         format, dumb.width, dumb.height, dumb.bpp, dumb.pitch, dumb.size);
++    if (ret != 0) {
++        return nullptr;
++    }
+     DISPLAY_CHK_RETURN((ret != 0), nullptr, DISPLAY_LOGE("DRM_IOCTL_MODE_CREATE_DUMB failed errno %{public}d", errno));
+     InitGbmBo(bo, &dumb);
+     DISPLAY_LOGD(
+diff --git a/display/composer/hdi_service/include/display_composer_service.h b/display/composer/hdi_service/include/display_composer_service.h
+index 3904a9bcc..fb7ea9327 100644
+--- a/display/composer/hdi_service/include/display_composer_service.h
++++ b/display/composer/hdi_service/include/display_composer_service.h
+@@ -23,6 +23,7 @@
+ #include "v1_2/idisplay_composer.h"
+ #include "v1_2/display_composer_type.h"
+ #include "common/include/display_vdi_adapter_interface.h"
++#include "idisplay_composer_vdi.h"
+ #include <mutex>
+ 
+ namespace OHOS {
+@@ -86,6 +87,7 @@ private:
+     void HidumperInit();
+     int32_t LoadVdiSo();
+     int32_t LoadVdiAdapter();
++    void LoadVdiAdapterFromVdi();
+     void LoadVdiFuncPart1();
+     void LoadVdiFuncPart2();
+     void LoadVdiFuncPart3();
+@@ -101,6 +103,7 @@ private:
+     /* Common */
+     void* libHandle_;
+     DisplayComposerVdiAdapter* vdiAdapter_;
++    V1_0::IDisplayComposerVdi* vdi_ = nullptr;
+     std::mutex mutex_;
+     std::shared_ptr<DeviceCacheManager> cacheMgr_;
+     uint32_t currentBacklightLevel_;
+diff --git a/display/composer/hdi_service/src/display_composer_driver.cpp b/display/composer/hdi_service/src/display_composer_driver.cpp
+index 3ae04eaa1..40882e946 100644
+--- a/display/composer/hdi_service/src/display_composer_driver.cpp
++++ b/display/composer/hdi_service/src/display_composer_driver.cpp
+@@ -12,6 +12,7 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++#include <cstdio>
+ #include <pthread.h>
+ #include <hdf_base.h>
+ #include <hdf_device_desc.h>
+diff --git a/display/composer/hdi_service/src/display_composer_service.cpp b/display/composer/hdi_service/src/display_composer_service.cpp
+index 9b0b681f8..59838a028 100644
+--- a/display/composer/hdi_service/src/display_composer_service.cpp
++++ b/display/composer/hdi_service/src/display_composer_service.cpp
+@@ -17,6 +17,7 @@
+ 
+ #include <mutex>
+ #include <dlfcn.h>
++#include <cstdio>
+ #include <hdf_base.h>
+ #include "display_log.h"
+ #include "hdf_log.h"
+@@ -60,13 +61,15 @@ DisplayComposerService::DisplayComposerService()
+         return;
+     }
+ 
+-    if (LoadVdiAdapter() != HDF_SUCCESS) {
++    ret = LoadVdiAdapter();
++    if (ret != HDF_SUCCESS) {
+         ExitService();
+         DISPLAY_LOGE("Create DisplayComposerService failed");
+         return;
+     }
+ 
+-    if (CreateResponser() != HDF_SUCCESS) {
++    ret = CreateResponser();
++    if (ret != HDF_SUCCESS) {
+         ExitService();
+         DISPLAY_LOGE("CreateResponser failed");
+         return;
+@@ -83,6 +86,14 @@ DisplayComposerService::~DisplayComposerService()
+ 
+ void DisplayComposerService::ExitService()
+ {
++    if (vdi_ != nullptr && libHandle_ != nullptr) {
++        auto destroyVdi = reinterpret_cast<V1_0::DestroyComposerVdiFunc>(dlsym(libHandle_, "DestroyComposerVdi"));
++        if (destroyVdi != nullptr) {
++            destroyVdi(vdi_);
++        }
++        vdi_ = nullptr;
++    }
++
+     if (vdiAdapter_ != nullptr) {
+         delete vdiAdapter_;
+         vdiAdapter_ = nullptr;
+@@ -98,6 +109,18 @@ int32_t DisplayComposerService::LoadVdiAdapter()
+ {
+     CHECK_NULLPOINTER_RETURN_VALUE(vdiAdapter_, HDF_FAILURE);
+ 
++    auto createVdi = reinterpret_cast<V1_0::CreateComposerVdiFunc>(dlsym(libHandle_, "CreateComposerVdi"));
++    if (createVdi != nullptr) {
++        vdi_ = createVdi();
++        DISPLAY_CHK_RETURN(vdi_ == nullptr, HDF_FAILURE, DISPLAY_LOGE("CreateComposerVdi failed"));
++        LoadVdiAdapterFromVdi();
++        CHECK_NULLPOINTER_RETURN_VALUE(vdiAdapter_->RegHotPlugCallback, HDF_FAILURE);
++        CHECK_NULLPOINTER_RETURN_VALUE(vdiAdapter_->GetDisplayCapability, HDF_FAILURE);
++        CHECK_NULLPOINTER_RETURN_VALUE(vdiAdapter_->Commit, HDF_FAILURE);
++        CHECK_NULLPOINTER_RETURN_VALUE(vdiAdapter_->CreateLayer, HDF_FAILURE);
++        return HDF_SUCCESS;
++    }
++
+     LoadVdiFuncPart1();
+     LoadVdiFuncPart2();
+     LoadVdiFuncPart3();
+@@ -142,6 +165,147 @@ int32_t DisplayComposerService::LoadVdiAdapter()
+     return HDF_SUCCESS;
+ }
+ 
++void DisplayComposerService::LoadVdiAdapterFromVdi()
++{
++    static IDisplayComposerVdi *g_vdi = nullptr;
++    g_vdi = vdi_;
++    vdiAdapter_->LoadVdiImpl = nullptr;
++    vdiAdapter_->DestroyVdiImpl = nullptr;
++    vdiAdapter_->RegHotPlugCallback = [](HotPlugCallback cb, void* data) {
++        return g_vdi->RegHotPlugCallback(cb, data);
++    };
++    vdiAdapter_->GetDisplayCapability = [](uint32_t devId, DisplayCapability& info) {
++        return g_vdi->GetDisplayCapability(devId, info);
++    };
++    vdiAdapter_->GetDisplaySupportedModes = [](uint32_t devId, std::vector<DisplayModeInfo>& modes) {
++        return g_vdi->GetDisplaySupportedModes(devId, modes);
++    };
++    vdiAdapter_->GetDisplayMode = [](uint32_t devId, uint32_t& modeId) {
++        return g_vdi->GetDisplayMode(devId, modeId);
++    };
++    vdiAdapter_->SetDisplayMode = [](uint32_t devId, uint32_t modeId) {
++        return g_vdi->SetDisplayMode(devId, modeId);
++    };
++    vdiAdapter_->GetDisplayPowerStatus = [](uint32_t devId, V1_0::DispPowerStatus& status) {
++        return g_vdi->GetDisplayPowerStatus(devId, status);
++    };
++    vdiAdapter_->SetDisplayPowerStatus = [](uint32_t devId, V1_0::DispPowerStatus status) {
++        return g_vdi->SetDisplayPowerStatus(devId, status);
++    };
++    vdiAdapter_->GetDisplayBacklight = [](uint32_t devId, uint32_t& level) {
++        return g_vdi->GetDisplayBacklight(devId, level);
++    };
++    vdiAdapter_->SetDisplayBacklight = [](uint32_t devId, uint32_t level) {
++        return g_vdi->SetDisplayBacklight(devId, level);
++    };
++    vdiAdapter_->GetDisplayProperty = [](uint32_t devId, uint32_t id, uint64_t& value) {
++        return g_vdi->GetDisplayProperty(devId, id, value);
++    };
++    vdiAdapter_->GetDisplayCompChange = [](uint32_t devId, std::vector<uint32_t>& layers,
++        std::vector<int32_t>& types) {
++        return g_vdi->GetDisplayCompChange(devId, layers, types);
++    };
++    vdiAdapter_->SetDisplayClientCrop = [](uint32_t devId, const IRect& rect) {
++        return g_vdi->SetDisplayClientCrop(devId, rect);
++    };
++    vdiAdapter_->SetDisplayClientBuffer = [](uint32_t devId, const BufferHandle& buffer, int32_t fence) {
++        return g_vdi->SetDisplayClientBuffer(devId, buffer, fence);
++    };
++    vdiAdapter_->SetDisplayClientDamage = [](uint32_t devId, std::vector<IRect>& rects) {
++        return g_vdi->SetDisplayClientDamage(devId, rects);
++    };
++    vdiAdapter_->SetDisplayVsyncEnabled = [](uint32_t devId, bool enabled) {
++        return g_vdi->SetDisplayVsyncEnabled(devId, enabled);
++    };
++    vdiAdapter_->RegDisplayVBlankCallback = [](uint32_t devId, VBlankCallback cb, void* data) {
++        return g_vdi->RegDisplayVBlankCallback(devId, cb, data);
++    };
++    vdiAdapter_->GetDisplayReleaseFence = [](uint32_t devId, std::vector<uint32_t>& layers,
++        std::vector<int32_t>& fences) {
++        return g_vdi->GetDisplayReleaseFence(devId, layers, fences);
++    };
++    vdiAdapter_->CreateVirtualDisplay = [](uint32_t width, uint32_t height, int32_t& format, uint32_t& devId) {
++        return g_vdi->CreateVirtualDisplay(width, height, format, devId);
++    };
++    vdiAdapter_->DestroyVirtualDisplay = [](uint32_t devId) {
++        return g_vdi->DestroyVirtualDisplay(devId);
++    };
++    vdiAdapter_->SetVirtualDisplayBuffer = [](uint32_t devId, const BufferHandle& buffer, const int32_t fence) {
++        return g_vdi->SetVirtualDisplayBuffer(devId, buffer, fence);
++    };
++    vdiAdapter_->SetDisplayProperty = [](uint32_t devId, uint32_t id, uint64_t value) {
++        return g_vdi->SetDisplayProperty(devId, id, value);
++    };
++    vdiAdapter_->Commit = [](uint32_t devId, int32_t& fence) {
++        return g_vdi->Commit(devId, fence);
++    };
++    vdiAdapter_->CreateLayer = [](uint32_t devId, const LayerInfo& layerInfo, uint32_t& layerId) {
++        return g_vdi->CreateLayer(devId, layerInfo, layerId);
++    };
++    vdiAdapter_->DestroyLayer = [](uint32_t devId, uint32_t layerId) {
++        return g_vdi->DestroyLayer(devId, layerId);
++    };
++    vdiAdapter_->PrepareDisplayLayers = [](uint32_t devId, bool& needFlushFb) {
++        return g_vdi->PrepareDisplayLayers(devId, needFlushFb);
++    };
++    vdiAdapter_->SetLayerAlpha = [](uint32_t devId, uint32_t layerId, const LayerAlpha& alpha) {
++        return g_vdi->SetLayerAlpha(devId, layerId, alpha);
++    };
++    vdiAdapter_->SetLayerRegion = [](uint32_t devId, uint32_t layerId, const IRect& rect) {
++        return g_vdi->SetLayerRegion(devId, layerId, rect);
++    };
++    vdiAdapter_->SetLayerCrop = [](uint32_t devId, uint32_t layerId, const IRect& rect) {
++        return g_vdi->SetLayerCrop(devId, layerId, rect);
++    };
++    vdiAdapter_->SetLayerZorder = [](uint32_t devId, uint32_t layerId, uint32_t zorder) {
++        return g_vdi->SetLayerZorder(devId, layerId, zorder);
++    };
++    vdiAdapter_->SetLayerPreMulti = [](uint32_t devId, uint32_t layerId, bool preMul) {
++        return g_vdi->SetLayerPreMulti(devId, layerId, preMul);
++    };
++    vdiAdapter_->SetLayerTransformMode = [](uint32_t devId, uint32_t layerId, TransformType type) {
++        return g_vdi->SetLayerTransformMode(devId, layerId, type);
++    };
++    vdiAdapter_->SetLayerDirtyRegion = [](uint32_t devId, uint32_t layerId, const std::vector<IRect>& rects) {
++        return g_vdi->SetLayerDirtyRegion(devId, layerId, rects);
++    };
++    vdiAdapter_->SetLayerVisibleRegion = [](uint32_t devId, uint32_t layerId, std::vector<IRect>& rects) {
++        return g_vdi->SetLayerVisibleRegion(devId, layerId, rects);
++    };
++    vdiAdapter_->SetLayerBuffer = [](uint32_t devId, uint32_t layerId, const BufferHandle& buffer, int32_t fence) {
++        return g_vdi->SetLayerBuffer(devId, layerId, buffer, fence);
++    };
++    vdiAdapter_->SetLayerCompositionType = [](uint32_t devId, uint32_t layerId, V1_0::CompositionType type) {
++        return g_vdi->SetLayerCompositionType(devId, layerId, type);
++    };
++    vdiAdapter_->SetLayerBlendType = [](uint32_t devId, uint32_t layerId, BlendType type) {
++        return g_vdi->SetLayerBlendType(devId, layerId, type);
++    };
++    vdiAdapter_->SetLayerMaskInfo = [](uint32_t devId, uint32_t layerId, const MaskInfo maskInfo) {
++        return g_vdi->SetLayerMaskInfo(devId, layerId, maskInfo);
++    };
++    vdiAdapter_->SetLayerColor = [](uint32_t devId, uint32_t layerId, const LayerColor& layerColor) {
++        return g_vdi->SetLayerColor(devId, layerId, layerColor);
++    };
++    /* 以下能力 vdi_base 未实现，置空由上层返回 NOT_SUPPORT */
++    vdiAdapter_->RegSeamlessChangeCallback = nullptr;
++    vdiAdapter_->GetDisplaySupportedModesExt = nullptr;
++    vdiAdapter_->SetDisplayModeAsync = nullptr;
++    vdiAdapter_->GetDisplayVBlankPeriod = nullptr;
++    vdiAdapter_->SetLayerPerFrameParameter = nullptr;
++    vdiAdapter_->GetSupportedLayerPerFrameParameterKey = nullptr;
++    vdiAdapter_->SetDisplayOverlayResolution = nullptr;
++    vdiAdapter_->RegRefreshCallback = nullptr;
++    vdiAdapter_->GetDisplaySupportedColorGamuts = nullptr;
++    vdiAdapter_->GetHDRCapabilityInfos = nullptr;
++    vdiAdapter_->RegDisplayVBlankIdleCallback = nullptr;
++    vdiAdapter_->SetDisplayConstraint = nullptr;
++    vdiAdapter_->SetHardwareCursorPosition = nullptr;
++    vdiAdapter_->EnableHardwareCursorStats = nullptr;
++    vdiAdapter_->GetHardwareCursorStats = nullptr;
++    vdiAdapter_->SetDisplayActiveRegion = nullptr;
++}
++
+ void DisplayComposerService::LoadVdiFuncPart1()
+ {
+     vdiAdapter_->RegHotPlugCallback =
+diff --git a/display/composer/vdi_base/BUILD.gn b/display/composer/vdi_base/BUILD.gn
+index 5461fd19f..74fb70a41 100644
+--- a/display/composer/vdi_base/BUILD.gn
++++ b/display/composer/vdi_base/BUILD.gn
+@@ -65,7 +65,7 @@ ohos_shared_library("display_composer_vdi_impl_default") {
+     "ipc:ipc_single",
+     "libdrm:libdrm",
+   ]
+-  install_enable = false
++  install_enable = true
+   install_images = [ chipset_base_dir ]
+   subsystem_name = "hdf"
+   part_name = "drivers_peripheral_display"
+diff --git a/display/composer/vdi_base/src/drm_display.cpp b/display/composer/vdi_base/src/drm_display.cpp
+index 1b13a83b8..09e8209b3 100644
+--- a/display/composer/vdi_base/src/drm_display.cpp
++++ b/display/composer/vdi_base/src/drm_display.cpp
+@@ -13,6 +13,7 @@
+  * limitations under the License.
+  */
+ 
++#include <cstdio>
+ #include "drm_display.h"
+ #include <string>
+ #include <cerrno>
+@@ -88,7 +89,13 @@ int32_t DrmDisplay::GetDisplaySupportedModes(uint32_t *num, DisplayModeInfo *mod
+ int32_t DrmDisplay::GetDisplayMode(uint32_t *modeId)
+ {
+     DISPLAY_CHK_RETURN((modeId == nullptr), DISPLAY_NULL_PTR, DISPLAY_LOGE("the in modeId is nullptr"));
+-    *modeId = mCrtc->GetActiveModeId();
++    int32_t id = mCrtc->GetActiveModeId();
++    if (id == INVALID_MODE_ID || id < 0) {
++        /* QEMU/virtio-gpu: crtc has no atomic mode set yet, fall back to the
++         * connector's preferred mode so that RS gets a valid resolution. */
++        id = mConnector->GetPreferenceId();
++    }
++    *modeId = static_cast<uint32_t>(id);
+     return DISPLAY_SUCCESS;
+ }
+ 
+diff --git a/display/composer/vdi_base/src/drm_plane.cpp b/display/composer/vdi_base/src/drm_plane.cpp
+index 8f0f487c9..8782bb4c0 100644
+--- a/display/composer/vdi_base/src/drm_plane.cpp
++++ b/display/composer/vdi_base/src/drm_plane.cpp
+@@ -177,9 +177,9 @@ int32_t DrmPlane::Init(DrmDevice &drmDevice)
+     DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc prop id"));
+     mPropCrtcId = prop.propId;
+ 
++    /* zpos is optional: virtio-gpu planes do not expose it. */
+     ret = drmDevice.GetPlaneProperty(*this, PROP_ZPOS_ID, prop);
+-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc prop id"));
+-    mPropZposId = prop.propId;
++    mPropZposId = (ret == DISPLAY_SUCCESS) ? prop.propId : 0;
+ 
+     ret = drmDevice.GetPlaneProperty(*this, PROP_TYPE, prop);
+     DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc prop id"));
+diff --git a/display/composer/vdi_base/src/drm_vsync_worker.cpp b/display/composer/vdi_base/src/drm_vsync_worker.cpp
+index 5fd364f38..22b3ed7b7 100644
+--- a/display/composer/vdi_base/src/drm_vsync_worker.cpp
++++ b/display/composer/vdi_base/src/drm_vsync_worker.cpp
+@@ -15,6 +15,10 @@
+ 
+ #include "drm_vsync_worker.h"
+ #include <chrono>
++#include <cstdio>
++#include <cerrno>
++#include <ctime>
++#include <thread>
+ #include "display_log.h"
+ #include "drm_device.h"
+ 
+@@ -86,6 +90,15 @@ uint64_t DrmVsyncWorker::WaitNextVBlank(unsigned int &sq)
+     if (mCallBack->GetPipe() == 1)
+         vblank.request.type = drmVBlankSeqType((int)(vblank.request.type) | (int)DRM_VBLANK_SECONDARY);
+     int ret = drmWaitVBlank(mDrmFd, &vblank);
++    if (ret < 0 && (errno == EOPNOTSUPP || errno == ENOSYS || errno == EINVAL)) {
++        /* QEMU virtio-gpu has no vblank IRQ: emulate a 60Hz software vsync. */
++        static uint32_t swSeq = 0;
++        std::this_thread::sleep_for(std::chrono::microseconds(16667));
++        sq = ++swSeq;
++        struct timespec ts;
++        clock_gettime(CLOCK_MONOTONIC, &ts);
++        return (uint64_t)ts.tv_sec * SEC_TO_NSEC + (uint64_t)ts.tv_nsec;
++    }
+     DISPLAY_CHK_RETURN((ret < 0), 0,
+         DISPLAY_LOGE("wait vblank failed ret :　%{public}d　errno %{public}d", ret, errno));
+     sq = vblank.reply.sequence;
+@@ -95,7 +108,6 @@ uint64_t DrmVsyncWorker::WaitNextVBlank(unsigned int &sq)
+ 
+ void DrmVsyncWorker::EnableVsync(bool enable)
+ {
+-    DISPLAY_LOGD();
+     {
+         std::lock_guard<std::mutex> lg(mMutex);
+         mEnable = enable;
+diff --git a/display/composer/vdi_base/src/hdi_drm_composition.cpp b/display/composer/vdi_base/src/hdi_drm_composition.cpp
+index 0e6e88bea..81aef5d05 100644
+--- a/display/composer/vdi_base/src/hdi_drm_composition.cpp
++++ b/display/composer/vdi_base/src/hdi_drm_composition.cpp
+@@ -15,6 +15,7 @@
+ 
+ #include "hdi_drm_composition.h"
+ #include <cerrno>
++#include <sys/mman.h>
+ #include "hdi_drm_layer.h"
+ 
+ namespace OHOS {
+@@ -144,10 +145,12 @@ int32_t HdiDrmComposition::ApplyPlane(HdiDrmLayer &layer,
+     ret = SetSrcProperty(drmPlane, pset, bufferW, bufferH);
+     DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE, DISPLAY_LOGE("set Src fialed errno : %{public}d", errno));
+ 
+-    ret = drmModeAtomicAddProperty(pset, drmPlane.GetId(), drmPlane.GetPropZposId(), layer.GetZorder());
+-    DISPLAY_LOGD("set the fb planeid %{public}d, GetPropZposId %{public}d, zpos %{public}d",
+-        drmPlane.GetId(), drmPlane.GetPropZposId(), layer.GetZorder());
+-    DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE, DISPLAY_LOGE("set the zpos fialed errno : %{public}d", errno));
++    if (drmPlane.GetPropZposId() != 0) {
++        ret = drmModeAtomicAddProperty(pset, drmPlane.GetId(), drmPlane.GetPropZposId(), layer.GetZorder());
++        DISPLAY_LOGD("set the fb planeid %{public}d, GetPropZposId %{public}d, zpos %{public}d",
++            drmPlane.GetId(), drmPlane.GetPropZposId(), layer.GetZorder());
++        DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE, DISPLAY_LOGE("set the zpos fialed errno : %{public}d", errno));
++    }
+ 
+     // set fb id
+     DrmGemBuffer *gemBuffer = layer.GetGemBuffer();
+@@ -233,8 +236,11 @@ int32_t HdiDrmComposition::FindPlaneAndApply(drmModeAtomicReqPtr pset)
+                     drmPlane->GetPipe(), mCrtc->GetPipe());
+                 continue;
+             }
+-            /* Check whether the plane belond to the crtc */
+-            if (!(static_cast<int>(drmPlane->GetWinType()) & mCrtc->GetPlaneMask())) {
++            /* Check whether the plane belond to the crtc.
++             * virtio-gpu exposes neither plane_mask nor vendor win names, so the
++             * mask stays 0 and would filter out every plane. */
++            if ((mCrtc->GetPlaneMask() != 0) &&
++                (!(static_cast<int>(drmPlane->GetWinType()) & mCrtc->GetPlaneMask()))) {
+                 continue;
+             }
+             DISPLAY_LOGD("use plane %{public}d WinType %{public}x crtc %{public}d PlaneMask %{public}x",
+@@ -270,8 +276,12 @@ int32_t HdiDrmComposition::Apply(bool modeSet)
+     AtomicReqPtr atomicReqPtr = AtomicReqPtr(pset);
+ 
+     // set the outFence property
+-    ret = drmModeAtomicAddProperty(atomicReqPtr.Get(), mCrtc->GetId(), mCrtc->GetOutFencePropId(),
+-        (uint64_t)&crtcOutFence);
++    /* virtio-gpu commits synchronously (no NONBLOCK flag), so an out fence is
++     * not needed. Requesting it makes DRM hand back a fence that never signals
++     * on this driver, which keeps every layer buffer busy and starves the
++     * client BufferQueue. Keeping crtcOutFence at -1 lets RS recycle buffers at
++     * once. */
++    ret = 0;
+ 
+     DISPLAY_LOGD("Apply Set OutFence crtc id: %{public}d, fencePropId %{public}d", mCrtc->GetId(),
+         mCrtc->GetOutFencePropId());
+@@ -299,7 +309,8 @@ int32_t HdiDrmComposition::Apply(bool modeSet)
+     DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE,
+         DISPLAY_LOGE("can not add the active prop errno %{public}d", errno));
+ 
+-    uint32_t flags = DRM_MODE_ATOMIC_NONBLOCK;
++    /* virtio-gpu rejects DRM_MODE_ATOMIC_NONBLOCK (EINVAL); commit blocking. */
++    uint32_t flags = DRM_MODE_ATOMIC_ALLOW_MODESET;
+ 
+     ret = drmModeAtomicCommit(drmFd, atomicReqPtr.Get(), flags, nullptr);
+     DISPLAY_CHK_RETURN((ret != 0), DISPLAY_FAILURE,
+diff --git a/display/composer/vdi_base/src/hdi_drm_layer.cpp b/display/composer/vdi_base/src/hdi_drm_layer.cpp
+index 723c93c26..b42c6d0fe 100644
+--- a/display/composer/vdi_base/src/hdi_drm_layer.cpp
++++ b/display/composer/vdi_base/src/hdi_drm_layer.cpp
+@@ -38,6 +38,14 @@ void DrmGemBuffer::Init(int drmFd, HdiLayerBuffer &hdl)
+     DISPLAY_LOGD("hdl %{public}" PRIx64 "", hdl.GetPhysicalAddr());
+     DISPLAY_CHK_RETURN_NOT_VALUE((drmFd < 0), DISPLAY_LOGE("can not init drmfd %{public}d", drmFd));
+     mDrmFormat = DrmDevice::ConvertToDrmFormat(static_cast<PixelFormat>(hdl.GetFormat()));
++    /* virtio-gpu exposes only DRM_FORMAT_HOST_XRGB8888 on its planes, so every
++     * 32bpp layer must be described as XRGB8888 (memory order B,G,R,X). The
++     * software blitter already writes the client layer in BGR order. */
++    const PixelFormat hdiFmt = static_cast<PixelFormat>(hdl.GetFormat());
++    if ((hdiFmt == PIXEL_FMT_RGBA_8888) || (hdiFmt == PIXEL_FMT_BGRA_8888) ||
++        (hdiFmt == PIXEL_FMT_RGBX_8888) || (hdiFmt == PIXEL_FMT_BGRX_8888)) {
++        mDrmFormat = DRM_FORMAT_XRGB8888;
++    }
+     ret = drmPrimeFDToHandle(drmFd, hdl.GetFb(), &mGemHandle);
+     DISPLAY_CHK_RETURN_NOT_VALUE((ret != 0), DISPLAY_LOGE("can not get handle errno %{public}d", errno));
+ 
+diff --git a/display/composer/vdi_base/src/hdi_gfx_composition.cpp b/display/composer/vdi_base/src/hdi_gfx_composition.cpp
+index 2d9f544e1..3ee455a15 100644
+--- a/display/composer/vdi_base/src/hdi_gfx_composition.cpp
++++ b/display/composer/vdi_base/src/hdi_gfx_composition.cpp
+@@ -14,9 +14,11 @@
+  */
+ 
+ #include "hdi_gfx_composition.h"
++#include <algorithm>
+ #include <cinttypes>
+ #include <dlfcn.h>
+-#include <cerrno>
++#include <map>
++#include <sys/mman.h>
+ #include "display_log.h"
+ #include "display_gfx.h"
+ #include "hitrace_meter.h"
+@@ -27,14 +29,200 @@ using namespace OHOS::HDI::Display::Composer::V1_0;
+ namespace OHOS {
+ namespace HDI {
+ namespace DISPLAY {
++namespace {
++/* Pure software composition fallback.
++ * qemu-arm-linux ships no vendor libdisplay_gfx.z.so (RGA/DPU acceleration),
++ * so blit the layers with the CPU. ISurface::phyAddr carries the buffer fd. */
++struct SoftSurface {
++    uint8_t *base = nullptr;
++    size_t len = 0;
++};
++
++struct SoftMapEntry {
++    uint8_t *base = nullptr;
++    size_t len = 0;
++};
++/* Re-mapping a 3 MiB dma-buf on every frame costs hundreds of page faults under
++ * QEMU TCG (700+ ms per frame), so keep one mapping alive per buffer fd. */
++std::map<int32_t, SoftMapEntry> g_mapCache;
++
++int32_t MapSurface(const ISurface *surface, SoftSurface &out)
++{
++    if (surface == nullptr) {
++        return DISPLAY_NULL_PTR;
++    }
++    int32_t fd = static_cast<int32_t>(surface->phyAddr);
++    if (fd < 0) {
++        return DISPLAY_FAILURE;
++    }
++    size_t len = static_cast<size_t>(surface->stride) * static_cast<size_t>(surface->height);
++    if (len == 0) {
++        return DISPLAY_FAILURE;
++    }
++    auto it = g_mapCache.find(fd);
++    if (it != g_mapCache.end()) {
++        if (it->second.len >= len) {
++            out.base = it->second.base;
++            out.len = it->second.len;
++            return DISPLAY_SUCCESS;
++        }
++        (void)munmap(it->second.base, it->second.len);
++        g_mapCache.erase(it);
++    }
++    void *p = mmap(nullptr, len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++    if (p == MAP_FAILED) {
++        return DISPLAY_FAILURE;
++    }
++    out.base = static_cast<uint8_t *>(p);
++    out.len = len;
++    if (g_mapCache.size() < 32) {
++        g_mapCache[fd] = SoftMapEntry{out.base, len};
++    }
++    return DISPLAY_SUCCESS;
++}
++
++void UnmapSurface(SoftSurface &surface)
++{
++    /* The mapping stays cached on purpose, see MapSurface. */
++    surface.base = nullptr;
++    surface.len = 0;
++}
++
++int32_t SoftInitGfx(void)
++{
++    return DISPLAY_SUCCESS;
++}
++
++int32_t SoftDeinitGfx(void)
++{
++    return DISPLAY_SUCCESS;
++}
++
++int32_t SoftFillRect(ISurface *surface, IRect *rect, uint32_t color, GfxOpt *opt)
++{
++    (void)opt;
++    if (surface == nullptr || rect == nullptr) {
++        return DISPLAY_NULL_PTR;
++    }
++    SoftSurface dst;
++    DISPLAY_CHK_RETURN(MapSurface(surface, dst) != DISPLAY_SUCCESS, DISPLAY_FAILURE,
++        DISPLAY_LOGE("soft fillrect map failed"));
++    int32_t x0 = std::max(0, rect->x);
++    int32_t y0 = std::max(0, rect->y);
++    int32_t x1 = std::min(surface->width, rect->x + rect->w);
++    int32_t y1 = std::min(surface->height, rect->y + rect->h);
++    for (int32_t y = y0; y < y1; y++) {
++        uint32_t *row = reinterpret_cast<uint32_t *>(dst.base + static_cast<size_t>(y) * surface->stride);
++        for (int32_t x = x0; x < x1; x++) {
++            row[x] = color;
++        }
++    }
++    UnmapSurface(dst);
++    return DISPLAY_SUCCESS;
++}
++
++int32_t SoftBlit(ISurface *srcSurface, IRect *srcRect, ISurface *dstSurface, IRect *dstRect, GfxOpt *opt)
++{
++    (void)opt;
++    if (srcSurface == nullptr || srcRect == nullptr || dstSurface == nullptr || dstRect == nullptr) {
++        return DISPLAY_NULL_PTR;
++    }
++    if (srcSurface->enColorFmt != dstSurface->enColorFmt) {
++        return DISPLAY_FAILURE;
++    }
++    if (srcRect->w <= 0 || srcRect->h <= 0 || dstRect->w <= 0 || dstRect->h <= 0) {
++        return DISPLAY_FAILURE;
++    }
++    SoftSurface src;
++    SoftSurface dst;
++    if (MapSurface(srcSurface, src) != DISPLAY_SUCCESS) {
++        return DISPLAY_FAILURE;
++    }
++    if (MapSurface(dstSurface, dst) != DISPLAY_SUCCESS) {
++        UnmapSurface(src);
++        return DISPLAY_FAILURE;
++    }
++    /* The client layer is exposed to DRM as ARGB8888, so its memory must hold
++     * BGRA byte order while the RS layers are RGBA_8888. */
++    const bool swapRB = (srcSurface->enColorFmt == PIXEL_FMT_RGBA_8888) &&
++        (dstSurface->enColorFmt == PIXEL_FMT_RGBA_8888);
++    for (int32_t y = 0; y < dstRect->h; y++) {
++        int32_t dy = dstRect->y + y;
++        if (dy < 0 || dy >= dstSurface->height) {
++            continue;
++        }
++        int32_t sy = srcRect->y + static_cast<int32_t>(static_cast<int64_t>(y) * srcRect->h / dstRect->h);
++        if (sy < 0 || sy >= srcSurface->height) {
++            continue;
++        }
++        uint32_t *srow = reinterpret_cast<uint32_t *>(src.base + static_cast<size_t>(sy) * srcSurface->stride);
++        uint32_t *drow = reinterpret_cast<uint32_t *>(dst.base + static_cast<size_t>(dy) * dstSurface->stride);
++        if (srcRect->w == dstRect->w) {
++            for (int32_t x = 0; x < dstRect->w; x++) {
++                int32_t dx = dstRect->x + x;
++                int32_t sx = srcRect->x + x;
++                if (dx < 0 || dx >= dstSurface->width || sx < 0 || sx >= srcSurface->width) {
++                    continue;
++                }
++                uint32_t v = srow[sx];
++                if (swapRB) {
++                    v = (v & 0xFF00FF00u) | ((v & 0x000000FFu) << 16) | ((v & 0x00FF0000u) >> 16);
++                }
++                drow[dx] = v;
++            }
++        } else {
++            for (int32_t x = 0; x < dstRect->w; x++) {
++                int32_t dx = dstRect->x + x;
++                int32_t sx = srcRect->x + static_cast<int32_t>(static_cast<int64_t>(x) * srcRect->w / dstRect->w);
++                if (dx < 0 || dx >= dstSurface->width || sx < 0 || sx >= srcSurface->width) {
++                    continue;
++                }
++                uint32_t v = srow[sx];
++                if (swapRB) {
++                    v = (v & 0xFF00FF00u) | ((v & 0x000000FFu) << 16) | ((v & 0x00FF0000u) >> 16);
++                }
++                drow[dx] = v;
++            }
++        }
++    }
++    UnmapSurface(dst);
++    UnmapSurface(src);
++    return DISPLAY_SUCCESS;
++}
++
++int32_t SoftSync(int32_t timeOut)
++{
++    (void)timeOut;
++    return DISPLAY_SUCCESS;
++}
++
++GfxFuncs g_softGfxFuncs = {
++    SoftInitGfx,
++    SoftDeinitGfx,
++    SoftFillRect,
++    nullptr,
++    nullptr,
++    nullptr,
++    SoftBlit,
++    SoftSync,
++};
++} // namespace
++
+ int32_t HdiGfxComposition::Init(void)
+ {
+     DISPLAY_LOGD();
+     int32_t ret = GfxModuleInit();
+-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS) || (mGfxFuncs == nullptr), DISPLAY_FAILURE,
+-        DISPLAY_LOGE("GfxModuleInit failed"));
++    if ((ret != DISPLAY_SUCCESS) || (mGfxFuncs == nullptr)) {
++        /* QEMU virtio-gpu has no vendor libdisplay_gfx.z.so. Client (CPU raster)
++         * composition does not need gfx acceleration, so only degrade instead of
++         * failing the whole display initialization (which left mComposer null). */
++        mGfxFuncs = &g_softGfxFuncs;
++        return DISPLAY_SUCCESS;
++    }
+     ret = mGfxFuncs->InitGfx();
+-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("gfx init failed"));
++    if (ret != DISPLAY_SUCCESS) {
++        return DISPLAY_SUCCESS;
++    }
+     return DISPLAY_SUCCESS;
+ }
+ 
+@@ -148,6 +336,7 @@ void HdiGfxComposition::InitGfxSurface(ISurface &iSurface, HdiLayerBuffer &buffe
+ // now not handle the alpha of layer
+ int32_t HdiGfxComposition::BlitLayer(HdiLayer &src, HdiLayer &dst)
+ {
++    int32_t ret = 0;
+     ISurface srcSurface = { 0 };
+     ISurface dstSurface = { 0 };
+     GfxOpt opt = { 0 };
+@@ -183,7 +372,8 @@ int32_t HdiGfxComposition::BlitLayer(HdiLayer &src, HdiLayer &dst)
+     DISPLAY_LOGD("displayRect x: %{public}d y : %{public}d w : %{public}d h : %{public}d",
+         displayRect.x, displayRect.y, displayRect.w, displayRect.h);
+     DISPLAY_CHK_RETURN(mGfxFuncs == nullptr, DISPLAY_FAILURE, DISPLAY_LOGE("Blit: mGfxFuncs is null"));
+-    return mGfxFuncs->Blit(&srcSurface, &crop, &dstSurface, &displayRect, &opt);
++    ret = mGfxFuncs->Blit(&srcSurface, &crop, &dstSurface, &displayRect, &opt);
++    return ret;
+ }
+ 
+ int32_t HdiGfxComposition::ClearRect(HdiLayer &src, HdiLayer &dst)

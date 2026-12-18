@@ -1,0 +1,38 @@
+diff --git a/frameworks/native/watchdog_inner.cpp b/frameworks/native/watchdog_inner.cpp
+index ba9313b..ac8c6dc 100644
+--- a/frameworks/native/watchdog_inner.cpp
++++ b/frameworks/native/watchdog_inner.cpp
+@@ -70,7 +70,7 @@ const int DURATION_TIME = 150;
+ const int DISTRIBUTE_TIME = 2000;
+ const int DUMPTRACE_TIME = 450;
+ constexpr const char* const KEY_SCB_STATE = "com.ohos.sceneboard";
+-constexpr uint64_t DEFAULT_TIMEOUT = 60 * 1000;
++constexpr uint64_t DEFAULT_TIMEOUT = 600 * 1000;
+ constexpr uint32_t FFRT_CALLBACK_TIME = 30 * 1000;
+ constexpr uint32_t IPC_CHECKER_TIME = 30 * 1000;
+ constexpr uint32_t TIME_MS_TO_S = 1000;
+@@ -1098,7 +1098,10 @@ void WatchdogInner::LeftTimeExitProcess(const std::string &description)
+     XCOLLIE_LOGI("Process is going to exit, reason:%{public}s.", description.c_str());
+     WatchdogInner::WriteStringToFile(pid, "0");
+ 
+-    _exit(0);
++    /* a178: never exit on watchdog block; keep the process alive so a transient
++       stall can recover instead of taking the whole UI down. */
++    XCOLLIE_LOGI("a178 watchdog tolerated, keep pid %{public}d alive.", pid);
++    return;
+ }
+ 
+ bool WatchdogInner::Stop()
+diff --git a/interfaces/native/innerkits/include/xcollie/watchdog.h b/interfaces/native/innerkits/include/xcollie/watchdog.h
+index d74f897..dca50e2 100644
+--- a/interfaces/native/innerkits/include/xcollie/watchdog.h
++++ b/interfaces/native/innerkits/include/xcollie/watchdog.h
+@@ -30,7 +30,7 @@ namespace OHOS {
+ namespace HiviewDFX {
+ class Watchdog : public Singleton<Watchdog> {
+     DECLARE_SINGLETON(Watchdog);
+-    static const uint64_t WATCHDOG_TIMEVAL = 30000;
++    static const uint64_t WATCHDOG_TIMEVAL = 300000;
+ public:
+ 
+     /**

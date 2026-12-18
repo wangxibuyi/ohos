@@ -1,0 +1,17 @@
+diff --git a/core/connection/wifi_direct_cpp/BUILD.gn b/core/connection/wifi_direct_cpp/BUILD.gn
+index a4f71fc0c..e1bf62824 100644
+--- a/core/connection/wifi_direct_cpp/BUILD.gn
++++ b/core/connection/wifi_direct_cpp/BUILD.gn
+@@ -144,6 +144,12 @@ ohos_static_library("wifi_direct") {
+       "//build/config/compiler:exceptions",
+     ]
+   } else {
++    sanitize = {
++      cfi = true
++      cfi_cross_dso = true
++      debug = false
++    }
++    branch_protector_ret = "pac_ret"
+     wifi_direct_connection_src +=
+         [ "$wifi_direct_path/wifi_direct_manager_virtual.c" ]
+   }

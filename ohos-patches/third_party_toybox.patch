@@ -1,0 +1,1883 @@
+diff --git a/.config b/.config
+new file mode 100644
+index 0000000..fd99554
+--- /dev/null
++++ b/.config
+@@ -0,0 +1,370 @@
++#
++# Automatically generated make config: don't edit
++# ToyBox version: KCONFIG_VERSION
++# Sun Nov  8 11:34:03 2026
++#
++CONFIG_TOYBOX_CONTAINER=y
++CONFIG_TOYBOX_FIFREEZE=y
++CONFIG_TOYBOX_ICONV=y
++CONFIG_TOYBOX_FALLOCATE=y
++CONFIG_TOYBOX_UTMPX=y
++CONFIG_TOYBOX_SHADOW=y
++# CONFIG_TOYBOX_ON_ANDROID is not set
++# CONFIG_TOYBOX_ANDROID_SCHEDPOLICY is not set
++CONFIG_TOYBOX_FORK=y
++CONFIG_TOYBOX_PRLIMIT=y
++CONFIG_TOYBOX_GETRANDOM=y
++
++#
++# Posix commands
++#
++CONFIG_BASENAME=y
++CONFIG_CAL=y
++CONFIG_CAT=y
++CONFIG_CHGRP=y
++CONFIG_CHOWN=y
++CONFIG_CHMOD=y
++CONFIG_CKSUM=y
++CONFIG_CRC32=y
++CONFIG_CMP=y
++CONFIG_COMM=y
++CONFIG_CP=y
++CONFIG_MV=y
++CONFIG_INSTALL=y
++CONFIG_CPIO=y
++CONFIG_CUT=y
++CONFIG_DATE=y
++CONFIG_DF=y
++CONFIG_DIRNAME=y
++CONFIG_DU=y
++CONFIG_ECHO=y
++CONFIG_ENV=y
++CONFIG_EXPAND=y
++CONFIG_FALSE=y
++CONFIG_FILE=y
++CONFIG_FIND=y
++CONFIG_GETCONF=y
++CONFIG_GREP=y
++CONFIG_EGREP=y
++CONFIG_FGREP=y
++CONFIG_HEAD=y
++CONFIG_ICONV=y
++CONFIG_ID=y
++# CONFIG_ID_Z is not set
++CONFIG_GROUPS=y
++CONFIG_LOGNAME=y
++CONFIG_WHOAMI=y
++CONFIG_KILL=y
++CONFIG_KILLALL5=y
++CONFIG_LINK=y
++CONFIG_LN=y
++CONFIG_LOGGER=y
++CONFIG_LS=y
++CONFIG_MKDIR=y
++# CONFIG_MKDIR_Z is not set
++CONFIG_MKFIFO=y
++# CONFIG_MKFIFO_Z is not set
++CONFIG_NICE=y
++CONFIG_NL=y
++CONFIG_NOHUP=y
++CONFIG_OD=y
++CONFIG_PASTE=y
++CONFIG_PATCH=y
++CONFIG_PRINTF=y
++CONFIG_PS=y
++CONFIG_TOP=y
++CONFIG_IOTOP=y
++CONFIG_PGREP=y
++CONFIG_PKILL=y
++CONFIG_PWD=y
++CONFIG_RENICE=y
++CONFIG_RM=y
++CONFIG_RMDIR=y
++CONFIG_SED=y
++CONFIG_SLEEP=y
++CONFIG_SORT=y
++CONFIG_SORT_FLOAT=y
++CONFIG_SPLIT=y
++CONFIG_STRINGS=y
++CONFIG_TAIL=y
++CONFIG_TAR=y
++CONFIG_TEE=y
++CONFIG_TEST=y
++CONFIG_TIME=y
++CONFIG_TOUCH=y
++CONFIG_TRUE=y
++CONFIG_TTY=y
++CONFIG_ULIMIT=y
++CONFIG_ARCH=y
++CONFIG_UNAME=y
++CONFIG_UNIQ=y
++CONFIG_UNLINK=y
++CONFIG_UUDECODE=y
++CONFIG_UUENCODE=y
++CONFIG_WC=y
++CONFIG_WHO=y
++CONFIG_XARGS=y
++
++#
++# pending (see toys/pending/README)
++#
++# CONFIG_ARP is not set
++# CONFIG_ARPING is not set
++# CONFIG_BC is not set
++# CONFIG_BOOTCHARTD is not set
++# CONFIG_BRCTL is not set
++# CONFIG_CHSH is not set
++# CONFIG_CROND is not set
++# CONFIG_CRONTAB is not set
++# CONFIG_DD is not set
++# CONFIG_DHCP is not set
++# CONFIG_DHCP6 is not set
++# CONFIG_DHCPD is not set
++# CONFIG_DEBUG_DHCP is not set
++# CONFIG_DIFF is not set
++# CONFIG_DUMPLEASES is not set
++# CONFIG_EXPR is not set
++# CONFIG_FDISK is not set
++# CONFIG_FOLD is not set
++# CONFIG_FSCK is not set
++# CONFIG_GETFATTR is not set
++# CONFIG_GETOPT is not set
++# CONFIG_GETTY is not set
++# CONFIG_GROUPADD is not set
++# CONFIG_GROUPDEL is not set
++# CONFIG_HEXDUMP is not set
++# CONFIG_HD is not set
++# CONFIG_HOST is not set
++# CONFIG_INIT is not set
++# CONFIG_IP is not set
++# CONFIG_IPCRM is not set
++# CONFIG_IPCS is not set
++# CONFIG_KLOGD is not set
++# CONFIG_KLOGD_SOURCE_RING_BUFFER is not set
++# CONFIG_LAST is not set
++# CONFIG_LSOF is not set
++# CONFIG_MAN is not set
++# CONFIG_MDEV is not set
++# CONFIG_MDEV_CONF is not set
++# CONFIG_MKE2FS is not set
++# CONFIG_MKE2FS_JOURNAL is not set
++# CONFIG_MKE2FS_GEN is not set
++# CONFIG_MKE2FS_LABEL is not set
++# CONFIG_MKE2FS_EXTENDED is not set
++# CONFIG_MODPROBE is not set
++# CONFIG_MORE is not set
++# CONFIG_OPENVT is not set
++# CONFIG_DEALLOCVT is not set
++# CONFIG_ROUTE is not set
++# CONFIG_SH is not set
++# CONFIG_CD is not set
++# CONFIG_EXIT is not set
++# CONFIG_STRACE is not set
++# CONFIG_STTY is not set
++# CONFIG_SULOGIN is not set
++# CONFIG_SYSLOGD is not set
++# CONFIG_TCPSVD is not set
++# CONFIG_TELNET is not set
++# CONFIG_TELNETD is not set
++# CONFIG_TFTP is not set
++# CONFIG_TFTPD is not set
++# CONFIG_TR is not set
++# CONFIG_TRACEROUTE is not set
++# CONFIG_USERADD is not set
++# CONFIG_USERDEL is not set
++# CONFIG_VI is not set
++# CONFIG_WGET is not set
++# CONFIG_WGET_LIBTLS is not set
++# CONFIG_WGET_OPENSSL is not set
++# CONFIG_XZCAT is not set
++
++#
++# Other commands
++#
++CONFIG_ACPI=y
++CONFIG_ASCII=y
++CONFIG_BASE64=y
++CONFIG_BLKID=y
++CONFIG_FSTYPE=y
++CONFIG_BLOCKDEV=y
++CONFIG_BUNZIP2=y
++CONFIG_BZCAT=y
++# CONFIG_CHCON is not set
++CONFIG_CHROOT=y
++CONFIG_CHRT=y
++CONFIG_CHVT=y
++CONFIG_CLEAR=y
++CONFIG_COUNT=y
++CONFIG_DEVMEM=y
++CONFIG_DOS2UNIX=y
++CONFIG_UNIX2DOS=y
++CONFIG_EJECT=y
++CONFIG_FACTOR=y
++CONFIG_FALLOCATE=y
++CONFIG_FLOCK=y
++CONFIG_FMT=y
++CONFIG_FREE=y
++CONFIG_FREERAMDISK=y
++CONFIG_FSFREEZE=y
++CONFIG_FSYNC=y
++CONFIG_HELP=y
++CONFIG_HELP_EXTRAS=y
++CONFIG_HEXEDIT=y
++CONFIG_HWCLOCK=y
++CONFIG_I2CDETECT=y
++CONFIG_I2CDUMP=y
++CONFIG_I2CGET=y
++CONFIG_I2CSET=y
++CONFIG_INOTIFYD=y
++CONFIG_INSMOD=y
++CONFIG_IONICE=y
++CONFIG_IORENICE=y
++CONFIG_LOGIN=y
++CONFIG_LOSETUP=y
++CONFIG_LSATTR=y
++CONFIG_CHATTR=y
++CONFIG_LSMOD=y
++CONFIG_LSPCI=y
++CONFIG_LSPCI_TEXT=y
++CONFIG_LSUSB=y
++CONFIG_MAKEDEVS=y
++CONFIG_MCOOKIE=y
++CONFIG_MIX=y
++CONFIG_MKPASSWD=y
++CONFIG_MKSWAP=y
++CONFIG_MODINFO=y
++CONFIG_MOUNTPOINT=y
++CONFIG_NBD_CLIENT=y
++CONFIG_UNSHARE=y
++CONFIG_NSENTER=y
++CONFIG_ONEIT=y
++CONFIG_PARTPROBE=y
++CONFIG_PIVOT_ROOT=y
++CONFIG_PMAP=y
++CONFIG_PRINTENV=y
++CONFIG_PWDX=y
++CONFIG_PWGEN=y
++CONFIG_READAHEAD=y
++CONFIG_READLINK=y
++CONFIG_REALPATH=y
++CONFIG_REBOOT=y
++CONFIG_RESET=y
++CONFIG_REV=y
++CONFIG_RMMOD=y
++CONFIG_SETFATTR=y
++CONFIG_SETSID=y
++CONFIG_SHA3SUM=y
++CONFIG_SHRED=y
++CONFIG_STAT=y
++CONFIG_SWAPOFF=y
++CONFIG_SWAPON=y
++CONFIG_SWITCH_ROOT=y
++CONFIG_SYSCTL=y
++CONFIG_TAC=y
++CONFIG_NPROC=y
++CONFIG_TASKSET=y
++CONFIG_TIMEOUT=y
++CONFIG_TRUNCATE=y
++CONFIG_UPTIME=y
++CONFIG_USLEEP=y
++CONFIG_UUIDGEN=y
++CONFIG_VCONFIG=y
++CONFIG_VMSTAT=y
++CONFIG_W=y
++CONFIG_WATCH=y
++CONFIG_WHICH=y
++CONFIG_XXD=y
++CONFIG_YES=y
++
++#
++# Networking
++#
++CONFIG_FTPGET=y
++CONFIG_FTPPUT=y
++CONFIG_IFCONFIG=y
++CONFIG_MICROCOM=y
++CONFIG_NETCAT=y
++CONFIG_NETCAT_LISTEN=y
++CONFIG_NETSTAT=y
++CONFIG_PING=y
++CONFIG_RFKILL=y
++CONFIG_SNTP=y
++CONFIG_TUNCTL=y
++
++#
++# Linux Standard Base commands
++#
++CONFIG_DMESG=y
++# CONFIG_GZIP is not set
++CONFIG_GUNZIP=y
++CONFIG_ZCAT=y
++CONFIG_HOSTNAME=y
++CONFIG_DNSDOMAINNAME=y
++CONFIG_KILLALL=y
++CONFIG_MD5SUM=y
++CONFIG_SHA1SUM=y
++# CONFIG_SHA224SUM is not set
++# CONFIG_SHA256SUM is not set
++# CONFIG_SHA384SUM is not set
++# CONFIG_SHA512SUM is not set
++CONFIG_MKNOD=y
++# CONFIG_MKNOD_Z is not set
++CONFIG_MKTEMP=y
++CONFIG_MOUNT=y
++CONFIG_PASSWD=y
++# CONFIG_PASSWD_SAD is not set
++CONFIG_PIDOF=y
++CONFIG_SEQ=y
++CONFIG_SU=y
++CONFIG_SYNC=y
++CONFIG_UMOUNT=y
++
++#
++# Example commands
++#
++# CONFIG_DEMO_MANY_OPTIONS is not set
++# CONFIG_DEMO_NUMBER is not set
++# CONFIG_DEMO_SCANKEY is not set
++# CONFIG_DEMO_UTF8TOWC is not set
++# CONFIG_HELLO is not set
++# CONFIG_HOSTID is not set
++# CONFIG_LOGWRAPPER is not set
++# CONFIG_SKELETON is not set
++# CONFIG_SKELETON_ALIAS is not set
++
++#
++# Android
++#
++# CONFIG_GETENFORCE is not set
++# CONFIG_LOAD_POLICY is not set
++# CONFIG_LOG is not set
++# CONFIG_RESTORECON is not set
++# CONFIG_RUNCON is not set
++# CONFIG_SENDEVENT is not set
++# CONFIG_SETENFORCE is not set
++
++#
++# 
++#
++
++#
++# Toybox global settings
++#
++CONFIG_TOYBOX=y
++CONFIG_TOYBOX_SUID=y
++CONFIG_TOYBOX_LSM_NONE=y
++# CONFIG_TOYBOX_SELINUX is not set
++# CONFIG_TOYBOX_SMACK is not set
++# CONFIG_TOYBOX_LIBCRYPTO is not set
++# CONFIG_TOYBOX_LIBZ is not set
++CONFIG_TOYBOX_FLOAT=y
++CONFIG_TOYBOX_HELP=y
++CONFIG_TOYBOX_HELP_DASHDASH=y
++CONFIG_TOYBOX_I18N=y
++# CONFIG_TOYBOX_FREE is not set
++# CONFIG_TOYBOX_NORECURSE is not set
++# CONFIG_TOYBOX_DEBUG is not set
++# CONFIG_TOYBOX_PEDANTIC_ARGS is not set
++CONFIG_TOYBOX_UID_SYS=100
++CONFIG_TOYBOX_UID_USR=500
++# CONFIG_TOYBOX_MUSL_NOMMU_IS_BROKEN is not set
+diff --git a/BUILD.gn b/BUILD.gn
+index 706df70..85f42fe 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -536,6 +536,7 @@ if (defined(ohos_lite)) {
+       "toys/lsb/passwd.c",
+       "toys/lsb/pidof.c",
+       "toys/lsb/seq.c",
++      "toys/lsb/su.c",
+       "toys/lsb/sync.c",
+       "toys/lsb/umount.c",
+       "toys/net/ftpget.c",
+@@ -593,6 +594,7 @@ if (defined(ohos_lite)) {
+       "toys/other/nsenter.c",
+       "toys/other/oneit.c",
+       "toys/other/partprobe.c",
++      "toys/other/pwgen.c",
+       "toys/other/pivot_root.c",
+       "toys/other/pmap.c",
+       "toys/other/printenv.c",
+@@ -607,6 +609,7 @@ if (defined(ohos_lite)) {
+       "toys/other/setfattr.c",
+       "toys/other/setsid.c",
+       "toys/other/shred.c",
++      "toys/other/sha3sum.c",
+       "toys/other/stat.c",
+       "toys/other/swapoff.c",
+       "toys/other/swapon.c",
+@@ -729,6 +732,7 @@ if (defined(ohos_lite)) {
+       "-Wall",
+       "-Wundef",
+       "-Wno-char-subscripts",
++      "-Wno-macro-redefined",
+       "-Wno-implicit-function-declaration",
+       "-Wno-unused-variable",
+       "-Wno-unused-value",
+@@ -902,6 +906,7 @@ if (defined(ohos_lite)) {
+       "printf",
+       "prlimit",
+       "ps",
++      "pwgen",
+       "pwd",
+       "pwdx",
+       "readahead",
+@@ -925,6 +930,7 @@ if (defined(ohos_lite)) {
+       "sha224sum",
+       "sha256sum",
+       "sha384sum",
++      "sha3sum",
+       "sha512sum",
+       "shalsum",
+       "shred",
+diff --git a/generated/config.h b/generated/config.h
+index e18bc21..eb57edb 100644
+--- a/generated/config.h
++++ b/generated/config.h
+@@ -42,8 +42,6 @@
+ #define USE_COMM(...) __VA_ARGS__
+ #define CFG_CP 1
+ #define USE_CP(...) __VA_ARGS__
+-#define CFG_CP_PRESERVE 1
+-#define USE_CP_PRESERVE(...) __VA_ARGS__
+ #define CFG_MV 1
+ #define USE_MV(...) __VA_ARGS__
+ #define CFG_INSTALL 1
+@@ -86,13 +84,8 @@
+ #define USE_ICONV(...) __VA_ARGS__
+ #define CFG_ID 1
+ #define USE_ID(...) __VA_ARGS__
+-#ifdef WITH_SELINUX
+-# define CFG_ID_Z 1
+-# define USE_ID_Z(...) __VA_ARGS__
+-#else
+-# define CFG_ID_Z 0
+-# define USE_ID_Z(...)
+-#endif // WITH_SELINUX
++#define CFG_ID_Z 0
++#define USE_ID_Z(...)
+ #define CFG_GROUPS 1
+ #define USE_GROUPS(...) __VA_ARGS__
+ #define CFG_LOGNAME 1
+@@ -113,22 +106,12 @@
+ #define USE_LS(...) __VA_ARGS__
+ #define CFG_MKDIR 1
+ #define USE_MKDIR(...) __VA_ARGS__
+-#ifdef WITH_SELINUX
+-# define CFG_MKDIR_Z 1
+-# define USE_MKDIR_Z(...) __VA_ARGS__
+-#else
+-# define CFG_MKDIR_Z 0
+-# define USE_MKDIR_Z(...)
+-#endif // WITH_SELINUX
++#define CFG_MKDIR_Z 0
++#define USE_MKDIR_Z(...)
+ #define CFG_MKFIFO 1
+ #define USE_MKFIFO(...) __VA_ARGS__
+-#ifdef WITH_SELINUX
+-# define CFG_MKFIFO_Z 1
+-# define USE_MKFIFO_Z(...) __VA_ARGS__
+-#else
+-# define CFG_MKFIFO_Z 0
+-# define USE_MKFIFO_Z(...)
+-#endif // WITH_SELINUX
++#define CFG_MKFIFO_Z 0
++#define USE_MKFIFO_Z(...)
+ #define CFG_NICE 1
+ #define USE_NICE(...) __VA_ARGS__
+ #define CFG_NL 1
+@@ -219,16 +202,18 @@
+ #define USE_BOOTCHARTD(...)
+ #define CFG_BRCTL 0
+ #define USE_BRCTL(...)
++#define CFG_CHSH 0
++#define USE_CHSH(...)
+ #define CFG_CROND 0
+ #define USE_CROND(...)
+ #define CFG_CRONTAB 0
+ #define USE_CRONTAB(...)
+-#define CFG_DD 1
+-#define USE_DD(...) __VA_ARGS__
+-#define CFG_DHCP6 0
+-#define USE_DHCP6(...)
++#define CFG_DD 0
++#define USE_DD(...)
+ #define CFG_DHCP 0
+ #define USE_DHCP(...)
++#define CFG_DHCP6 0
++#define USE_DHCP6(...)
+ #define CFG_DHCPD 0
+ #define USE_DHCPD(...)
+ #define CFG_DEBUG_DHCP 0
+@@ -247,17 +232,18 @@
+ #define USE_FSCK(...)
+ #define CFG_GETFATTR 0
+ #define USE_GETFATTR(...)
+-#ifdef WITH_SELINUX
+-# define CFG_GETTY 0
+-# define USE_GETTY(...)
+-#else
+-# define CFG_GETTY 1
+-# define USE_GETTY(...) __VA_ARGS__
+-#endif // WITH_SELINUX
++#define CFG_GETOPT 0
++#define USE_GETOPT(...)
++#define CFG_GETTY 0
++#define USE_GETTY(...)
+ #define CFG_GROUPADD 0
+ #define USE_GROUPADD(...)
+ #define CFG_GROUPDEL 0
+ #define USE_GROUPDEL(...)
++#define CFG_HEXDUMP 0
++#define USE_HEXDUMP(...)
++#define CFG_HD 0
++#define USE_HD(...)
+ #define CFG_HOST 0
+ #define USE_HOST(...)
+ #define CFG_INIT 0
+@@ -274,21 +260,14 @@
+ #define USE_KLOGD_SOURCE_RING_BUFFER(...)
+ #define CFG_LAST 0
+ #define USE_LAST(...)
+-#define CFG_LSOF 1
+-#define USE_LSOF(...) __VA_ARGS__
++#define CFG_LSOF 0
++#define USE_LSOF(...)
+ #define CFG_MAN 0
+ #define USE_MAN(...)
+-#ifdef WITH_SELINUX
+-# define CFG_MDEV 0
+-# define USE_MDEV(...)
+-# define CFG_MDEV_CONF 0
+-# define USE_MDEV_CONF(...)
+-#else
+-# define CFG_MDEV 1
+-# define USE_MDEV(...) __VA_ARGS__
+-# define CFG_MDEV_CONF 1
+-# define USE_MDEV_CONF(...) __VA_ARGS__
+-#endif // WITH_SELINUX
++#define CFG_MDEV 0
++#define USE_MDEV(...)
++#define CFG_MDEV_CONF 0
++#define USE_MDEV_CONF(...)
+ #define CFG_MKE2FS 0
+ #define USE_MKE2FS(...)
+ #define CFG_MKE2FS_JOURNAL 0
+@@ -301,25 +280,22 @@
+ #define USE_MKE2FS_EXTENDED(...)
+ #define CFG_MODPROBE 0
+ #define USE_MODPROBE(...)
+-#define CFG_MORE 1
+-#define USE_MORE(...) __VA_ARGS__
++#define CFG_MORE 0
++#define USE_MORE(...)
+ #define CFG_OPENVT 0
+ #define USE_OPENVT(...)
+ #define CFG_DEALLOCVT 0
+ #define USE_DEALLOCVT(...)
+-#ifdef WITH_SELINUX
+-# define CFG_ROUTE 0
+-# define USE_ROUTE(...)
+-#else
+-# define CFG_ROUTE 1
+-# define USE_ROUTE(...) __VA_ARGS__
+-#endif // WITH_SELINUX
++#define CFG_ROUTE 0
++#define USE_ROUTE(...)
+ #define CFG_SH 0
+ #define USE_SH(...)
+ #define CFG_CD 0
+ #define USE_CD(...)
+ #define CFG_EXIT 0
+ #define USE_EXIT(...)
++#define CFG_STRACE 0
++#define USE_STRACE(...)
+ #define CFG_STTY 0
+ #define USE_STTY(...)
+ #define CFG_SULOGIN 0
+@@ -330,26 +306,16 @@
+ #define USE_TCPSVD(...)
+ #define CFG_TELNET 0
+ #define USE_TELNET(...)
+-#ifdef WITH_SELINUX
+-# define CFG_TELNETD 0
+-# define USE_TELNETD(...)
+-#else
+-# define CFG_TELNETD 1
+-# define USE_TELNETD(...) __VA_ARGS__
+-#endif // WITH_SELINUX
++#define CFG_TELNETD 0
++#define USE_TELNETD(...)
+ #define CFG_TFTP 0
+ #define USE_TFTP(...)
+ #define CFG_TFTPD 0
+ #define USE_TFTPD(...)
+-#ifdef TOYBOX_EXTRA_CMD
+-#define CFG_TRACEROUTE 1
+-#define USE_TRACEROUTE(...) __VA_ARGS__
+-#else
+-#define CFG_TRACEROUTE 0
+-#define USE_TRACEROUTE(...)
+-#endif
+ #define CFG_TR 0
+ #define USE_TR(...)
++#define CFG_TRACEROUTE 0
++#define USE_TRACEROUTE(...)
+ #define CFG_USERADD 0
+ #define USE_USERADD(...)
+ #define CFG_USERDEL 0
+@@ -359,7 +325,9 @@
+ #define CFG_WGET 0
+ #define USE_WGET(...)
+ #define CFG_WGET_LIBTLS 0
++#define USE_WGET_LIBTLS(...)
+ #define CFG_WGET_OPENSSL 0
++#define USE_WGET_OPENSSL(...)
+ #define CFG_XZCAT 0
+ #define USE_XZCAT(...)
+ #define CFG_ACPI 1
+@@ -378,13 +346,8 @@
+ #define USE_BUNZIP2(...) __VA_ARGS__
+ #define CFG_BZCAT 1
+ #define USE_BZCAT(...) __VA_ARGS__
+-#ifdef WITH_SELINUX
+-# define CFG_CHCON 1
+-# define USE_CHCON(...) __VA_ARGS__
+-#else
+-# define CFG_CHCON 0
+-# define USE_CHCON(...)
+-#endif // WITH_SELINUX
++#define CFG_CHCON 0
++#define USE_CHCON(...)
+ #define CFG_CHROOT 1
+ #define USE_CHROOT(...) __VA_ARGS__
+ #define CFG_CHRT 1
+@@ -491,6 +454,8 @@
+ #define USE_PRINTENV(...) __VA_ARGS__
+ #define CFG_PWDX 1
+ #define USE_PWDX(...) __VA_ARGS__
++#define CFG_PWGEN 1
++#define USE_PWGEN(...) __VA_ARGS__
+ #define CFG_READAHEAD 1
+ #define USE_READAHEAD(...) __VA_ARGS__
+ #define CFG_READLINK 1
+@@ -509,6 +474,8 @@
+ #define USE_SETFATTR(...) __VA_ARGS__
+ #define CFG_SETSID 1
+ #define USE_SETSID(...) __VA_ARGS__
++#define CFG_SHA3SUM 1
++#define USE_SHA3SUM(...) __VA_ARGS__
+ #define CFG_SHRED 1
+ #define USE_SHRED(...) __VA_ARGS__
+ #define CFG_STAT 1
+@@ -541,10 +508,10 @@
+ #define USE_VCONFIG(...) __VA_ARGS__
+ #define CFG_VMSTAT 1
+ #define USE_VMSTAT(...) __VA_ARGS__
+-#define CFG_WATCH 1
+-#define USE_WATCH(...) __VA_ARGS__
+ #define CFG_W 1
+ #define USE_W(...) __VA_ARGS__
++#define CFG_WATCH 1
++#define USE_WATCH(...) __VA_ARGS__
+ #define CFG_WHICH 1
+ #define USE_WHICH(...) __VA_ARGS__
+ #define CFG_XXD 1
+@@ -559,10 +526,10 @@
+ #define USE_IFCONFIG(...) __VA_ARGS__
+ #define CFG_MICROCOM 1
+ #define USE_MICROCOM(...) __VA_ARGS__
+-#define CFG_NETCAT 0
+-#define USE_NETCAT(...)
+-#define CFG_NETCAT_LISTEN 0
+-#define USE_NETCAT_LISTEN(...)
++#define CFG_NETCAT 1
++#define USE_NETCAT(...) __VA_ARGS__
++#define CFG_NETCAT_LISTEN 1
++#define USE_NETCAT_LISTEN(...) __VA_ARGS__
+ #define CFG_NETSTAT 1
+ #define USE_NETSTAT(...) __VA_ARGS__
+ #define CFG_PING 1
+@@ -575,8 +542,8 @@
+ #define USE_TUNCTL(...) __VA_ARGS__
+ #define CFG_DMESG 1
+ #define USE_DMESG(...) __VA_ARGS__
+-#define CFG_GZIP 1
+-#define USE_GZIP(...) __VA_ARGS__
++#define CFG_GZIP 0
++#define USE_GZIP(...)
+ #define CFG_GUNZIP 1
+ #define USE_GUNZIP(...) __VA_ARGS__
+ #define CFG_ZCAT 1
+@@ -593,26 +560,16 @@
+ #define USE_SHA1SUM(...) __VA_ARGS__
+ #define CFG_SHA224SUM 0
+ #define USE_SHA224SUM(...)
+-#ifdef TOYBOX_EXTRA_CMD
+-#define CFG_SHA256SUM 1
+-#define USE_SHA256SUM(...) __VA_ARGS__
+-#else
+ #define CFG_SHA256SUM 0
+ #define USE_SHA256SUM(...)
+-#endif
+ #define CFG_SHA384SUM 0
+ #define USE_SHA384SUM(...)
+ #define CFG_SHA512SUM 0
+ #define USE_SHA512SUM(...)
+ #define CFG_MKNOD 1
+ #define USE_MKNOD(...) __VA_ARGS__
+-#ifdef WITH_SELINUX
+-# define CFG_MKNOD_Z 1
+-# define USE_MKNOD_Z(...) __VA_ARGS__
+-#else
+-# define CFG_MKNOD_Z 0
+-# define USE_MKNOD_Z(...)
+-#endif // WITH_SELINUX
++#define CFG_MKNOD_Z 0
++#define USE_MKNOD_Z(...)
+ #define CFG_MKTEMP 1
+ #define USE_MKTEMP(...) __VA_ARGS__
+ #define CFG_MOUNT 1
+@@ -659,34 +616,22 @@
+ #define USE_RESTORECON(...)
+ #define CFG_RUNCON 0
+ #define USE_RUNCON(...)
+-#define CFG_SENDEVENT 1
+-#define USE_SENDEVENT(...) __VA_ARGS__
++#define CFG_SENDEVENT 0
++#define USE_SENDEVENT(...)
+ #define CFG_SETENFORCE 0
+ #define USE_SETENFORCE(...)
+ #define CFG_TOYBOX 1
+ #define USE_TOYBOX(...) __VA_ARGS__
+ #define CFG_TOYBOX_SUID 1
+ #define USE_TOYBOX_SUID(...) __VA_ARGS__
+-#ifdef WITH_SELINUX
+-# define CFG_TOYBOX_LSM_NONE 0
+-# define USE_TOYBOX_LSM_NONE(...)
+-# define CFG_TOYBOX_SELINUX 1
+-# define USE_TOYBOX_SELINUX(...) __VA_ARGS__
+-#else
+-# define CFG_TOYBOX_LSM_NONE 1
+-# define USE_TOYBOX_LSM_NONE(...) __VA_ARGS__
+-# define CFG_TOYBOX_SELINUX 0
+-# define USE_TOYBOX_SELINUX(...)
+-#endif // WITH_SELINUX
++#define CFG_TOYBOX_LSM_NONE 1
++#define USE_TOYBOX_LSM_NONE(...) __VA_ARGS__
++#define CFG_TOYBOX_SELINUX 0
++#define USE_TOYBOX_SELINUX(...)
+ #define CFG_TOYBOX_SMACK 0
+ #define USE_TOYBOX_SMACK(...)
+-#ifdef TOYBOX_EXTRA_CMD
+-#define CFG_TOYBOX_LIBCRYPTO 1
+-#define USE_TOYBOX_LIBCRYPTO(...) __VA_ARGS__
+-#else
+ #define CFG_TOYBOX_LIBCRYPTO 0
+ #define USE_TOYBOX_LIBCRYPTO(...)
+-#endif
+ #define CFG_TOYBOX_LIBZ 0
+ #define USE_TOYBOX_LIBZ(...)
+ #define CFG_TOYBOX_FLOAT 1
+diff --git a/generated/flags.h b/generated/flags.h
+index 9f08e2e..4037549 100644
+--- a/generated/flags.h
++++ b/generated/flags.h
+@@ -442,13 +442,9 @@
+ #undef FLAG_b
+ #endif
+ 
+-// date d:r:u[!dr] d:r:u[!dr]
++// date d:D:r:u[!dr] d:D:r:u[!dr]
+ #undef OPTSTR_date
+-#ifdef TOYBOX_OH_ADAPT
+-#define OPTSTR_date "d:r:u[!dr]"
+-#else
+ #define OPTSTR_date "d:D:r:u[!dr]"
+-#endif
+ #ifdef CLEANUP_date
+ #undef CLEANUP_date
+ #undef FOR_date
+@@ -534,16 +530,18 @@
+ #undef FLAG_Z
+ #endif
+ 
+-// demo_number   D#=3<3hdbs
++// demo_number   D#=3<3M#<0hcdbs
+ #undef OPTSTR_demo_number
+-#define OPTSTR_demo_number "D#=3<3hdbs"
++#define OPTSTR_demo_number "D#=3<3M#<0hcdbs"
+ #ifdef CLEANUP_demo_number
+ #undef CLEANUP_demo_number
+ #undef FOR_demo_number
+ #undef FLAG_s
+ #undef FLAG_b
+ #undef FLAG_d
++#undef FLAG_c
+ #undef FLAG_h
++#undef FLAG_M
+ #undef FLAG_D
+ #endif
+ 
+@@ -1069,7 +1067,6 @@
+ #undef FLAG_e
+ #undef FLAG_q
+ #undef FLAG_l
+-#undef FLAG_L
+ #undef FLAG_c
+ #undef FLAG_w
+ #undef FLAG_v
+@@ -1755,7 +1752,7 @@
+ #undef FLAG_b
+ #endif
+ 
+-// mdev s s
++// mdev   s
+ #undef OPTSTR_mdev
+ #define OPTSTR_mdev "s"
+ #ifdef CLEANUP_mdev
+@@ -2183,9 +2180,9 @@
+ #undef FLAG_s
+ #endif
+ 
+-// ping <1>1m#t#<0>255=64c#<0=3s#<0>4088=56i%W#<0=3w#<0qf46I:[-46] <1>1m#t#<0>255=64c#<0=3s#<0>4088=56i%W#<0=3w#<0qf46I:[-46]
++// ping <1>1m#t#<0>255=64c#<0=3s#<0>4064=56i%W#<0=3w#<0qf46I:[-46] <1>1m#t#<0>255=64c#<0=3s#<0>4064=56i%W#<0=3w#<0qf46I:[-46]
+ #undef OPTSTR_ping
+-#define OPTSTR_ping "<1>1m#t#<0>255=64c#<0=3s#<0>4088=56i%W#<0=3w#<0qf46I:[-46]"
++#define OPTSTR_ping "<1>1m#t#<0>255=64c#<0=3s#<0>4064=56i%W#<0=3w#<0qf46I:[-46]"
+ #ifdef CLEANUP_ping
+ #undef CLEANUP_ping
+ #undef FOR_ping
+@@ -3305,12 +3302,13 @@
+ #undef FOR_vconfig
+ #endif
+ 
+-// vi   <1>1
++// vi   >1s:
+ #undef OPTSTR_vi
+-#define OPTSTR_vi "<1>1"
++#define OPTSTR_vi ">1s:"
+ #ifdef CLEANUP_vi
+ #undef CLEANUP_vi
+ #undef FOR_vi
++#undef FLAG_s
+ #endif
+ 
+ // vmstat >2n >2n
+@@ -3355,14 +3353,15 @@
+ #undef FLAG_m
+ #endif
+ 
+-// wget   (no-check-certificate)O:
++// wget   <1>1(max-redirect)#<0=20d(debug)O(output-document):
+ #undef OPTSTR_wget
+-#define OPTSTR_wget "(no-check-certificate)O:"
++#define OPTSTR_wget "<1>1(max-redirect)#<0=20d(debug)O(output-document):"
+ #ifdef CLEANUP_wget
+ #undef CLEANUP_wget
+ #undef FOR_wget
+ #undef FLAG_O
+-#undef FLAG_no_check_certificate
++#undef FLAG_d
++#undef FLAG_max_redirect
+ #endif
+ 
+ // which <1a <1a
+@@ -3603,19 +3602,10 @@
+ #ifndef TT
+ #define TT this.cat
+ #endif
+-#define FLAG_e (FORCED_FLAG<<0)
+-#define FLAG_t (FORCED_FLAG<<1)
+-#define FLAG_v (FORCED_FLAG<<2)
+-#define FLAG_u (1<<3)
+-#endif
+-
+-#ifdef FOR_catv
+-#ifndef TT
+-#define TT this.catv
+-#endif
+ #define FLAG_e (1<<0)
+ #define FLAG_t (1<<1)
+ #define FLAG_v (1<<2)
++#define FLAG_u (1<<3)
+ #endif
+ 
+ #ifdef FOR_cd
+@@ -3735,30 +3725,29 @@
+ #endif
+ 
+ #ifdef FOR_cp
+-#define CLEANUP_cp
+ #ifndef TT
+ #define TT this.cp
+ #endif
+-#define FLAG_T (1LL<<0)
+-#define FLAG_t (1LL<<1)
+-#define FLAG_i (1LL<<2)
+-#define FLAG_f (1LL<<3)
+-#define FLAG_F (1LL<<4)
+-#define FLAG_n (1LL<<5)
+-#define FLAG_v (1LL<<6)
+-#define FLAG_l (1LL<<7)
+-#define FLAG_s (1LL<<8)
+-#define FLAG_a (1LL<<9)
+-#define FLAG_d (1LL<<10)
+-#define FLAG_u (1LL<<11)
+-#define FLAG_r (1LL<<12)
+-#define FLAG_p (1LL<<13)
+-#define FLAG_P (1LL<<14)
+-#define FLAG_L (1LL<<15)
+-#define FLAG_H (1LL<<16)
+-#define FLAG_R (1LL<<17)
+-#define FLAG_D (1LL<<18)
+-#define FLAG_preserve (1LL<<19)
++#define FLAG_T (1<<0)
++#define FLAG_t (1<<1)
++#define FLAG_i (1<<2)
++#define FLAG_f (1<<3)
++#define FLAG_F (1<<4)
++#define FLAG_n (1<<5)
++#define FLAG_v (1<<6)
++#define FLAG_l (1<<7)
++#define FLAG_s (1<<8)
++#define FLAG_a (1<<9)
++#define FLAG_d (1<<10)
++#define FLAG_u (1<<11)
++#define FLAG_r (1<<12)
++#define FLAG_p (1<<13)
++#define FLAG_P (1<<14)
++#define FLAG_L (1<<15)
++#define FLAG_H (1<<16)
++#define FLAG_R (1<<17)
++#define FLAG_D (1<<18)
++#define FLAG_preserve (1<<19)
+ #endif
+ 
+ #ifdef FOR_cpio
+@@ -3912,8 +3901,10 @@
+ #define FLAG_s (FORCED_FLAG<<0)
+ #define FLAG_b (FORCED_FLAG<<1)
+ #define FLAG_d (FORCED_FLAG<<2)
+-#define FLAG_h (FORCED_FLAG<<3)
+-#define FLAG_D (FORCED_FLAG<<4)
++#define FLAG_c (FORCED_FLAG<<3)
++#define FLAG_h (FORCED_FLAG<<4)
++#define FLAG_M (FORCED_FLAG<<5)
++#define FLAG_D (FORCED_FLAG<<6)
+ #endif
+ 
+ #ifdef FOR_demo_scankey
+@@ -4328,17 +4319,17 @@
+ #ifndef TT
+ #define TT this.getty
+ #endif
+-#define FLAG_h (1<<0)
+-#define FLAG_L (1<<1)
+-#define FLAG_m (1<<2)
+-#define FLAG_n (1<<3)
+-#define FLAG_w (1<<4)
+-#define FLAG_i (1<<5)
+-#define FLAG_f (1<<6)
+-#define FLAG_l (1<<7)
+-#define FLAG_I (1<<8)
+-#define FLAG_H (1<<9)
+-#define FLAG_t (1<<10)
++#define FLAG_h (FORCED_FLAG<<0)
++#define FLAG_L (FORCED_FLAG<<1)
++#define FLAG_m (FORCED_FLAG<<2)
++#define FLAG_n (FORCED_FLAG<<3)
++#define FLAG_w (FORCED_FLAG<<4)
++#define FLAG_i (FORCED_FLAG<<5)
++#define FLAG_f (FORCED_FLAG<<6)
++#define FLAG_l (FORCED_FLAG<<7)
++#define FLAG_I (FORCED_FLAG<<8)
++#define FLAG_H (FORCED_FLAG<<9)
++#define FLAG_t (FORCED_FLAG<<10)
+ #endif
+ 
+ #ifdef FOR_grep
+@@ -4607,20 +4598,19 @@
+ #endif
+ 
+ #ifdef FOR_install
+-#define CLEANUP_install
+ #ifndef TT
+ #define TT this.install
+ #endif
+-#define FLAG_g (1LL<<0)
+-#define FLAG_o (1LL<<1)
+-#define FLAG_m (1LL<<2)
+-#define FLAG_t (1LL<<3)
+-#define FLAG_v (1LL<<4)
+-#define FLAG_s (1LL<<5)
+-#define FLAG_p (1LL<<6)
+-#define FLAG_D (1LL<<7)
+-#define FLAG_d (1LL<<8)
+-#define FLAG_c (1LL<<9)
++#define FLAG_g (1<<0)
++#define FLAG_o (1<<1)
++#define FLAG_m (1<<2)
++#define FLAG_t (1<<3)
++#define FLAG_v (1<<4)
++#define FLAG_s (1<<5)
++#define FLAG_p (1<<6)
++#define FLAG_D (1<<7)
++#define FLAG_d (1<<8)
++#define FLAG_c (1<<9)
+ #endif
+ 
+ #ifdef FOR_ionice
+@@ -4640,25 +4630,24 @@
+ #endif
+ 
+ #ifdef FOR_iotop
+-#define CLEANUP_iotop
+ #ifndef TT
+ #define TT this.iotop
+ #endif
+-#define FLAG_q (1LL<<0)
+-#define FLAG_b (1LL<<1)
+-#define FLAG_n (1LL<<2)
+-#define FLAG_m (1LL<<3)
+-#define FLAG_d (1LL<<4)
+-#define FLAG_s (1LL<<5)
+-#define FLAG_u (1LL<<6)
+-#define FLAG_p (1LL<<7)
+-#define FLAG_o (1LL<<8)
+-#define FLAG_k (1LL<<9)
+-#define FLAG_H (1LL<<10)
+-#define FLAG_O (1LL<<11)
+-#define FLAG_K (1LL<<12)
+-#define FLAG_a (1LL<<13)
+-#define FLAG_A (1LL<<14)
++#define FLAG_q (1<<0)
++#define FLAG_b (1<<1)
++#define FLAG_n (1<<2)
++#define FLAG_m (1<<3)
++#define FLAG_d (1<<4)
++#define FLAG_s (1<<5)
++#define FLAG_u (1<<6)
++#define FLAG_p (1<<7)
++#define FLAG_o (1<<8)
++#define FLAG_k (1<<9)
++#define FLAG_H (1<<10)
++#define FLAG_O (1<<11)
++#define FLAG_K (1<<12)
++#define FLAG_a (1<<13)
++#define FLAG_A (1<<14)
+ #endif
+ 
+ #ifdef FOR_ip
+@@ -4935,7 +4924,7 @@
+ #ifndef TT
+ #define TT this.mdev
+ #endif
+-#define FLAG_s (1<<0)
++#define FLAG_s (FORCED_FLAG<<0)
+ #endif
+ 
+ #ifdef FOR_microcom
+@@ -5080,17 +5069,16 @@
+ #endif
+ 
+ #ifdef FOR_mv
+-#define CLEANUP_mv
+ #ifndef TT
+ #define TT this.mv
+ #endif
+-#define FLAG_T (1LL<<0)
+-#define FLAG_t (1LL<<1)
+-#define FLAG_i (1LL<<2)
+-#define FLAG_f (1LL<<3)
+-#define FLAG_F (1LL<<4)
+-#define FLAG_n (1LL<<5)
+-#define FLAG_v (1LL<<6)
++#define FLAG_T (1<<0)
++#define FLAG_t (1<<1)
++#define FLAG_i (1<<2)
++#define FLAG_f (1<<3)
++#define FLAG_F (1<<4)
++#define FLAG_n (1<<5)
++#define FLAG_v (1<<6)
+ #endif
+ 
+ #ifdef FOR_nbd_client
+@@ -5264,26 +5252,25 @@
+ #endif
+ 
+ #ifdef FOR_pgrep
+-#define CLEANUP_pgrep
+ #ifndef TT
+ #define TT this.pgrep
+ #endif
+-#define FLAG_L (1LL<<0)
+-#define FLAG_x (1LL<<1)
+-#define FLAG_v (1LL<<2)
+-#define FLAG_o (1LL<<3)
+-#define FLAG_n (1LL<<4)
+-#define FLAG_f (1LL<<5)
+-#define FLAG_G (1LL<<6)
+-#define FLAG_g (1LL<<7)
+-#define FLAG_P (1LL<<8)
+-#define FLAG_s (1LL<<9)
+-#define FLAG_t (1LL<<10)
+-#define FLAG_U (1LL<<11)
+-#define FLAG_u (1LL<<12)
+-#define FLAG_d (1LL<<13)
+-#define FLAG_l (1LL<<14)
+-#define FLAG_c (1LL<<15)
++#define FLAG_L (1<<0)
++#define FLAG_x (1<<1)
++#define FLAG_v (1<<2)
++#define FLAG_o (1<<3)
++#define FLAG_n (1<<4)
++#define FLAG_f (1<<5)
++#define FLAG_G (1<<6)
++#define FLAG_g (1<<7)
++#define FLAG_P (1<<8)
++#define FLAG_s (1<<9)
++#define FLAG_t (1<<10)
++#define FLAG_U (1<<11)
++#define FLAG_u (1<<12)
++#define FLAG_d (1<<13)
++#define FLAG_l (1<<14)
++#define FLAG_c (1<<15)
+ #endif
+ 
+ #ifdef FOR_pidof
+@@ -5320,24 +5307,23 @@
+ #endif
+ 
+ #ifdef FOR_pkill
+-#define CLEANUP_pkill
+ #ifndef TT
+ #define TT this.pkill
+ #endif
+-#define FLAG_l (1LL<<0)
+-#define FLAG_x (1LL<<1)
+-#define FLAG_v (1LL<<2)
+-#define FLAG_o (1LL<<3)
+-#define FLAG_n (1LL<<4)
+-#define FLAG_f (1LL<<5)
+-#define FLAG_G (1LL<<6)
+-#define FLAG_g (1LL<<7)
+-#define FLAG_P (1LL<<8)
+-#define FLAG_s (1LL<<9)
+-#define FLAG_t (1LL<<10)
+-#define FLAG_U (1LL<<11)
+-#define FLAG_u (1LL<<12)
+-#define FLAG_V (1LL<<13)
++#define FLAG_l (1<<0)
++#define FLAG_x (1<<1)
++#define FLAG_v (1<<2)
++#define FLAG_o (1<<3)
++#define FLAG_n (1<<4)
++#define FLAG_f (1<<5)
++#define FLAG_G (1<<6)
++#define FLAG_g (1<<7)
++#define FLAG_P (1<<8)
++#define FLAG_s (1<<9)
++#define FLAG_t (1<<10)
++#define FLAG_U (1<<11)
++#define FLAG_u (1<<12)
++#define FLAG_V (1<<13)
+ #endif
+ 
+ #ifdef FOR_pmap
+@@ -5362,32 +5348,31 @@
+ #endif
+ 
+ #ifdef FOR_ps
+-#define CLEANUP_ps
+ #ifndef TT
+ #define TT this.ps
+ #endif
+-#define FLAG_Z (1LL<<0)
+-#define FLAG_w (1LL<<1)
+-#define FLAG_G (1LL<<2)
+-#define FLAG_g (1LL<<3)
+-#define FLAG_U (1LL<<4)
+-#define FLAG_u (1LL<<5)
+-#define FLAG_T (1LL<<6)
+-#define FLAG_t (1LL<<7)
+-#define FLAG_s (1LL<<8)
+-#define FLAG_p (1LL<<9)
+-#define FLAG_O (1LL<<10)
+-#define FLAG_o (1LL<<11)
+-#define FLAG_n (1LL<<12)
+-#define FLAG_M (1LL<<13)
+-#define FLAG_l (1LL<<14)
+-#define FLAG_f (1LL<<15)
+-#define FLAG_e (1LL<<16)
+-#define FLAG_d (1LL<<17)
+-#define FLAG_A (1LL<<18)
+-#define FLAG_a (1LL<<19)
+-#define FLAG_P (1LL<<20)
+-#define FLAG_k (1LL<<21)
++#define FLAG_Z (1<<0)
++#define FLAG_w (1<<1)
++#define FLAG_G (1<<2)
++#define FLAG_g (1<<3)
++#define FLAG_U (1<<4)
++#define FLAG_u (1<<5)
++#define FLAG_T (1<<6)
++#define FLAG_t (1<<7)
++#define FLAG_s (1<<8)
++#define FLAG_p (1<<9)
++#define FLAG_O (1<<10)
++#define FLAG_o (1<<11)
++#define FLAG_n (1<<12)
++#define FLAG_M (1<<13)
++#define FLAG_l (1<<14)
++#define FLAG_f (1<<15)
++#define FLAG_e (1<<16)
++#define FLAG_d (1<<17)
++#define FLAG_A (1<<18)
++#define FLAG_a (1<<19)
++#define FLAG_P (1<<20)
++#define FLAG_k (1<<21)
+ #endif
+ 
+ #ifdef FOR_pwd
+@@ -5525,9 +5510,9 @@
+ #ifndef TT
+ #define TT this.route
+ #endif
+-#define FLAG_A (1<<0)
+-#define FLAG_e (1<<1)
+-#define FLAG_n (1<<2)
++#define FLAG_A (FORCED_FLAG<<0)
++#define FLAG_e (FORCED_FLAG<<1)
++#define FLAG_n (FORCED_FLAG<<2)
+ #endif
+ 
+ #ifdef FOR_runcon
+@@ -5979,23 +5964,22 @@
+ #endif
+ 
+ #ifdef FOR_top
+-#define CLEANUP_top
+ #ifndef TT
+ #define TT this.top
+ #endif
+-#define FLAG_q (1LL<<0)
+-#define FLAG_b (1LL<<1)
+-#define FLAG_n (1LL<<2)
+-#define FLAG_m (1LL<<3)
+-#define FLAG_d (1LL<<4)
+-#define FLAG_s (1LL<<5)
+-#define FLAG_u (1LL<<6)
+-#define FLAG_p (1LL<<7)
+-#define FLAG_o (1LL<<8)
+-#define FLAG_k (1LL<<9)
+-#define FLAG_H (1LL<<10)
+-#define FLAG_h (1LL<<11)
+-#define FLAG_O (1LL<<12)
++#define FLAG_q (1<<0)
++#define FLAG_b (1<<1)
++#define FLAG_n (1<<2)
++#define FLAG_m (1<<3)
++#define FLAG_d (1<<4)
++#define FLAG_s (1<<5)
++#define FLAG_u (1<<6)
++#define FLAG_p (1<<7)
++#define FLAG_o (1<<8)
++#define FLAG_k (1<<9)
++#define FLAG_H (1<<10)
++#define FLAG_h (1<<11)
++#define FLAG_O (1<<12)
+ #endif
+ 
+ #ifdef FOR_touch
+@@ -6246,6 +6230,7 @@
+ #ifndef TT
+ #define TT this.vi
+ #endif
++#define FLAG_s (FORCED_FLAG<<0)
+ #endif
+ 
+ #ifdef FOR_vmstat
+@@ -6287,7 +6272,8 @@
+ #define TT this.wget
+ #endif
+ #define FLAG_O (FORCED_FLAG<<0)
+-#define FLAG_no_check_certificate (FORCED_FLAG<<1)
++#define FLAG_d (FORCED_FLAG<<1)
++#define FLAG_max_redirect (FORCED_FLAG<<2)
+ #endif
+ 
+ #ifdef FOR_which
+diff --git a/generated/globals.h b/generated/globals.h
+index 607cb6d..580f94c 100644
+--- a/generated/globals.h
++++ b/generated/globals.h
+@@ -7,7 +7,7 @@ struct log_data {
+ // toys/example/demo_number.c
+ 
+ struct demo_number_data {
+-  long D;
++  long M, D;
+ };
+ 
+ // toys/example/hello.c
+@@ -128,12 +128,11 @@ struct seq_data {
+ };
+ 
+ // toys/lsb/su.c
+-#ifdef OHOS_LITE
++
+ struct su_data {
+   char *s;
+   char *c;
+ };
+-#endif
+ 
+ // toys/lsb/umount.c
+ 
+@@ -1009,22 +1008,61 @@ struct useradd_data {
+ // toys/pending/vi.c
+ 
+ struct vi_data {
+-    int cur_col;
+-    int cur_row;
+-    int scr_row;
+-    int drawn_row;
+-    int drawn_col;
+-    unsigned screen_height;
+-    unsigned screen_width;
+-    int vi_mode;
+-    int count0;
+-    int count1;
+-    int vi_mov_flag;
+-    int modified;
+-    char vi_reg;
+-    char *last_search;
+-    int tabstop;
+-    int list;
++  char *s;
++  int vi_mode, tabstop, list;
++  int cur_col, cur_row, scr_row;
++  int drawn_row, drawn_col;
++  int count0, count1, vi_mov_flag;
++  unsigned screen_height, screen_width;
++  char vi_reg, *last_search;
++  struct str_line {
++    int alloc;
++    int len;
++    char *data;
++  } *il;
++  size_t screen, cursor; //offsets
++  //yank buffer
++  struct yank_buf {
++    char reg;
++    int alloc;
++    char* data;
++  } yank;
++
++  int modified;
++  size_t filesize;
++// mem_block contains RO data that is either original file as mmap
++// or heap allocated inserted data
++//
++//
++//
++  struct block_list {
++    struct block_list *next, *prev;
++    struct mem_block {
++      size_t size;
++      size_t len;
++      enum alloc_flag {
++        MMAP,  //can be munmap() before exit()
++        HEAP,  //can be free() before exit()
++        STACK, //global or stack perhaps toybuf
++      } alloc;
++      const char *data;
++    } *node;
++  } *text;
++
++// slices do not contain actual allocated data but slices of data in mem_block
++// when file is first opened it has only one slice.
++// after inserting data into middle new mem_block is allocated for insert data
++// and 3 slices are created, where first and last slice are pointing to original
++// mem_block with offsets, and middle slice is pointing to newly allocated block
++// When deleting, data is not freed but mem_blocks are sliced more such way that
++// deleted data left between 2 slices
++  struct slice_list {
++    struct slice_list *next, *prev;
++    struct slice {
++      size_t len;
++      const char *data;
++    } *node;
++  } *slices;
+ };
+ 
+ // toys/pending/wget.c
+@@ -1032,8 +1070,8 @@ struct vi_data {
+ struct wget_data {
+   char *filename;
+   long redirects;
+- 
+-  int sock;
++
++  int sock, https;
+   char *url;
+ #if CFG_WGET_LIBTLS
+   struct tls *tls;
+@@ -1123,6 +1161,7 @@ struct date_data {
+ #else
+   char *r, *D, *d;
+ #endif
++
+   unsigned nano;
+ };
+ 
+@@ -1507,9 +1546,7 @@ extern union global_union {
+ 	struct passwd_data passwd;
+ 	struct pidof_data pidof;
+ 	struct seq_data seq;
+-#ifdef OHOS_LITE
+ 	struct su_data su;
+-#endif
+ 	struct umount_data umount;
+ 	struct ftpget_data ftpget;
+ 	struct ifconfig_data ifconfig;
+diff --git a/generated/help.h b/generated/help.h
+index 92e85e7..a1da81d 100644
+--- a/generated/help.h
++++ b/generated/help.h
+@@ -62,7 +62,7 @@
+ 
+ #define HELP_demo_scankey "usage: demo_scankey\n\nMove a letter around the screen. Hit ESC to exit."
+ 
+-#define HELP_demo_number "usage: demo_number [-hsbi] NUMBER...\n\n-b	Use \"B\" for single byte units (HR_B)\n-d	Decimal units\n-h	Human readable\n-s	Space between number and units (HR_SPACE)"
++#define HELP_demo_number "usage: demo_number [-hsbi] [-D LEN] NUMBER...\n\n-D	output field is LEN chars\n-M	input units (index into bkmgtpe)\n-c	Comma comma down do be do down down\n-b	Use \"B\" for single byte units (HR_B)\n-d	Decimal units\n-h	Human readable\n-s	Space between number and units (HR_SPACE)"
+ 
+ #define HELP_demo_many_options "usage: demo_many_options -[a-zA-Z]\n\nPrint the optflags value of the command arguments, in hex."
+ 
+@@ -70,9 +70,7 @@
+ 
+ #define HELP_sync "usage: sync\n\nWrite pending cached data to disk (synchronize), blocking until done."
+ 
+-#ifdef OHOS_LITE
+-#define HELP_su "usage: su [-lp] [-u UID] [-g GID,...] [-s SHELL] [-c CMD] [USER [COMMAND...]]\n\nSwitch user, prompting for password of new user when not run as root.\n\nWith one argument, switch to USER and run user's shell from /etc/passwd.\nWith no arguments, USER is root. If COMMAND line provided after USER,\nexec() it as new USER (bypasing shell). If -u or -g specified, first\nargument (if any) isn't USER (it's COMMAND).\n\nfirst argument is USER name to switch to (which must exist).\nNon-root users are prompted for new user's password.\n\n-s	Shell to use (default is user's shell from /etc/passwd)\n-c	Command line to pass to -s shell (ala sh -c \"CMD\")\n-l	Reset environment as if new login.\n-u	Switch to UID instead of USER\n-g	Switch to GID (only root allowed, can be comma separated list)\n-p	Preserve environment (except for $PATH and $IFS)"
+-#endif
++#define HELP_su "usage: su [-lp] [-u UID] [-g GID,...] [-s SHELL] [-c CMD] [USER [COMMAND...]]\n\nSwitch user, prompting for password of new user when not run as root.\n\nWith one argument, switch to USER and run user's shell from /etc/passwd.\nWith no arguments, USER is root. If COMMAND line provided after USER,\nexec() it as new USER (bypassing shell). If -u or -g specified, first\nargument (if any) isn't USER (it's COMMAND).\n\nfirst argument is USER name to switch to (which must exist).\nNon-root users are prompted for new user's password.\n\n-s	Shell to use (default is user's shell from /etc/passwd)\n-c	Command line to pass to -s shell (ala sh -c \"CMD\")\n-l	Reset environment as if new login.\n-u	Switch to UID instead of USER\n-g	Switch to GID (only root allowed, can be comma separated list)\n-p	Preserve environment (except for $PATH and $IFS)"
+ 
+ #define HELP_seq "usage: seq [-w|-f fmt_str] [-s sep_str] [first] [increment] last\n\nCount from first to last, by increment. Omitted arguments default\nto 1. Two arguments are used as first and last. Arguments can be\nnegative or floating point.\n\n-f	Use fmt_str as a printf-style floating point format string\n-s	Use sep_str as separator, default is a newline character\n-w	Pad to equal width with leading zeroes"
+ 
+@@ -122,7 +120,7 @@
+ 
+ #define HELP_rfkill "usage: rfkill COMMAND [DEVICE]\n\nEnable/disable wireless devices.\n\nCommands:\nlist [DEVICE]   List current state\nblock DEVICE    Disable device\nunblock DEVICE  Enable device\n\nDEVICE is an index number, or one of:\nall, wlan(wifi), bluetooth, uwb(ultrawideband), wimax, wwan, gps, fm."
+ 
+-#define HELP_ping "usage: ping/ping6 [OPTIONS] HOST\n\nCheck network connectivity by sending packets to a host and reporting\nits response.\n\nSend ICMP ECHO_REQUEST packets to ipv4 or ipv6 addresses and prints each\necho it receives back, with round trip time. Returns true if host alive.\n\nOptions:\n-4, -6		Force IPv4 or IPv6\n-c CNT		Send CNT many packets (default 3, 0 = infinite)\n-f		Flood (print . and \\b to show drops, default -c 15 -i 0.2)\n-i TIME		Interval between packets (default 1, need root for < 0.2)\n-I IFACE/IP	Source interface or address\n-m MARK		Tag outgoing packets using SO_MARK\n-q		Quiet (stops after one returns true if host is alive)\n-s SIZE		Data SIZE in bytes (default 56)\n-t TTL		Set Time To Live (number of hops)\n-W SEC		Seconds to wait for response after last -c packet (default 3)\n-w SEC		Exit after this many seconds"
++#define HELP_ping "usage: ping [OPTIONS] HOST\n\nCheck network connectivity by sending packets to a host and reporting\nits response.\n\nSend ICMP ECHO_REQUEST packets to ipv4 or ipv6 addresses and prints each\necho it receives back, with round trip time. Returns true if host alive.\n\nOptions:\n-4, -6		Force IPv4 or IPv6\n-c CNT		Send CNT many packets (default 3, 0 = infinite)\n-f		Flood (print . and \\b to show drops, default -c 15 -i 0.2)\n-i TIME		Interval between packets (default 1, need root for < 0.2)\n-I IFACE/IP	Source interface or address\n-m MARK		Tag outgoing packets using SO_MARK\n-q		Quiet (stops after one returns true if host is alive)\n-s SIZE		Data SIZE in bytes (default 56)\n-t TTL		Set Time To Live (number of hops)\n-W SEC		Seconds to wait for response after last -c packet (default 3)\n-w SEC		Exit after this many seconds"
+ 
+ #define HELP_netstat "usage: netstat [-pWrxwutneal]\n\nDisplay networking information. Default is netstat -tuwx\n\n-r	Routing table\n-a	All sockets (not just connected)\n-l	Listening server sockets\n-t	TCP sockets\n-u	UDP sockets\n-w	Raw sockets\n-x	Unix sockets\n-e	Extended info\n-n	Don't resolve names\n-W	Wide display\n-p	Show PID/program name of sockets"
+ 
+@@ -134,7 +132,7 @@
+ 
+ #define HELP_ftpput "An ftpget that defaults to -s instead of -g"
+ 
+-#define HELP_ftpget "usage: ftpget/ftpput [-cvgslLmMdD] [-p PORT] [-P PASSWORD] [-u USER] HOST [LOCAL] REMOTE\n\nTalk to ftp server. By default get REMOTE file via passive anonymous\ntransfer, optionally saving under a LOCAL name. Can also send, list, etc.\n\n-c	Continue partial transfer\n-p	Use PORT instead of \"21\"\n-P	Use PASSWORD instead of \"ftpget@\"\n-u	Use USER instead of \"anonymous\"\n-v	Verbose\n\nWays to interact with FTP server:\n-d	Delete file\n-D	Remove directory\n-g	Get file (default)\n-l	List directory\n-L	List (filenames only)\n-m	Move file on server from LOCAL to REMOTE\n-M	mkdir\n-s	Send file"
++#define HELP_ftpget "usage: ftpget [-cvgslLmMdD] [-p PORT] [-P PASSWORD] [-u USER] HOST [LOCAL] REMOTE\n\nTalk to ftp server. By default get REMOTE file via passive anonymous\ntransfer, optionally saving under a LOCAL name. Can also send, list, etc.\n\n-c	Continue partial transfer\n-p	Use PORT instead of \"21\"\n-P	Use PASSWORD instead of \"ftpget@\"\n-u	Use USER instead of \"anonymous\"\n-v	Verbose\n\nWays to interact with FTP server:\n-d	Delete file\n-D	Remove directory\n-g	Get file (default)\n-l	List directory\n-L	List (filenames only)\n-m	Move file on server from LOCAL to REMOTE\n-M	mkdir\n-s	Send file"
+ 
+ #define HELP_yes "usage: yes [args...]\n\nRepeatedly output line until killed. If no args, output 'y'."
+ 
+@@ -142,10 +140,10 @@
+ 
+ #define HELP_which "usage: which [-a] filename ...\n\nSearch $PATH for executable files matching filename(s).\n\n-a	Show all matches"
+ 
+-#define HELP_w "usage: w\n\nShow who is logged on and since how long they logged in."
+-
+ #define HELP_watch "usage: watch [-teb] [-n SEC] PROG ARGS\n\nRun PROG every -n seconds, showing output. Hit q to quit.\n\n-n	Loop period in seconds (default 2)\n-t	Don't print header\n-e	Exit on error\n-b	Beep on command error\n-x	Exec command directly (vs \"sh -c\")"
+ 
++#define HELP_w "usage: w\n\nShow who is logged on and since how long they logged in."
++
+ #define HELP_vmstat "usage: vmstat [-n] [DELAY [COUNT]]\n\nPrint virtual memory statistics, repeating each DELAY seconds, COUNT times.\n(With no DELAY, prints one line. With no COUNT, repeats until killed.)\n\nShow processes running and blocked, kilobytes swapped, free, buffered, and\ncached, kilobytes swapped in and out per second, file disk blocks input and\noutput per second, interrupts and context switches per second, percent\nof CPU time spent running user code, system code, idle, and awaiting I/O.\nFirst line is since system started, later lines are since last line.\n\n-n	Display the header only once"
+ 
+ #define HELP_vconfig "usage: vconfig COMMAND [OPTIONS]\n\nCreate and remove virtual ethernet devices\n\nadd             [interface-name] [vlan_id]\nrem             [vlan-name]\nset_flag        [interface-name] [flag-num]       [0 | 1]\nset_egress_map  [vlan-name]      [skb_priority]   [vlan_qos]\nset_ingress_map [vlan-name]      [skb_priority]   [vlan_qos]\nset_name_type   [name-type]"
+@@ -178,6 +176,8 @@
+ 
+ #define HELP_shred "usage: shred [-fuz] [-n COUNT] [-s SIZE] FILE...\n\nSecurely delete a file by overwriting its contents with random data.\n\n-f		Force (chmod if necessary)\n-n COUNT	Random overwrite iterations (default 1)\n-o OFFSET	Start at OFFSET\n-s SIZE		Use SIZE instead of detecting file size\n-u		Unlink (actually delete file when done)\n-x		Use exact size (default without -s rounds up to next 4k)\n-z		Zero at end\n\nNote: data journaling filesystems render this command useless, you must\noverwrite all free space (fill up disk) to erase old data on those."
+ 
++#define HELP_sha3sum "usage: sha3sum [-S] [-a BITS] [FILE...]\n\nHash function du jour.\n\n-a	Produce a hash BITS long (default 224)\n-b	Brief (hash only, no filename)\n-S	Use SHAKE termination byte instead of SHA3 (ask FIPS why)"
++
+ #define HELP_setsid "usage: setsid [-t] command [args...]\n\nRun process in a new session.\n\n-t	Grab tty (become foreground process, receiving keyboard signals)"
+ 
+ #define HELP_setfattr "usage: setfattr [-h] [-x|-n NAME] [-v VALUE] FILE...\n\nWrite POSIX extended attributes.\n\n-h	Do not dereference symlink\n-n	Set given attribute\n-x	Remove given attribute\n-v	Set value for attribute -n (default is empty)"
+@@ -196,6 +196,8 @@
+ 
+ #define HELP_readahead "usage: readahead FILE...\n\nPreload files into disk cache."
+ 
++#define HELP_pwgen "usage: pwgen [-cAn0yrsBhC1v] [LENGTH] [COUNT]\n\nGenerate human-readable random passwords. When output is to tty produces\na screenfull to defeat shoulder surfing (pick one and clear the screen).\n\n-c  --capitalize                  Permit capital letters.\n-A  --no-capitalize               Don't include capital letters.\n-n  --numerals                    Permit numbers.\n-0  --no-numerals                 Don't include numbers.\n-y  --symbols                     Permit special characters ($#%...).\n-r <chars>  --remove=<chars>      Don't include the given characters.\n-s  --secure                      Generate more random passwords.\n-B  --ambiguous                   Avoid ambiguous characters (e.g. 0, O).\n-h  --help                        Print this help message.\n-C                                Print the output in columns.\n-1                                Print the output one line each.\n-v                                Don't include vowels."
++
+ #define HELP_pwdx "usage: pwdx PID...\n\nPrint working directory of processes listed on command line."
+ 
+ #define HELP_printenv "usage: printenv [-0] [env_var...]\n\nPrint environment variables.\n\n-0	Use \\0 as delimiter instead of \\n"
+@@ -286,11 +288,11 @@
+ 
+ #define HELP_dos2unix "usage: dos2unix [FILE...]\n\nConvert newline format from dos \"\\r\\n\" to unix \"\\n\".\nIf no files listed copy from stdin, \"-\" is a synonym for stdin."
+ 
+-#define HELP_devmem "usage: devmem ADDR [WIDTH [DATA]]\n\nRead/write physical address via /dev/mem.\n\nWIDTH is 1, 2, 4, or 8 bytes (default 4)."
++#define HELP_devmem "usage: devmem ADDR [WIDTH [DATA]]\n\nRead/write physical address. WIDTH is 1, 2, 4, or 8 bytes (default 4).\nPrefix ADDR with 0x for hexadecimal, output is in same base as address."
+ 
+ #define HELP_count "usage: count\n\nCopy stdin to stdout, displaying simple progress indicator to stderr."
+ 
+-#define HELP_clear "usage: clear\n\nClear the screen."
++#define HELP_clear "Clear the screen."
+ 
+ #define HELP_chvt "usage: chvt N\n\nChange to virtual terminal number N. (This only works in text mode.)\n\nVirtual terminals are the Linux VGA text mode displays, ordinarily\nswitched between via alt-F1, alt-F2, etc. Use ctrl-alt-F1 to switch\nfrom X to a virtual terminal, and alt-F6 (or F7, or F8) to get back."
+ 
+@@ -318,17 +320,21 @@
+ 
+ #define HELP_xzcat "usage: xzcat [filename...]\n\nDecompress listed files to stdout. Use stdin if no files listed."
+ 
+-#define HELP_wget "usage: wget -O filename URL\n-O filename: specify output filename\nURL: uniform resource location, FTP/HTTP only, not HTTPS\n\nexamples:\n  wget -O index.html http://www.example.com\n  wget -O sample.jpg ftp://ftp.example.com:21/sample.jpg"
++#define HELP_wget_openssl "Enable HTTPS support for wget by linking to OpenSSL."
++
++#define HELP_wget_libtls "Enable HTTPS support for wget by linking to LibTLS.\nSupports using libtls, libretls or libtls-bearssl."
++
++#define HELP_wget "usage: wget [OPTIONS]... [URL]\n    --max-redirect          maximum redirections allowed\n-d, --debug                 print lots of debugging information\n-O, --output-document=FILE  specify output filename\n\nexamples:\n  wget http://www.example.com"
+ 
+-#define HELP_vi "usage: vi FILE\nVisual text editor. Predates the existence of standardized cursor keys,\nso the controls are weird and historical."
++#define HELP_vi "usage: vi [-s script] FILE\n-s script: run script file\nVisual text editor. Predates the existence of standardized cursor keys,\nso the controls are weird and historical."
+ 
+ #define HELP_userdel "usage: userdel [-r] USER\nusage: deluser [-r] USER\n\nDelete USER from the SYSTEM\n\n-r	remove home directory"
+ 
+ #define HELP_useradd "usage: useradd [-SDH] [-h DIR] [-s SHELL] [-G GRP] [-g NAME] [-u UID] USER [GROUP]\n\nCreate new user, or add USER to GROUP\n\n-D       Don't assign a password\n-g NAME  Real name\n-G GRP   Add user to existing group\n-h DIR   Home directory\n-H       Don't create home directory\n-s SHELL Login shell\n-S       Create a system user\n-u UID   User id"
+ 
+-#define HELP_tr "usage: tr [-cds] SET1 [SET2]\n\nTranslate, squeeze, or delete characters from stdin, writing to stdout\n\n-c/-C  Take complement of SET1\n-d     Delete input characters coded SET1\n-s     Squeeze multiple output characters of SET2 into one character"
++#define HELP_traceroute "usage: traceroute [-46FUIldnvr] [-f 1ST_TTL] [-m MAXTTL] [-p PORT] [-q PROBES]\n[-s SRC_IP] [-t TOS] [-w WAIT_SEC] [-g GATEWAY] [-i IFACE] [-z PAUSE_MSEC] HOST [BYTES]\n\ntraceroute6 [-dnrv] [-m MAXTTL] [-p PORT] [-q PROBES][-s SRC_IP] [-t TOS] [-w WAIT_SEC]\n  [-i IFACE] HOST [BYTES]\n\nTrace the route to HOST\n\n-4,-6 Force IP or IPv6 name resolution\n-F    Set the don't fragment bit (supports IPV4 only)\n-U    Use UDP datagrams instead of ICMP ECHO (supports IPV4 only)\n-I    Use ICMP ECHO instead of UDP datagrams (supports IPV4 only)\n-l    Display the TTL value of the returned packet (supports IPV4 only)\n-d    Set SO_DEBUG options to socket\n-n    Print numeric addresses\n-v    verbose\n-r    Bypass routing tables, send directly to HOST\n-m    Max time-to-live (max number of hops)(RANGE 1 to 255)\n-p    Base UDP port number used in probes(default 33434)(RANGE 1 to 65535)\n-q    Number of probes per TTL (default 3)(RANGE 1 to 255)\n-s    IP address to use as the source address\n-t    Type-of-service in probe packets (default 0)(RANGE 0 to 255)\n-w    Time in seconds to wait for a response (default 3)(RANGE 0 to 86400)\n-g    Loose source route gateway (8 max) (supports IPV4 only)\n-z    Pause Time in ms (default 0)(RANGE 0 to 86400) (supports IPV4 only)\n-f    Start from the 1ST_TTL hop (instead from 1)(RANGE 1 to 255) (supports IPV4 only)\n-i    Specify a network interface to operate with"
+ 
+-#define HELP_traceroute "usage: traceroute [-46FUIldnvr] [-f 1ST_TTL] [-m MAXTTL] [-p PORT] [-q PROBES]\n[-s SRC_IP] [-t TOS] [-w WAIT_SEC] [-g GATEWAY] [-i IFACE] [-z PAUSE_MSEC] HOST [BYTES]\n\nusage: traceroute6 [-dnrv] [-m MAXTTL] [-p PORT] [-q PROBES][-s SRC_IP] [-t TOS] [-w WAIT_SEC]\n  [-i IFACE] HOST [BYTES]\n\nTrace the route to HOST\n\n-4,-6 Force IP or IPv6 name resolution\n-F    Set the don't fragment bit (supports IPV4 only)\n-U    Use UDP datagrams instead of ICMP ECHO (supports IPV4 only)\n-I    Use ICMP ECHO instead of UDP datagrams (supports IPV4 only)\n-l    Display the TTL value of the returned packet (supports IPV4 only)\n-d    Set SO_DEBUG options to socket\n-n    Print numeric addresses\n-v    verbose\n-r    Bypass routing tables, send directly to HOST\n-m    Max time-to-live (max number of hops)(RANGE 1 to 255)\n-p    Base UDP port number used in probes(default 33434)(RANGE 1 to 65535)\n-q    Number of probes per TTL (default 3)(RANGE 1 to 255)\n-s    IP address to use as the source address\n-t    Type-of-service in probe packets (default 0)(RANGE 0 to 255)\n-w    Time in seconds to wait for a response (default 3)(RANGE 0 to 86400)\n-g    Loose source route gateway (8 max) (supports IPV4 only)\n-z    Pause Time in ms (default 0)(RANGE 0 to 86400) (supports IPV4 only)\n-f    Start from the 1ST_TTL hop (instead from 1)(RANGE 1 to 255) (supports IPV4 only)\n-i    Specify a network interface to operate with"
++#define HELP_tr "usage: tr [-cds] SET1 [SET2]\n\nTranslate, squeeze, or delete characters from stdin, writing to stdout\n\n-c/-C  Take complement of SET1\n-d     Delete input characters coded SET1\n-s     Squeeze multiple output characters of SET2 into one character"
+ 
+ #define HELP_tftpd "usage: tftpd [-cr] [-u USER] [DIR]\n\nTransfer file from/to tftp server.\n\n-r	read only\n-c	Allow file creation via upload\n-u	run as USER\n-l	Log to syslog (inetd mode requires this)"
+ 
+@@ -336,7 +342,7 @@
+ 
+ #define HELP_telnetd "Handle incoming telnet connections\n\n-l LOGIN  Exec LOGIN on connect\n-f ISSUE_FILE Display ISSUE_FILE instead of /etc/issue\n-K Close connection as soon as login exits\n-p PORT   Port to listen on\n-b ADDR[:PORT]  Address to bind to\n-F Run in foreground\n-i Inetd mode\n-w SEC    Inetd 'wait' mode, linger time SEC\n-S Log to syslog (implied by -i or without -F and -w)"
+ 
+-#define HELP_telnet "usage: telnet HOST [PORT]\n\nConnect to telnet server"
++#define HELP_telnet "usage: telnet HOST [PORT]\n\nConnect to telnet server."
+ 
+ #define HELP_tcpsvd "usage: tcpsvd [-hEv] [-c N] [-C N[:MSG]] [-b N] [-u User] [-l Name] IP Port Prog\nusage: udpsvd [-hEv] [-c N] [-u User] [-l Name] IP Port Prog\n\nCreate TCP/UDP socket, bind to IP:PORT and listen for incoming connection.\nRun PROG for each connection.\n\nIP            IP to listen on, 0 = all\nPORT          Port to listen on\nPROG ARGS     Program to run\n-l NAME       Local hostname (else looks up local hostname in DNS)\n-u USER[:GRP] Change to user/group after bind\n-c N          Handle up to N (> 0) connections simultaneously\n-b N          (TCP Only) Allow a backlog of approximately N TCP SYNs\n-C N[:MSG]    (TCP Only) Allow only up to N (> 0) connections from the same IP\n              New connections from this IP address are closed\n              immediately. MSG is written to the peer before close\n-h            Look up peer's hostname\n-E            Don't set up environment variables\n-v            Verbose"
+ 
+@@ -346,17 +352,19 @@
+ 
+ #define HELP_stty "usage: stty [-ag] [-F device] SETTING...\n\nGet/set terminal configuration.\n\n-F	Open device instead of stdin\n-a	Show all current settings (default differences from \"sane\")\n-g	Show all current settings usable as input to stty\n\nSpecial characters (syntax ^c or undef): intr quit erase kill eof eol eol2\nswtch start stop susp rprnt werase lnext discard\n\nControl/input/output/local settings as shown by -a, '-' prefix to disable\n\nCombo settings: cooked/raw, evenp/oddp/parity, nl, ek, sane\n\nN	set input and output speed (ispeed N or ospeed N for just one)\ncols N	set number of columns\nrows N	set number of rows\nline N	set line discipline\nmin N	set minimum chars per read\ntime N	set read timeout\nspeed	show speed only\nsize	show size only"
+ 
++#define HELP_strace "usage: strace [-fv] [-p PID] [-s NUM] COMMAND [ARGS...]\n\nTrace systems calls made by a process.\n\n-s	String length limit.\n-v	Dump all of large structs/arrays."
++
+ #define HELP_exit "usage: exit [status]\n\nExit shell.  If no return value supplied on command line, use value\nof most recent command, or 0 if none."
+ 
+ #define HELP_cd "usage: cd [-PL] [path]\n\nChange current directory.  With no arguments, go $HOME.\n\n-P	Physical path: resolve symlinks in path\n-L	Local path: .. trims directories off $PWD (default)"
+ 
+ #define HELP_sh "usage: sh [-c command] [script]\n\nCommand shell.  Runs a shell script, or reads input interactively\nand responds to it.\n\n-c	command line to execute\n-i	interactive mode (default when STDIN is a tty)"
+ 
+-#define HELP_route "usage: route [-ne] [-A [46]] [add|del TARGET [OPTIONS]]\n\nDisplay, add or delete network routes in the \"Forwarding Information Base\".\n\n-n	Show numerical addresses (no DNS lookups)\n-e	display netstat fields\n\nRouting means sending packets out a network interface to an address.\nThe kernel can tell where to send packets one hop away by examining each\ninterface's address and netmask, so the most common use of this command\nis to identify a \"gateway\" that forwards other traffic.\n\nAssigning an address to an interface automatically creates an appropriate\nnetwork route (\"ifconfig eth0 10.0.2.15/8\" does \"route add 10.0.0.0/8 eth0\"\nfor you), although some devices (such as loopback) won't show it in the\ntable. For machines more than one hop away, you need to specify a gateway\n(ala \"route add default gw 10.0.2.2\").\n\nThe address \"default\" is a wildcard address (0.0.0.0/0) matching all\npackets without a more specific route.\n\nAvailable OPTIONS include:\nreject   - blocking route (force match failure)\ndev NAME - force packets out this interface (ala \"eth0\")\nnetmask  - old way of saying things like ADDR/24\ngw ADDR  - forward packets to gateway ADDR"
++#define HELP_route "usage: route [-ne] [-A [46]] [add|del TARGET [OPTIONS]]\n\nDisplay, add or delete network routes in the \"Forwarding Information Base\".\n\n-n	Show numerical addresses (no DNS lookups)\n-e	display netstat fields\n\nRouting means sending packets out a network interface to an address.\nThe kernel can tell where to send packets one hop away by examining each\ninterface's address and netmask, so the most common use of this command\nis to identify a \"gateway\" that forwards other traffic.\n\nAssigning an address to an interface automatically creates an appropriate\nnetwork route (\"ifconfig eth0 10.0.2.15/8\" does \"route add 10.0.0.0/8 eth0\"\nfor you), although some devices (such as loopback) won't show it in the\ntable. For machines more than one hop away, you need to specify a gateway\n(ala \"route add default gw 10.0.2.2\").\n\nThe address \"default\" is a wildcard address (0.0.0.0/0) matching all\npackets without a more specific route.\n\nAvailable OPTIONS include:\nreject   - blocking route (force match failure)\ndev NAME - force matching packets out this interface (ala \"eth0\")\nnetmask  - old way of saying things like ADDR/24\ngw ADDR  - forward packets to gateway ADDR"
+ 
+-#define HELP_deallocvt "usage: deallocvt [N]\n\nDeallocate unused virtual terminal /dev/ttyN, or all unused consoles."
++#define HELP_deallocvt "usage: deallocvt [NUM]\n\nDeallocate unused virtual terminals, either a specific /dev/ttyNUM, or all."
+ 
+-#define HELP_openvt "usage: openvt [-c N] [-sw] [command [command_options]]\n\nstart a program on a new virtual terminal (VT)\n\n-c N  Use VT N\n-s    Switch to new VT\n-w    Wait for command to exit\n\nif -sw used together, switch back to originating VT when command completes"
++#define HELP_openvt "usage: openvt [-c NUM] [-sw] [COMMAND...]\n\nStart a program on a new virtual terminal.\n\n-c NUM  Use VT NUM\n-s    Switch to new VT\n-w    Wait for command to exit\n\nTogether -sw switch back to originating VT when command completes."
+ 
+ #define HELP_more "usage: more [FILE...]\n\nView FILE(s) (or stdin) one screenfull at a time."
+ 
+@@ -394,12 +402,18 @@
+ 
+ #define HELP_host "usage: host [-av] [-t TYPE] NAME [SERVER]\n\nPerform DNS lookup on NAME, which can be a domain name to lookup,\nor an IPv4 dotted or IPv6 colon-separated address to reverse lookup.\nSERVER (if present) is the DNS server to use.\n\n-a	-v -t ANY\n-t TYPE	query records of type TYPE\n-v	verbose"
+ 
++#define HELP_hd "usage: hd [FILE...]\n\nDisplay file(s) in cannonical hex+ASCII format."
++
++#define HELP_hexdump "usage: hexdump [-bcCdovx] [-n LEN] [-s SKIP] [FILE...]\n\nDump file(s) in hexadecimal format.\n\n-n LEN	Show LEN bytes of output\n-s SKIP	Skip bytes of input\n-v	Verbose (don't combine identical lines)\n\nDisplay type:\n-b One byte octal   -c One byte character -C Canonical (hex + ASCII)\n-d Two byte decimal -o Two byte octal     -x Two byte hexadecimal (default)"
++
+ #define HELP_groupdel "usage: groupdel [USER] GROUP\n\nDelete a group or remove a user from a group"
+ 
+ #define HELP_groupadd "usage: groupadd [-S] [-g GID] [USER] GROUP\n\nAdd a group or add a user to a group\n\n  -g GID Group id\n  -S     Create a system group"
+ 
+ #define HELP_getty "usage: getty [OPTIONS] BAUD_RATE[,BAUD_RATE]... TTY [TERMTYPE]\n\n-h    Enable hardware RTS/CTS flow control\n-L    Set CLOCAL (ignore Carrier Detect state)\n-m    Get baud rate from modem's CONNECT status message\n-n    Don't prompt for login name\n-w    Wait for CR or LF before sending /etc/issue\n-i    Don't display /etc/issue\n-f ISSUE_FILE  Display ISSUE_FILE instead of /etc/issue\n-l LOGIN  Invoke LOGIN instead of /bin/login\n-t SEC    Terminate after SEC if no login name is read\n-I INITSTR  Send INITSTR before anything else\n-H HOST    Log HOST into the utmp file as the hostname"
+ 
++#define HELP_getopt "usage: getopt [OPTIONS] [--] ARG...\n\nParse command-line options for use in shell scripts.\n\n-a	Allow long options starting with a single -.\n-l OPTS	Specify long options.\n-n NAME	Command name for error messages.\n-o OPTS	Specify short options.\n-T	Test whether this is a modern getopt.\n-u	Output options unquoted."
++
+ #define HELP_getfattr "usage: getfattr [-d] [-h] [-n NAME] FILE...\n\nRead POSIX extended attributes.\n\n-d	Show values as well as names\n-h	Do not dereference symbolic links\n-n	Show only attributes with the given name\n--only-values	Don't show names"
+ 
+ #define HELP_fsck "usage: fsck [-ANPRTV] [-C FD] [-t FSTYPE] [FS_OPTS] [BLOCKDEV]...\n\nCheck and repair filesystems\n\n-A      Walk /etc/fstab and check all filesystems\n-N      Don't execute, just show what would be done\n-P      With -A, check filesystems in parallel\n-R      With -A, skip the root filesystem\n-T      Don't show title on startup\n-V      Verbose\n-C n    Write status information to specified file descriptor\n-t TYPE List of filesystem types to check"
+@@ -416,16 +430,18 @@
+ 
+ #define HELP_dhcpd "usage: dhcpd [-46fS] [-i IFACE] [-P N] [CONFFILE]\n\n -f    Run in foreground\n -i Interface to use\n -S    Log to syslog too\n -P N  Use port N (default ipv4 67, ipv6 547)\n -4, -6    Run as a DHCPv4 or DHCPv6 server"
+ 
+-#define HELP_dhcp "usage: dhcp [-fbnqvoCRB] [-i IFACE] [-r IP] [-s PROG] [-p PIDFILE]\n            [-H HOSTNAME] [-V VENDOR] [-x OPT:VAL] [-O OPT]\n\n     Configure network dynamically using DHCP.\n\n   -i Interface to use (default eth0)\n   -p Create pidfile\n   -s Run PROG at DHCP events (default /usr/share/dhcp/default.script)\n   -B Request broadcast replies\n   -t Send up to N discover packets\n   -T Pause between packets (default 3 seconds)\n   -A Wait N seconds after failure (default 20)\n   -f Run in foreground\n   -b Background if lease is not obtained\n   -n Exit if lease is not obtained\n   -q Exit after obtaining lease\n   -R Release IP on exit\n   -S Log to syslog too\n   -a Use arping to validate offered address\n   -O Request option OPT from server (cumulative)\n   -o Don't request any options (unless -O is given)\n   -r Request this IP address\n   -x OPT:VAL  Include option OPT in sent packets (cumulative)\n   -F Ask server to update DNS mapping for NAME\n   -H Send NAME as client hostname (default none)\n   -V VENDOR Vendor identifier (default 'toybox VERSION')\n   -C Don't send MAC as client identifier\n   -v Verbose\n\n   Signals:\n   USR1  Renew current lease\n   USR2  Release current lease"
+-
+ #define HELP_dhcp6 "usage: dhcp6 [-fbnqvR] [-i IFACE] [-r IP] [-s PROG] [-p PIDFILE]\n\n      Configure network dynamically using DHCP.\n\n    -i Interface to use (default eth0)\n    -p Create pidfile\n    -s Run PROG at DHCP events\n    -t Send up to N Solicit packets\n    -T Pause between packets (default 3 seconds)\n    -A Wait N seconds after failure (default 20)\n    -f Run in foreground\n    -b Background if lease is not obtained\n    -n Exit if lease is not obtained\n    -q Exit after obtaining lease\n    -R Release IP on exit\n    -S Log to syslog too\n    -r Request this IP address\n    -v Verbose\n\n    Signals:\n    USR1  Renew current lease\n    USR2  Release current lease"
+ 
++#define HELP_dhcp "usage: dhcp [-fbnqvoCRB] [-i IFACE] [-r IP] [-s PROG] [-p PIDFILE]\n            [-H HOSTNAME] [-V VENDOR] [-x OPT:VAL] [-O OPT]\n\n     Configure network dynamically using DHCP.\n\n   -i Interface to use (default eth0)\n   -p Create pidfile\n   -s Run PROG at DHCP events (default /usr/share/dhcp/default.script)\n   -B Request broadcast replies\n   -t Send up to N discover packets\n   -T Pause between packets (default 3 seconds)\n   -A Wait N seconds after failure (default 20)\n   -f Run in foreground\n   -b Background if lease is not obtained\n   -n Exit if lease is not obtained\n   -q Exit after obtaining lease\n   -R Release IP on exit\n   -S Log to syslog too\n   -a Use arping to validate offered address\n   -O Request option OPT from server (cumulative)\n   -o Don't request any options (unless -O is given)\n   -r Request this IP address\n   -x OPT:VAL  Include option OPT in sent packets (cumulative)\n   -F Ask server to update DNS mapping for NAME\n   -H Send NAME as client hostname (default none)\n   -V VENDOR Vendor identifier (default 'toybox VERSION')\n   -C Don't send MAC as client identifier\n   -v Verbose\n\n   Signals:\n   USR1  Renew current lease\n   USR2  Release current lease"
++
+ #define HELP_dd "usage: dd [if=FILE] [of=FILE] [ibs=N] [obs=N] [iflag=FLAGS] [oflag=FLAGS]\n        [bs=N] [count=N] [seek=N] [skip=N]\n        [conv=notrunc|noerror|sync|fsync] [status=noxfer|none]\n\nCopy/convert files.\n\nif=FILE		Read from FILE instead of stdin\nof=FILE		Write to FILE instead of stdout\nbs=N		Read and write N bytes at a time\nibs=N		Input block size\nobs=N		Output block size\ncount=N		Copy only N input blocks\nskip=N		Skip N input blocks\nseek=N		Skip N output blocks\niflag=FLAGS	Set input flags\noflag=FLAGS	Set output flags\nconv=notrunc	Don't truncate output file\nconv=noerror	Continue after read errors\nconv=sync	Pad blocks with zeros\nconv=fsync	Physically write data out before finishing\nstatus=noxfer	Don't show transfer rate\nstatus=none	Don't show transfer rate or records in/out\n\nFLAGS is a comma-separated list of:\n\ncount_bytes	(iflag) interpret count=N in bytes, not blocks\nseek_bytes	(oflag) interpret seek=N in bytes, not blocks\nskip_bytes	(iflag) interpret skip=N in bytes, not blocks\n\nNumbers may be suffixed by c (*1), w (*2), b (*512), kD (*1000), k (*1024),\nMD (*1000*1000), M (*1024*1024), GD (*1000*1000*1000) or G (*1024*1024*1024)."
+ 
+ #define HELP_crontab "usage: crontab [-u user] FILE\n               [-u user] [-e | -l | -r]\n               [-c dir]\n\nFiles used to schedule the execution of programs.\n\n-c crontab dir\n-e edit user's crontab\n-l list user's crontab\n-r delete user's crontab\n-u user\nFILE Replace crontab by FILE ('-': stdin)"
+ 
+ #define HELP_crond "usage: crond [-fbS] [-l N] [-d N] [-L LOGFILE] [-c DIR]\n\nA daemon to execute scheduled commands.\n\n-b Background (default)\n-c crontab dir\n-d Set log level, log to stderr\n-f Foreground\n-l Set log level. 0 is the most verbose, default 8\n-S Log to syslog (default)\n-L Log to file"
+ 
++#define HELP_chsh "usage: chsh [-s SHELL] [USER]\n\nChange user's login shell.\n\n-s	Use SHELL instead of prompting\n\nNon-root users can only change their own shell to one listed in /etc/shells."
++
+ #define HELP_brctl "usage: brctl COMMAND [BRIDGE [INTERFACE]]\n\nManage ethernet bridges\n\nCommands:\nshow                  Show a list of bridges\naddbr BRIDGE          Create BRIDGE\ndelbr BRIDGE          Delete BRIDGE\naddif BRIDGE IFACE    Add IFACE to BRIDGE\ndelif BRIDGE IFACE    Delete IFACE from BRIDGE\nsetageing BRIDGE TIME Set ageing time\nsetfd BRIDGE TIME     Set bridge forward delay\nsethello BRIDGE TIME  Set hello time\nsetmaxage BRIDGE TIME Set max message age\nsetpathcost BRIDGE PORT COST   Set path cost\nsetportprio BRIDGE PORT PRIO   Set port priority\nsetbridgeprio BRIDGE PRIO      Set bridge priority\nstp BRIDGE [1/yes/on|0/no/off] STP on/off"
+ 
+ #define HELP_bootchartd "usage: bootchartd {start [PROG ARGS]}|stop|init\n\nCreate /var/log/bootlog.tgz with boot chart data\n\nstart: start background logging; with PROG, run PROG,\n       then kill logging with USR1\nstop:  send USR1 to all bootchartd processes\ninit:  start background logging; stop when getty/xdm is seen\n      (for init scripts)\n\nUnder PID 1: as init, then exec $bootchart_init, /init, /sbin/init"
+@@ -434,7 +450,7 @@
+ 
+ #define HELP_arping "usage: arping [-fqbDUA] [-c CNT] [-w TIMEOUT] [-I IFACE] [-s SRC_IP] DST_IP\n\nSend ARP requests/replies\n\n-f         Quit on first ARP reply\n-q         Quiet\n-b         Keep broadcasting, don't go unicast\n-D         Duplicated address detection mode\n-U         Unsolicited ARP mode, update your neighbors\n-A         ARP answer mode, update your neighbors\n-c N       Stop after sending N ARP requests\n-w TIMEOUT Time to wait for ARP reply, seconds\n-I IFACE   Interface to use (default eth0)\n-s SRC_IP  Sender IP address\nDST_IP     Target IP address"
+ 
+-#define HELP_arp "usage: arp\n[-vn] [-H HWTYPE] [-i IF] -a [HOSTNAME]\n[-v]              [-i IF] -d HOSTNAME [pub]\n[-v]  [-H HWTYPE] [-i IF] -s HOSTNAME HWADDR [temp]\n[-v]  [-H HWTYPE] [-i IF] -s HOSTNAME HWADDR [netmask MASK] pub\n[-v]  [-H HWTYPE] [-i IF] -Ds HOSTNAME IFACE [netmask MASK] pub\n\nManipulate ARP cache\n\n-a    Display (all) hosts\n-s    Set new ARP entry\n-d    Delete a specified entry\n-v    Verbose\n-n    Don't resolve names\n-i IF Network interface\n-D    Read <hwaddr> from given device\n-A,-p AF  Protocol family\n-H    HWTYPE Hardware address type"
++#define HELP_arp "usage: arp\n[-vn] [-H HWTYPE] [-i IF] -a [HOSTNAME]\n[-v]              [-i IF] -d HOSTNAME [pub]\n[-v]  [-H HWTYPE] [-i IF] -s HOSTNAME HWADDR [temp]\n[-v]  [-H HWTYPE] [-i IF] -s HOSTNAME HWADDR [netmask MASK] pub\n[-v]  [-H HWTYPE] [-i IF] -Ds HOSTNAME IFACE [netmask MASK] pub\n\nManipulate ARP cache.\n\n-a	Display (all) hosts\n-s	Set new ARP entry\n-d	Delete a specified entry\n-v	Verbose\n-n	Don't resolve names\n-i IFACE	Network interface\n-D	Read <hwaddr> from given device\n-A,-p AF	Protocol family\n-H HWTYPE	Hardware address type"
+ 
+ #define HELP_xargs "usage: xargs [-0prt] [-s NUM] [-n NUM] [-E STR] COMMAND...\n\nRun command line one or more times, appending arguments from stdin.\n\nIf COMMAND exits with 255, don't launch another even if arguments remain.\n\n-0	Each argument is NULL terminated, no whitespace or quote processing\n-E	Stop at line matching string\n-n	Max number of arguments per command\n-o	Open tty for COMMAND's stdin (default /dev/null)\n-p	Prompt for y/n from tty before running each command\n-r	Don't run command with empty input (otherwise always run command once)\n-s	Size in bytes per command line\n-t	Trace, print command line to stderr"
+ 
+@@ -442,23 +458,23 @@
+ 
+ #define HELP_wc "usage: wc -lwcm [FILE...]\n\nCount lines, words, and characters in input.\n\n-l	Show lines\n-w	Show words\n-c	Show bytes\n-m	Show characters\n\nBy default outputs lines, words, bytes, and filename for each\nargument (or from stdin if none). Displays only either bytes\nor characters."
+ 
+-#define HELP_uuencode "usage: uuencode [-m] [file] encode-filename\n\nUuencode stdin (or file) to stdout, with encode-filename in the output.\n\n-m	Base64"
++#define HELP_uuencode "usage: uuencode [-m] [INFILE] ENCODE_FILENAME\n\nUuencode stdin (or INFILE) to stdout, with ENCODE_FILENAME in the output.\n\n-m	Base64"
+ 
+ #define HELP_uudecode "usage: uudecode [-o OUTFILE] [INFILE]\n\nDecode file from stdin (or INFILE).\n\n-o	Write to OUTFILE instead of filename in header"
+ 
+ #define HELP_unlink "usage: unlink FILE\n\nDelete one file."
+ 
+-#define HELP_uniq "usage: uniq [-cduiz] [-w maxchars] [-f fields] [-s char] [input_file [output_file]]\n\nReport or filter out repeated lines in a file\n\n-c	Show counts before each line\n-d	Show only lines that are repeated\n-u	Show only lines that are unique\n-i	Ignore case when comparing lines\n-z	Lines end with \\0 not \\n\n-w	Compare maximum X chars per line\n-f	Ignore first X fields\n-s	Ignore first X chars"
++#define HELP_uniq "usage: uniq [-cduiz] [-w MAXCHARS] [-f FIELDS] [-s CHAR] [INFILE [OUTFILE]]\n\nReport or filter out repeated lines in a file\n\n-c	Show counts before each line\n-d	Show only lines that are repeated\n-u	Show only lines that are unique\n-i	Ignore case when comparing lines\n-z	Lines end with \\0 not \\n\n-w	Compare maximum X chars per line\n-f	Ignore first X fields\n-s	Ignore first X chars"
+ 
+ #define HELP_uname "usage: uname [-asnrvm]\n\nPrint system information.\n\n-s	System name\n-n	Network (domain) name\n-r	Kernel Release number\n-v	Kernel Version\n-m	Machine (hardware) name\n-a	All of the above"
+ 
+ #define HELP_arch "usage: arch\n\nPrint machine (hardware) name, same as uname -m."
+ 
+-#define HELP_ulimit "usage: ulimit/prlimit [-P PID] [-SHRacdefilmnpqrstuv] [LIMIT]\n\nPrint or set resource limits for process number PID. If no LIMIT specified\n(or read-only -ap selected) display current value (sizes in bytes).\nDefault is ulimit -P $PPID -Sf\" (show soft filesize of your shell).\n\n-S  Set/show soft limit          -H  Set/show hard (maximum) limit\n-a  Show all limits              -c  Core file size\n-d  Process data segment         -e  Max scheduling priority\n-f  Output file size             -i  Pending signal count\n-l  Locked memory                -m  Resident Set Size\n-n  Number of open files         -p  Pipe buffer\n-q  Posix message queue          -r  Max Real-time priority\n-R  Realtime latency (usec)      -s  Stack size\n-t  Total CPU time (in seconds)  -u  Maximum processes (under this UID)\n-v  Virtual memory size          -P  PID to affect (default $PPID)"
++#define HELP_ulimit "usage: ulimit [-P PID] [-SHRacdefilmnpqrstuv] [LIMIT]\n\nPrint or set resource limits for process number PID. If no LIMIT specified\n(or read-only -ap selected) display current value (sizes in bytes).\nDefault is ulimit -P $PPID -Sf\" (show soft filesize of your shell).\n\n-S  Set/show soft limit          -H  Set/show hard (maximum) limit\n-a  Show all limits              -c  Core file size\n-d  Process data segment         -e  Max scheduling priority\n-f  Output file size             -i  Pending signal count\n-l  Locked memory                -m  Resident Set Size\n-n  Number of open files         -p  Pipe buffer\n-q  Posix message queue          -r  Max Real-time priority\n-R  Realtime latency (usec)      -s  Stack size\n-t  Total CPU time (in seconds)  -u  Maximum processes (under this UID)\n-v  Virtual memory size          -P  PID to affect (default $PPID)"
+ 
+ #define HELP_tty "usage: tty [-s]\n\nShow filename of terminal connected to stdin.\n\nPrints \"not a tty\" and exits with nonzero status if no terminal\nis connected to stdin.\n\n-s	Silent, exit code only"
+ 
+-#define HELP_true "usage: true\n\nReturn zero."
++#define HELP_true "Return zero."
+ 
+ #define HELP_touch "usage: touch [-amch] [-d DATE] [-t TIME] [-r FILE] FILE...\n\nUpdate the access and modification times of each FILE to the current time.\n\n-a	Change access time\n-m	Change modification time\n-c	Don't create file\n-h	Change symlink\n-d	Set time to DATE (in YYYY-MM-DDThh:mm:SS[.frac][tz] format)\n-t	Set time to TIME (in [[CC]YY]MMDDhhmm[.ss][frac] format)\n-r	Set time same as reference FILE"
+ 
+@@ -486,7 +502,7 @@
+ 
+ #define HELP_rm "usage: rm [-fiRrv] FILE...\n\nRemove each argument from the filesystem.\n\n-f	Force: remove without confirmation, no error if it doesn't exist\n-i	Interactive: prompt for confirmation\n-rR	Recursive: remove directory contents\n-v	Verbose"
+ 
+-#define HELP_renice "usage: renice [-gpu] -n increment ID ..."
++#define HELP_renice "usage: renice [-gpu] -n INCREMENT ID..."
+ 
+ #define HELP_pwd "usage: pwd [-L|-P]\n\nPrint working (current) directory.\n\n-L	Use shell's path from $PWD (when applicable)\n-P	Print canonical absolute path"
+ 
+@@ -508,11 +524,11 @@
+ 
+ #define HELP_od "usage: od [-bcdosxv] [-j #] [-N #] [-w #] [-A doxn] [-t acdfoux[#]]\n\nDump data in octal/hex.\n\n-A	Address base (decimal, octal, hexadecimal, none)\n-j	Skip this many bytes of input\n-N	Stop dumping after this many bytes\n-t	Output type a(scii) c(har) d(ecimal) f(loat) o(ctal) u(nsigned) (he)x\n	plus optional size in bytes\n	aliases: -b=-t o1, -c=-t c, -d=-t u2, -o=-t o2, -s=-t d2, -x=-t x2\n-v	Don't collapse repeated lines together\n-w	Total line width in bytes (default 16)"
+ 
+-#define HELP_nohup "usage: nohup COMMAND [ARG...]\n\nRun a command that survives the end of its terminal.\n\nRedirect tty on stdin to /dev/null, tty on stdout to \"nohup.out\"."
++#define HELP_nohup "usage: nohup COMMAND...\n\nRun a command that survives the end of its terminal.\n\nRedirect tty on stdin to /dev/null, tty on stdout to \"nohup.out\"."
+ 
+ #define HELP_nl "usage: nl [-E] [-l #] [-b MODE] [-n STYLE] [-s SEPARATOR] [-v #] [-w WIDTH] [FILE...]\n\nNumber lines of input.\n\n-E	Use extended regex syntax (when doing -b pREGEX)\n-b	Which lines to number: a (all) t (non-empty, default) pREGEX (pattern)\n-l	Only count last of this many consecutive blank lines\n-n	Number STYLE: ln (left justified) rn (right justified) rz (zero pad)\n-s	Separator to use between number and line (instead of TAB)\n-v	Starting line number for each section (default 1)\n-w	Width of line numbers (default 6)"
+ 
+-#define HELP_nice "usage: nice [-n PRIORITY] COMMAND [ARG...]\n\nRun a command line at an increased or decreased scheduling priority.\n\nHigher numbers make a program yield more CPU time, from -20 (highest\npriority) to 19 (lowest).  By default processes inherit their parent's\nniceness (usually 0).  By default this command adds 10 to the parent's\npriority.  Only root can set a negative niceness level."
++#define HELP_nice "usage: nice [-n PRIORITY] COMMAND...\n\nRun a command line at an increased or decreased scheduling priority.\n\nHigher numbers make a program yield more CPU time, from -20 (highest\npriority) to 19 (lowest).  By default processes inherit their parent's\nniceness (usually 0).  By default this command adds 10 to the parent's\npriority.  Only root can set a negative niceness level."
+ 
+ #define HELP_mkfifo_z "usage: mkfifo [-Z CONTEXT]\n\n-Z	Security context"
+ 
+@@ -520,7 +536,7 @@
+ 
+ #define HELP_mkdir_z "usage: [-Z context]\n\n-Z	Set security context"
+ 
+-#define HELP_mkdir "usage: mkdir [-vp] [-m mode] [dirname...]\n\nCreate one or more directories.\n\n-m	Set permissions of directory to mode\n-p	Make parent directories as needed\n-v	Verbose"
++#define HELP_mkdir "usage: mkdir [-vp] [-m MODE] [DIR...]\n\nCreate one or more directories.\n\n-m	Set permissions of directory to mode\n-p	Make parent directories as needed\n-v	Verbose"
+ 
+ #define HELP_ls "usage: ls [-ACFHLRSZacdfhiklmnpqrstux1] [--color[=auto]] [directory...]\n\nList files.\n\nwhat to show:\n-a  all files including .hidden    -b  escape nongraphic chars\n-c  use ctime for timestamps       -d  directory, not contents\n-i  inode number                   -p  put a '/' after dir names\n-q  unprintable chars as '?'       -s  storage used (1024 byte units)\n-u  use access time for timestamps -A  list all files but . and ..\n-H  follow command line symlinks   -L  follow symlinks\n-R  recursively list in subdirs    -F  append /dir *exe @sym |FIFO\n-Z  security context\n\noutput formats:\n-1  list one file per line         -C  columns (sorted vertically)\n-g  like -l but no owner           -h  human readable sizes\n-l  long (show full details)       -m  comma separated\n-n  like -l but numeric uid/gid    -o  like -l but no group\n-x  columns (horizontal sort)      -ll long with nanoseconds (--full-time)\n--color  device=yellow  symlink=turquoise/red  dir=blue  socket=purple\n         files: exe=green  suid=red  suidfile=redback  stickydir=greenback\n         =auto means detect if output is a tty.\n\nsorting (default is alphabetical):\n-f  unsorted    -r  reverse    -t  timestamp    -S  size"
+ 
+@@ -536,7 +552,7 @@
+ 
+ #define HELP_whoami "usage: whoami\n\nPrint the current user name."
+ 
+-#define HELP_logname "usage: logname/whoami\n\nPrint the current user name."
++#define HELP_logname "usage: logname\n\nPrint the current user name."
+ 
+ #define HELP_groups "usage: groups [user]\n\nPrint the groups a user is in."
+ 
+@@ -546,9 +562,9 @@
+ 
+ #define HELP_iconv "usage: iconv [-f FROM] [-t TO] [FILE...]\n\nConvert character encoding of files.\n\n-c	Omit invalid chars\n-f	Convert from (default utf8)\n-t	Convert to   (default utf8)"
+ 
+-#define HELP_head "usage: head [-n number] [file...]\n\nCopy first lines from files to stdout. If no files listed, copy from\nstdin. Filename \"-\" is a synonym for stdin.\n\n-n	Number of lines to copy\n-c	Number of bytes to copy\n-q	Never print headers\n-v	Always print headers"
++#define HELP_head "usage: head [-n NUM] [FILE...]\n\nCopy first lines from files to stdout. If no files listed, copy from\nstdin. Filename \"-\" is a synonym for stdin.\n\n-n	Number of lines to copy\n-c	Number of bytes to copy\n-q	Never print headers\n-v	Always print headers"
+ 
+-#define HELP_grep "usage: grep/egrep/fgrep [-EFrivwcloqsHbhn] [-ABC NUM] [-m MAX] [-e REGEX]... [-MS PATTERN]... [-f REGFILE] [FILE]...\n\nShow lines matching regular expressions. If no -e, first argument is\nregular expression to match. With no files (or \"-\" filename) read stdin.\nReturns 0 if matched, 1 if no match found, 2 for command errors.\n\n-e  Regex to match. (May be repeated.)\n-f  File listing regular expressions to match.\n\nfile search:\n-r  Recurse into subdirectories (defaults FILE to \".\")\n-R  Recurse into subdirectories and symlinks to directories\n-M  Match filename pattern (--include)\n-S  Skip filename pattern (--exclude)\n--exclude-dir=PATTERN  Skip directory pattern\n-I  Ignore binary files\n\nmatch type:\n-A  Show NUM lines after     -B  Show NUM lines before match\n-C  NUM lines context (A+B)  -E  extended regex syntax\n-F  fixed (literal match)    -a  always text (not binary)\n-i  case insensitive         -m  match MAX many lines\n-v  invert match             -w  whole word (implies -E)\n-x  whole line               -z  input NUL terminated\n\ndisplay modes: (default: matched line)\n-c  count of matching lines  -l  show only matching filenames\n-o  only matching part       -q  quiet (errors only)\n-s  silent (no error msg)    -Z  output NUL terminated\n\noutput prefix (default: filename if checking more than 1 file)\n-H  force filename           -b  byte offset of match\n-h  hide filename            -n  line number of match"
++#define HELP_grep "usage: grep [-EFrivwcloqsHbhn] [-ABC NUM] [-m MAX] [-e REGEX]... [-MS PATTERN]... [-f REGFILE] [FILE]...\n\nShow lines matching regular expressions. If no -e, first argument is\nregular expression to match. With no files (or \"-\" filename) read stdin.\nReturns 0 if matched, 1 if no match found, 2 for command errors.\n\n-e  Regex to match. (May be repeated.)\n-f  File listing regular expressions to match.\n\nfile search:\n-r  Recurse into subdirectories (defaults FILE to \".\")\n-R  Recurse into subdirectories and symlinks to directories\n-M  Match filename pattern (--include)\n-S  Skip filename pattern (--exclude)\n--exclude-dir=PATTERN  Skip directory pattern\n-I  Ignore binary files\n\nmatch type:\n-A  Show NUM lines after     -B  Show NUM lines before match\n-C  NUM lines context (A+B)  -E  extended regex syntax\n-F  fixed (literal match)    -a  always text (not binary)\n-i  case insensitive         -m  match MAX many lines\n-v  invert match             -w  whole word (implies -E)\n-x  whole line               -z  input NUL terminated\n\ndisplay modes: (default: matched line)\n-c  count of matching lines  -l  show only matching filenames\n-o  only matching part       -q  quiet (errors only)\n-s  silent (no error msg)    -Z  output NUL terminated\n\noutput prefix (default: filename if checking more than 1 file)\n-H  force filename           -b  byte offset of match\n-h  hide filename            -n  line number of match"
+ 
+ #define HELP_getconf "usage: getconf -a [PATH] | -l | NAME [PATH]\n\nGet system configuration values. Values from pathconf(3) require a path.\n\n-a	Show all (defaults to \"/\" if no path given)\n-l	List available value names (grouped by source)"
+ 
+@@ -556,7 +572,7 @@
+ 
+ #define HELP_file "usage: file [-bhLs] [file...]\n\nExamine the given files and describe their content types.\n\n-b	Brief (no filename)\n-h	Don't follow symlinks (default)\n-L	Follow symlinks\n-s	Show block/char device contents"
+ 
+-#define HELP_false "usage: false\n\nReturn nonzero."
++#define HELP_false "Return nonzero."
+ 
+ #define HELP_expand "usage: expand [-t TABLIST] [FILE...]\n\nExpand tabs to spaces according to tabstops.\n\n-t	TABLIST\n\nSpecify tab stops, either a single number instead of the default 8,\nor a comma separated list of increasing numbers representing tabstop\npositions (absolute, not increments) with each additional tab beyond\nthat becoming one space."
+ 
+@@ -570,11 +586,7 @@
+ 
+ #define HELP_df "usage: df [-HPkhi] [-t type] [FILESYSTEM ...]\n\nThe \"disk free\" command shows total/used/available disk space for\neach filesystem listed on the command line, or all currently mounted\nfilesystems.\n\n-a	Show all (including /proc and friends)\n-P	The SUSv3 \"Pedantic\" option\n-k	Sets units back to 1024 bytes (the default without -P)\n-h	Human readable (K=1024)\n-H	Human readable (k=1000)\n-i	Show inodes instead of blocks\n-t type	Display only filesystems of this type\n\nPedantic provides a slightly less useful output format dictated by Posix,\nand sets the units to 512 bytes instead of the default 1024 bytes."
+ 
+-#ifdef TOYBOX_OH_ADAPT
+-#define HELP_date "usage: date [-u] [-r FILE] [-d DATE] [+DISPLAY_FORMAT] [SET]\n\nSet/get the current date/time. With no SET shows the current date.\n\n-d	Show DATE instead of current time (convert date format)\n-r	Use modification time of FILE instead of current date\n-u	Use UTC instead of current timezone\n\nSupported input formats:\n\nMMDDhhmm[[CC]YY][.ss]     POSIX\n@UNIXTIME[.FRACTION]      seconds since midnight 1970-01-01\nYYYY-MM-DD [hh:mm[:ss]]   ISO 8601\nhh:mm[:ss]                24-hour time today\n\nAll input formats can be preceded by TZ=\"id\" to set the input time zone\nseparately from the output time zone. Otherwise $TZ sets both.\n\n+FORMAT specifies display format string using strftime(3) syntax:\n\n%% literal %             %n newline              %t tab\n%S seconds (00-60)       %M minute (00-59)       %m month (01-12)\n%H hour (0-23)           %I hour (01-12)         %p AM/PM\n%y short year (00-99)    %Y year                 %C century\n%a short weekday name    %A weekday name         %u day of week (1-7, 1=mon)\n%b short month name      %B month name           %Z timezone name\n%j day of year (001-366) %d day of month (01-31) %e day of month ( 1-31)\n%N nanosec (output only)\n\n%U Week of year (0-53 start sunday)   %W Week of year (0-53 start monday)\n%V Week of year (1-53 start monday, week < 4 days not part of this year)\n\n%D = \"%m/%d/%y\"    %r = \"%I : %M : %S %p\"   %T = \"%H:%M:%S\"   %h = \"%b\"\n%x locale date     %X locale time           %c locale date/time"
+-#else
+ #define HELP_date "usage: date [-u] [-r FILE] [-d DATE] [+DISPLAY_FORMAT] [-D SET_FORMAT] [SET]\n\nSet/get the current date/time. With no SET shows the current date.\n\n-d	Show DATE instead of current time (convert date format)\n-D	+FORMAT for SET or -d (instead of MMDDhhmm[[CC]YY][.ss])\n-r	Use modification time of FILE instead of current date\n-u	Use UTC instead of current timezone\n\nSupported input formats:\n\nMMDDhhmm[[CC]YY][.ss]     POSIX\n@UNIXTIME[.FRACTION]      seconds since midnight 1970-01-01\nYYYY-MM-DD [hh:mm[:ss]]   ISO 8601\nhh:mm[:ss]                24-hour time today\n\nAll input formats can be preceded by TZ=\"id\" to set the input time zone\nseparately from the output time zone. Otherwise $TZ sets both.\n\n+FORMAT specifies display format string using strftime(3) syntax:\n\n%% literal %             %n newline              %t tab\n%S seconds (00-60)       %M minute (00-59)       %m month (01-12)\n%H hour (0-23)           %I hour (01-12)         %p AM/PM\n%y short year (00-99)    %Y year                 %C century\n%a short weekday name    %A weekday name         %u day of week (1-7, 1=mon)\n%b short month name      %B month name           %Z timezone name\n%j day of year (001-366) %d day of month (01-31) %e day of month ( 1-31)\n%N nanosec (output only)\n\n%U Week of year (0-53 start sunday)   %W Week of year (0-53 start monday)\n%V Week of year (1-53 start monday, week < 4 days not part of this year)\n\n%D = \"%m/%d/%y\"    %r = \"%I : %M : %S %p\"   %T = \"%H:%M:%S\"   %h = \"%b\"\n%x locale date     %X locale time           %c locale date/time"
+-#endif
+ 
+ #define HELP_cut "usage: cut [-Ds] [-bcfF LIST] [-dO DELIM] [FILE...]\n\nPrint selected parts of lines from each FILE to standard output.\n\nEach selection LIST is comma separated, either numbers (counting from 1)\nor dash separated ranges (inclusive, with X- meaning to end of line and -X\nfrom start). By default selection ranges are sorted and collated, use -D\nto prevent that.\n\n-b	Select bytes\n-c	Select UTF-8 characters\n-C	Select unicode columns\n-d	Use DELIM (default is TAB for -f, run of whitespace for -F)\n-D	Don't sort/collate selections or match -fF lines without delimiter\n-f	Select fields (words) separated by single DELIM character\n-F	Select fields separated by DELIM regex\n-O	Output delimiter (default one space for -F, input delim for -f)\n-s	Skip lines without delimiters"
+ 
+diff --git a/generated/newtoys.h b/generated/newtoys.h
+index 1ebc9dd..efc03d8 100644
+--- a/generated/newtoys.h
++++ b/generated/newtoys.h
+@@ -31,6 +31,7 @@ USE_CHMOD(NEWTOY(chmod, "<2?vRf[-vf]", TOYFLAG_BIN))
+ USE_CHOWN(OLDTOY(chown, chgrp, TOYFLAG_BIN))
+ USE_CHROOT(NEWTOY(chroot, "^<1", TOYFLAG_USR|TOYFLAG_SBIN|TOYFLAG_ARGFAIL(125)))
+ USE_CHRT(NEWTOY(chrt, "^mp#<0iRbrfo[!ibrfo]", TOYFLAG_USR|TOYFLAG_BIN))
++USE_CHSH(NEWTOY(chsh, "s:", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_STAYROOT))
+ USE_CHVT(NEWTOY(chvt, "<1", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_CKSUM(NEWTOY(cksum, "HIPLN", TOYFLAG_BIN))
+ USE_CLEAR(NEWTOY(clear, NULL, TOYFLAG_USR|TOYFLAG_BIN))
+@@ -49,7 +50,7 @@ USE_DEALLOCVT(NEWTOY(deallocvt, ">1", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_NEEDROOT))
+ USE_GROUPDEL(OLDTOY(delgroup, groupdel, TOYFLAG_NEEDROOT|TOYFLAG_SBIN))
+ USE_USERDEL(OLDTOY(deluser, userdel, TOYFLAG_NEEDROOT|TOYFLAG_SBIN))
+ USE_DEMO_MANY_OPTIONS(NEWTOY(demo_many_options, "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba", TOYFLAG_BIN))
+-USE_DEMO_NUMBER(NEWTOY(demo_number, "D#=3<3hdbs", TOYFLAG_BIN))
++USE_DEMO_NUMBER(NEWTOY(demo_number, "D#=3<3M#<0hcdbs", TOYFLAG_BIN))
+ USE_DEMO_SCANKEY(NEWTOY(demo_scankey, 0, TOYFLAG_BIN))
+ USE_DEMO_UTF8TOWC(NEWTOY(demo_utf8towc, 0, TOYFLAG_USR|TOYFLAG_BIN))
+ USE_DEVMEM(NEWTOY(devmem, "<1>3", TOYFLAG_USR|TOYFLAG_BIN))
+@@ -92,6 +93,7 @@ USE_FTPPUT(OLDTOY(ftpput, ftpget, TOYFLAG_USR|TOYFLAG_BIN))
+ USE_GETCONF(NEWTOY(getconf, ">2al", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_GETENFORCE(NEWTOY(getenforce, ">0", TOYFLAG_USR|TOYFLAG_SBIN))
+ USE_GETFATTR(NEWTOY(getfattr, "(only-values)dhn:", TOYFLAG_USR|TOYFLAG_BIN))
++USE_GETOPT(NEWTOY(getopt, "^a(alternative)n:(name)o:(options)l*(long)(longoptions)Tu", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_GETTY(NEWTOY(getty, "<2t#<0H:I:l:f:iwnmLh",TOYFLAG_SBIN))
+ USE_GREP(NEWTOY(grep, "(line-buffered)(color):;(exclude-dir)*S(exclude)*M(include)*ZzEFHIab(byte-offset)h(no-filename)ino(only-matching)rRsvwcl(files-with-matches)q(quiet)(silent)e*f*C#B#A#m#x[!wx][!EFw]", TOYFLAG_BIN|TOYFLAG_ARGFAIL(2)))
+ USE_GROUPADD(NEWTOY(groupadd, "<1>2g#<0S", TOYFLAG_NEEDROOT|TOYFLAG_SBIN))
+@@ -100,9 +102,11 @@ USE_GROUPS(NEWTOY(groups, NULL, TOYFLAG_USR|TOYFLAG_BIN))
+ USE_GUNZIP(NEWTOY(gunzip, "cdfk123456789[-123456789]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_GZIP(NEWTOY(gzip,    "ncdfk123456789[-123456789]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_REBOOT(OLDTOY(halt, reboot, TOYFLAG_SBIN|TOYFLAG_NEEDROOT))
++USE_HD(OLDTOY(hd, hexdump, TOYFLAG_USR|TOYFLAG_BIN))
+ USE_HEAD(NEWTOY(head, "?n(lines)#<0=10c(bytes)#<0qv[-nc]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_HELLO(NEWTOY(hello, 0, TOYFLAG_USR|TOYFLAG_BIN))
+ USE_HELP(NEWTOY(help, ""USE_HELP_EXTRAS("ah"), TOYFLAG_BIN))
++USE_HEXDUMP(NEWTOY(hexdump, "bcCdn#<0os#<0vx[!bcCdox]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_HEXEDIT(NEWTOY(hexedit, "<1>1r", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_LOCALE))
+ USE_HOST(NEWTOY(host, "<1>2avt:", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_HOSTID(NEWTOY(hostid, ">0", TOYFLAG_USR|TOYFLAG_BIN))
+@@ -189,18 +193,19 @@ USE_PASTE(NEWTOY(paste, "d:s", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_LOCALE))
+ USE_PATCH(NEWTOY(patch, "(no-backup-if-mismatch)(dry-run)"USE_TOYBOX_DEBUG("x")"g#fulp#d:i:Rs(quiet)", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_PGREP(NEWTOY(pgrep, "?cld:u*U*t*s*P*g*G*fnovxL:[-no]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_PIDOF(NEWTOY(pidof, "<1so:x", TOYFLAG_BIN))
+-USE_PING(NEWTOY(ping, "<1>1m#t#<0>255=64c#<0=3s#<0>4088=56i%W#<0=3w#<0qf46I:[-46]", TOYFLAG_USR|TOYFLAG_BIN))
++USE_PING(NEWTOY(ping, "<1>1m#t#<0>255=64c#<0=3s#<0>4064=56i%W#<0=3w#<0qf46I:[-46]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_PING(OLDTOY(ping6, ping, TOYFLAG_USR|TOYFLAG_BIN))
+ USE_PIVOT_ROOT(NEWTOY(pivot_root, "<2>2", TOYFLAG_SBIN))
+ USE_PKILL(NEWTOY(pkill,    "?Vu*U*t*s*P*g*G*fnovxl:[-no]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_PMAP(NEWTOY(pmap, "<1xq", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_REBOOT(OLDTOY(poweroff, reboot, TOYFLAG_SBIN|TOYFLAG_NEEDROOT))
+ USE_PRINTENV(NEWTOY(printenv, "0(null)", TOYFLAG_BIN))
+-USE_PRINTF(NEWTOY(printf, "<1?^", TOYFLAG_USR|TOYFLAG_BIN))
++USE_PRINTF(NEWTOY(printf, "<1?^", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_MAYFORK))
+ USE_ULIMIT(OLDTOY(prlimit, ulimit, TOYFLAG_USR|TOYFLAG_BIN))
+ USE_PS(NEWTOY(ps, "k(sort)*P(ppid)*aAdeflMno*O*p(pid)*s*t*Tu*U*g*G*wZ[!ol][+Ae][!oO]", TOYFLAG_BIN|TOYFLAG_LOCALE))
+ USE_PWD(NEWTOY(pwd, ">0LP[-LP]", TOYFLAG_BIN))
+ USE_PWDX(NEWTOY(pwdx, "<1a", TOYFLAG_USR|TOYFLAG_BIN))
++USE_PWGEN(NEWTOY(pwgen, ">2r(remove):c(capitalize)n(numerals)y(symbols)s(secure)B(ambiguous)h(help)C1vA(no-capitalize)0(no-numerals)[-cA][-n0][-C1]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_READAHEAD(NEWTOY(readahead, NULL, TOYFLAG_BIN))
+ USE_READLINK(NEWTOY(readlink, "<1nqmef(canonicalize)[-mef]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_REALPATH(NEWTOY(realpath, "<1", TOYFLAG_USR|TOYFLAG_BIN))
+@@ -226,6 +231,7 @@ USE_SHA1SUM(NEWTOY(sha1sum, "bc(check)s(status)[!bc]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_TOYBOX_LIBCRYPTO(USE_SHA224SUM(OLDTOY(sha224sum, sha1sum, TOYFLAG_USR|TOYFLAG_BIN)))
+ USE_TOYBOX_LIBCRYPTO(USE_SHA256SUM(OLDTOY(sha256sum, sha1sum, TOYFLAG_USR|TOYFLAG_BIN)))
+ USE_TOYBOX_LIBCRYPTO(USE_SHA384SUM(OLDTOY(sha384sum, sha1sum, TOYFLAG_USR|TOYFLAG_BIN)))
++USE_SHA3SUM(NEWTOY(sha3sum, "bSa#<128>512=224", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_TOYBOX_LIBCRYPTO(USE_SHA512SUM(OLDTOY(sha512sum, sha1sum, TOYFLAG_USR|TOYFLAG_BIN)))
+ USE_SHRED(NEWTOY(shred, "<1zxus#<1n#<1o#<0f", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_SKELETON(NEWTOY(skeleton, "(walrus)(blubber):;(also):e@d*c#b:a", TOYFLAG_USR|TOYFLAG_BIN))
+@@ -235,11 +241,10 @@ USE_SNTP(NEWTOY(sntp, "M:m:Sp:asdDqr#<4>17=10[!as]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_SORT(NEWTOY(sort, USE_SORT_FLOAT("g")"S:T:m" "o:k*t:" "xVbMcszdfirun", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_ARGFAIL(2)))
+ USE_SPLIT(NEWTOY(split, ">2a#<1=2>9b#<1l#<1[!bl]", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_STAT(NEWTOY(stat, "<1c:(format)fLt", TOYFLAG_BIN))
++USE_STRACE(NEWTOY(strace, "^p#s#v", TOYFLAG_USR|TOYFLAG_SBIN))
+ USE_STRINGS(NEWTOY(strings, "t:an#=4<1fo", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_STTY(NEWTOY(stty, "?aF:g[!ag]", TOYFLAG_BIN))
+-#ifdef OHOS_LITE
+ USE_SU(NEWTOY(su, "^lmpu:g:c:s:[!lmp]", TOYFLAG_BIN|TOYFLAG_ROOTONLY))
+-#endif
+ USE_SULOGIN(NEWTOY(sulogin, "t#<0=0", TOYFLAG_SBIN|TOYFLAG_NEEDROOT))
+ USE_SWAPOFF(NEWTOY(swapoff, "<1>1", TOYFLAG_SBIN|TOYFLAG_NEEDROOT))
+ USE_SWAPON(NEWTOY(swapon, "<1>1p#<0>32767d", TOYFLAG_SBIN|TOYFLAG_NEEDROOT))
+@@ -286,12 +291,12 @@ USE_UUDECODE(NEWTOY(uudecode, ">1o:", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_UMASK))
+ USE_UUENCODE(NEWTOY(uuencode, "<1>2m", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_UUIDGEN(NEWTOY(uuidgen, ">0r(random)", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_VCONFIG(NEWTOY(vconfig, "<2>4", TOYFLAG_NEEDROOT|TOYFLAG_SBIN))
+-USE_VI(NEWTOY(vi, "<1>1", TOYFLAG_USR|TOYFLAG_BIN))
++USE_VI(NEWTOY(vi, ">1s:", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_VMSTAT(NEWTOY(vmstat, ">2n", TOYFLAG_BIN))
+ USE_W(NEWTOY(w, NULL, TOYFLAG_USR|TOYFLAG_BIN))
+ USE_WATCH(NEWTOY(watch, "^<1n%<100=2000tebx", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_LOCALE))
+ USE_WC(NEWTOY(wc, "mcwl", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_LOCALE))
+-USE_WGET(NEWTOY(wget, "(no-check-certificate)O:", TOYFLAG_USR|TOYFLAG_BIN))
++USE_WGET(NEWTOY(wget, "<1>1(max-redirect)#<0=20d(debug)O(output-document):", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_WHICH(NEWTOY(which, "<1a", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_WHO(NEWTOY(who, "a", TOYFLAG_USR|TOYFLAG_BIN))
+ USE_WHOAMI(OLDTOY(whoami, logname, TOYFLAG_USR|TOYFLAG_BIN))
+diff --git a/toybox.gni b/toybox.gni
+deleted file mode 100644
+index e7a81f8..0000000
+--- a/toybox.gni
++++ /dev/null
+@@ -1,29 +0,0 @@
+-# Copyright (c) 2022-2022 Huawei Device Co., Ltd. All rights reserved.
+-#
+-# Redistribution and use in source and binary forms, with or without modification,
+-# are permitted provided that the following conditions are met:
+-#
+-# 1. Redistributions of source code must retain the above copyright notice, this list of
+-#    conditions and the following disclaimer.
+-#
+-# 2. Redistributions in binary form must reproduce the above copyright notice, this list
+-#    of conditions and the following disclaimer in the documentation and/or other materials
+-#    provided with the distribution.
+-#
+-# 3. Neither the name of the copyright holder nor the names of its contributors may be used
+-#    to endorse or promote products derived from this software without specific prior written
+-#    permission.
+-#
+-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+-# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+-# THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+-# PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+-# CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+-# EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+-# PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+-# OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+-# WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+-# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+-# ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-
+-TOYBOX_SRC_DIR = [ "//third_party/toybox" ]
+diff --git a/toys/other/chcon.c b/toys/other/chcon.c
+index cdbabf7..7df6d77 100644
+--- a/toys/other/chcon.c
++++ b/toys/other/chcon.c
+@@ -29,7 +29,7 @@ static int do_chcon(struct dirtree *try)
+ 
+   path = dirtree_path(try, 0);
+   if (toys.optflags & FLAG_v) printf("chcon '%s' to %s\n", path, con);
+-  if (-1 == ((toys.optflags & FLAG_h) ? lsetfilecon : setfilecon)(path, con))
++  if (-1 == ((toys.optflags & FLAG_h) ? lsetfilecon(path, con) : setfilecon(path, con)))
+     perror_msg("'%s' to %s", path, con);
+   free(path);
+ 

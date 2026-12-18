@@ -1,0 +1,816 @@
+diff --git a/display/buffer/v1_0/hdi_impl/display_buffer_hdi_impl.cpp b/display/buffer/v1_0/hdi_impl/display_buffer_hdi_impl.cpp
+index 7fdcc31..4422356 100644
+--- a/display/buffer/v1_0/hdi_impl/display_buffer_hdi_impl.cpp
++++ b/display/buffer/v1_0/hdi_impl/display_buffer_hdi_impl.cpp
+@@ -1,32 +1,118 @@
+-/*
+- * Copyright (c) 2023 Huawei Device Co., Ltd.
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+ #include "display_buffer_hdi_impl.h"
++#include <sys/mman.h>
++#include <sys/syscall.h>
++#include <unistd.h>
++#include <cstdlib>
++#include <cstring>
++#include <map>
++#include <mutex>
++#include <vector>
+ 
+ namespace OHOS {
+ namespace HDI {
+ namespace Display {
+ namespace Buffer {
+ namespace V1_0 {
+-IDisplayBuffer *IDisplayBuffer::Get()
++using namespace OHOS::HDI::Display::Buffer::V1_0;
++
++namespace {
++constexpr int32_t A179_BPP = 4;
++constexpr int32_t A179_ALIGN = 64;
++using A179Meta = std::map<uint32_t, std::vector<uint8_t>>;
++std::mutex g_a179Mutex;
++std::map<const BufferHandle *, A179Meta> g_a179Meta;
++
++inline int32_t A179Stride(int32_t width)
++{
++    int32_t s = width * A179_BPP;
++    return (s + A179_ALIGN - 1) / A179_ALIGN * A179_ALIGN;
++}
++
++inline int32_t A179Alloc(const V1_0::AllocInfo& info, BufferHandle*& handle)
+ {
+-    IDisplayBuffer *instance = new HdiDisplayBufferImpl();
+-    if (instance == nullptr) {
+-        return nullptr;
++    int32_t stride = A179Stride(static_cast<int32_t>(info.width));
++    size_t size = static_cast<size_t>(stride) * static_cast<size_t>(info.height);
++    if (size == 0) {
++        return -1;
++    }
++    int fd = static_cast<int>(syscall(279 /* a189 memfd_create */, "a189buf", 1 /* MFD_CLOEXEC */));
++    if (fd >= 0 && ftruncate(fd, static_cast<off_t>(size)) != 0) { close(fd); fd = -1; }
++    void* p = (fd >= 0) ? mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0)
++                        : mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++    if (p == MAP_FAILED) {
++        return -1;
++    }
++    (void)memset(p, 0, size);
++    BufferHandle* h = static_cast<BufferHandle*>(calloc(1, sizeof(BufferHandle)));
++    if (h == nullptr) {
++        (void)munmap(p, size);
++        return -1;
++    }
++    h->fd = -1;
++    h->width = static_cast<int32_t>(info.width);
++    h->height = static_cast<int32_t>(info.height);
++    h->stride = stride;
++    h->size = static_cast<int32_t>(size);
++    h->format = static_cast<int32_t>(info.format);
++    h->usage = info.usage;
++    h->virAddr = p;
++    h->phyAddr = 0;
++    h->reserveFds = 0;
++    h->reserveInts = 0;
++    handle = h;
++    return 0;
++}
++} // namespace
++
++class LocalCpuDisplayBuffer final : public V1_0::IDisplayBuffer {
++public:
++    ~LocalCpuDisplayBuffer() override = default;
++    bool AddDeathRecipient(const OHOS::sptr<OHOS::IRemoteObject::DeathRecipient>& recipient) override
++    {
++        return true;
+     }
+-    return instance;
++    bool RemoveDeathRecipient() override
++    {
++        return true;
++    }
++    int32_t AllocMem(const V1_0::AllocInfo& info, BufferHandle*& handle) const override
++    {
++        return A179Alloc(info, handle);
++    }
++    void FreeMem(const BufferHandle& handle) const override
++    {
++        if (handle.virAddr != nullptr && handle.size > 0) {
++            (void)munmap(handle.virAddr, static_cast<size_t>(handle.size));
++        }
++    }
++    void *Mmap(const BufferHandle& handle) const override
++    {
++        return handle.virAddr;
++    }
++    int32_t Unmap(const BufferHandle& handle) const override
++    {
++        return 0;
++    }
++    int32_t FlushCache(const BufferHandle& handle) const override
++    {
++        return 0;
++    }
++    int32_t InvalidateCache(const BufferHandle& handle) const override
++    {
++        return 0;
++    }
++    int32_t IsSupportedAlloc(const std::vector<V1_0::VerifyAllocInfo>& infos,
++        std::vector<bool>& supporteds) const override
++    {
++        supporteds.assign(infos.size(), true);
++        return 0;
++    }
++
++};
++
++V1_0::IDisplayBuffer *IDisplayBuffer::Get()
++{
++    return new LocalCpuDisplayBuffer();
+ }
+ 
+ } // namespace V1_0
+diff --git a/display/buffer/v1_0/hdi_impl/display_buffer_hdi_impl.cpp.a179bak b/display/buffer/v1_0/hdi_impl/display_buffer_hdi_impl.cpp.a179bak
+new file mode 100644
+index 0000000..7fdcc31
+--- /dev/null
++++ b/display/buffer/v1_0/hdi_impl/display_buffer_hdi_impl.cpp.a179bak
+@@ -0,0 +1,36 @@
++/*
++ * Copyright (c) 2023 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#include "display_buffer_hdi_impl.h"
++
++namespace OHOS {
++namespace HDI {
++namespace Display {
++namespace Buffer {
++namespace V1_0 {
++IDisplayBuffer *IDisplayBuffer::Get()
++{
++    IDisplayBuffer *instance = new HdiDisplayBufferImpl();
++    if (instance == nullptr) {
++        return nullptr;
++    }
++    return instance;
++}
++
++} // namespace V1_0
++} // namespace Buffer
++} // namespace Display
++} // namespace HDI
++} // namespace OHOS
+diff --git a/display/buffer/v1_1/hdi_impl/display_buffer_hdi_impl.cpp b/display/buffer/v1_1/hdi_impl/display_buffer_hdi_impl.cpp
+index 519af47..bf24671 100644
+--- a/display/buffer/v1_1/hdi_impl/display_buffer_hdi_impl.cpp
++++ b/display/buffer/v1_1/hdi_impl/display_buffer_hdi_impl.cpp
+@@ -1,32 +1,167 @@
+-/*
+- * Copyright (c) 2023 Huawei Device Co., Ltd.
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+ #include "display_buffer_hdi_impl.h"
++#include <sys/mman.h>
++#include <sys/syscall.h>
++#include <unistd.h>
++#include <cstdlib>
++#include <cstring>
++#include <map>
++#include <mutex>
++#include <vector>
++
+ namespace OHOS {
+ namespace HDI {
+ namespace Display {
+ namespace Buffer {
+ namespace V1_1 {
+ using namespace OHOS::HDI::Display::Buffer::V1_1;
+-IDisplayBuffer *IDisplayBuffer::Get()
++
++namespace {
++constexpr int32_t A179_BPP = 4;
++constexpr int32_t A179_ALIGN = 64;
++using A179Meta = std::map<uint32_t, std::vector<uint8_t>>;
++std::mutex g_a179Mutex;
++std::map<const BufferHandle *, A179Meta> g_a179Meta;
++
++inline int32_t A179Stride(int32_t width)
+ {
+-    IDisplayBuffer *instance = new V1_1::HdiDisplayBufferImpl();
+-    if (instance == nullptr) {
+-        return nullptr;
++    int32_t s = width * A179_BPP;
++    return (s + A179_ALIGN - 1) / A179_ALIGN * A179_ALIGN;
++}
++
++inline int32_t A179Alloc(const V1_0::AllocInfo& info, BufferHandle*& handle)
++{
++    int32_t stride = A179Stride(static_cast<int32_t>(info.width));
++    size_t size = static_cast<size_t>(stride) * static_cast<size_t>(info.height);
++    if (size == 0) {
++        return -1;
++    }
++    int fd = static_cast<int>(syscall(279 /* a189 memfd_create */, "a189buf", 1 /* MFD_CLOEXEC */));
++    if (fd >= 0 && ftruncate(fd, static_cast<off_t>(size)) != 0) { close(fd); fd = -1; }
++    void* p = (fd >= 0) ? mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0)
++                        : mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++    if (p == MAP_FAILED) {
++        return -1;
++    }
++    (void)memset(p, 0, size);
++    BufferHandle* h = static_cast<BufferHandle*>(calloc(1, sizeof(BufferHandle)));
++    if (h == nullptr) {
++        (void)munmap(p, size);
++        return -1;
++    }
++    h->fd = -1;
++    h->width = static_cast<int32_t>(info.width);
++    h->height = static_cast<int32_t>(info.height);
++    h->stride = stride;
++    h->size = static_cast<int32_t>(size);
++    h->format = static_cast<int32_t>(info.format);
++    h->usage = info.usage;
++    h->virAddr = p;
++    h->phyAddr = 0;
++    h->reserveFds = 0;
++    h->reserveInts = 0;
++    handle = h;
++    return 0;
++}
++} // namespace
++
++class LocalCpuDisplayBuffer final : public V1_1::IDisplayBuffer {
++public:
++    ~LocalCpuDisplayBuffer() override = default;
++    bool AddDeathRecipient(const OHOS::sptr<OHOS::IRemoteObject::DeathRecipient>& recipient) override
++    {
++        return true;
++    }
++    bool RemoveDeathRecipient() override
++    {
++        return true;
++    }
++    int32_t AllocMem(const V1_0::AllocInfo& info, BufferHandle*& handle) const override
++    {
++        return A179Alloc(info, handle);
++    }
++    void FreeMem(const BufferHandle& handle) const override
++    {
++        if (handle.virAddr != nullptr && handle.size > 0) {
++            (void)munmap(handle.virAddr, static_cast<size_t>(handle.size));
++        }
+     }
+-    return instance;
++    void *Mmap(const BufferHandle& handle) const override
++    {
++        return handle.virAddr;
++    }
++    int32_t Unmap(const BufferHandle& handle) const override
++    {
++        return 0;
++    }
++    int32_t FlushCache(const BufferHandle& handle) const override
++    {
++        return 0;
++    }
++    int32_t InvalidateCache(const BufferHandle& handle) const override
++    {
++        return 0;
++    }
++    int32_t IsSupportedAlloc(const std::vector<V1_0::VerifyAllocInfo>& infos,
++        std::vector<bool>& supporteds) const override
++    {
++        supporteds.assign(infos.size(), true);
++        return 0;
++    }
++
++    int32_t RegisterBuffer(const BufferHandle& handle) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        (void)g_a179Meta[&handle];
++        return 0;
++    }
++    int32_t SetMetadata(const BufferHandle& handle, uint32_t key, const std::vector<uint8_t>& value) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        g_a179Meta[&handle][key] = value;
++        return 0;
++    }
++    int32_t GetMetadata(const BufferHandle& handle, uint32_t key, std::vector<uint8_t>& value) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        auto it = g_a179Meta.find(&handle);
++        if (it == g_a179Meta.end()) {
++            return -1;
++        }
++        auto kv = it->second.find(key);
++        if (kv == it->second.end()) {
++            return -1;
++        }
++        value = kv->second;
++        return 0;
++    }
++    int32_t ListMetadataKeys(const BufferHandle& handle, std::vector<uint32_t>& keys) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        keys.clear();
++        auto it = g_a179Meta.find(&handle);
++        if (it == g_a179Meta.end()) {
++            return 0;
++        }
++        for (const auto& kv : it->second) {
++            keys.push_back(kv.first);
++        }
++        return 0;
++    }
++    int32_t EraseMetadataKey(const BufferHandle& handle, uint32_t key) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        auto it = g_a179Meta.find(&handle);
++        if (it != g_a179Meta.end()) {
++            (void)it->second.erase(key);
++        }
++        return 0;
++    }
++
++};
++
++V1_1::IDisplayBuffer *IDisplayBuffer::Get()
++{
++    return new LocalCpuDisplayBuffer();
+ }
+ 
+ } // namespace V1_1
+diff --git a/display/buffer/v1_1/hdi_impl/display_buffer_hdi_impl.cpp.a179bak b/display/buffer/v1_1/hdi_impl/display_buffer_hdi_impl.cpp.a179bak
+new file mode 100644
+index 0000000..519af47
+--- /dev/null
++++ b/display/buffer/v1_1/hdi_impl/display_buffer_hdi_impl.cpp.a179bak
+@@ -0,0 +1,36 @@
++/*
++ * Copyright (c) 2023 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#include "display_buffer_hdi_impl.h"
++namespace OHOS {
++namespace HDI {
++namespace Display {
++namespace Buffer {
++namespace V1_1 {
++using namespace OHOS::HDI::Display::Buffer::V1_1;
++IDisplayBuffer *IDisplayBuffer::Get()
++{
++    IDisplayBuffer *instance = new V1_1::HdiDisplayBufferImpl();
++    if (instance == nullptr) {
++        return nullptr;
++    }
++    return instance;
++}
++
++} // namespace V1_1
++} // namespace Buffer
++} // namespace Display
++} // namespace HDI
++} // namespace OHOS
+diff --git a/display/buffer/v1_2/hdi_impl/display_buffer_hdi_impl.cpp b/display/buffer/v1_2/hdi_impl/display_buffer_hdi_impl.cpp
+index be38135..ad34a8d 100644
+--- a/display/buffer/v1_2/hdi_impl/display_buffer_hdi_impl.cpp
++++ b/display/buffer/v1_2/hdi_impl/display_buffer_hdi_impl.cpp
+@@ -1,32 +1,179 @@
+-/*
+- * Copyright (c) 2024 Huawei Device Co., Ltd.
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+ #include "display_buffer_hdi_impl.h"
++#include <sys/mman.h>
++#include <sys/syscall.h>
++#include <unistd.h>
++#include <cstdlib>
++#include <cstring>
++#include <map>
++#include <mutex>
++#include <vector>
++
+ namespace OHOS {
+ namespace HDI {
+ namespace Display {
+ namespace Buffer {
+-namespace V1_2  {
++namespace V1_2 {
+ using namespace OHOS::HDI::Display::Buffer::V1_2;
+-IDisplayBuffer *IDisplayBuffer::Get()
++
++namespace {
++constexpr int32_t A179_BPP = 4;
++constexpr int32_t A179_ALIGN = 64;
++using A179Meta = std::map<uint32_t, std::vector<uint8_t>>;
++std::mutex g_a179Mutex;
++std::map<const BufferHandle *, A179Meta> g_a179Meta;
++
++inline int32_t A179Stride(int32_t width)
+ {
+-    IDisplayBuffer *instance = new V1_2::HdiDisplayBufferImpl();
+-    if (instance == nullptr) {
+-        return nullptr;
++    int32_t s = width * A179_BPP;
++    return (s + A179_ALIGN - 1) / A179_ALIGN * A179_ALIGN;
++}
++
++inline int32_t A179Alloc(const V1_0::AllocInfo& info, BufferHandle*& handle)
++{
++    int32_t stride = A179Stride(static_cast<int32_t>(info.width));
++    size_t size = static_cast<size_t>(stride) * static_cast<size_t>(info.height);
++    if (size == 0) {
++        return -1;
++    }
++    int fd = static_cast<int>(syscall(279 /* a189 memfd_create */, "a189buf", 1 /* MFD_CLOEXEC */));
++    if (fd >= 0 && ftruncate(fd, static_cast<off_t>(size)) != 0) { close(fd); fd = -1; }
++    void* p = (fd >= 0) ? mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0)
++                        : mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++    if (p == MAP_FAILED) {
++        return -1;
++    }
++    (void)memset(p, 0, size);
++    BufferHandle* h = static_cast<BufferHandle*>(calloc(1, sizeof(BufferHandle)));
++    if (h == nullptr) {
++        (void)munmap(p, size);
++        return -1;
++    }
++    h->fd = -1;
++    h->width = static_cast<int32_t>(info.width);
++    h->height = static_cast<int32_t>(info.height);
++    h->stride = stride;
++    h->size = static_cast<int32_t>(size);
++    h->format = static_cast<int32_t>(info.format);
++    h->usage = info.usage;
++    h->virAddr = p;
++    h->phyAddr = 0;
++    h->reserveFds = 0;
++    h->reserveInts = 0;
++    handle = h;
++    return 0;
++}
++} // namespace
++
++class LocalCpuDisplayBuffer final : public V1_2::IDisplayBuffer {
++public:
++    ~LocalCpuDisplayBuffer() override = default;
++    bool AddDeathRecipient(const OHOS::sptr<OHOS::IRemoteObject::DeathRecipient>& recipient) override
++    {
++        return true;
++    }
++    bool RemoveDeathRecipient() override
++    {
++        return true;
++    }
++    int32_t AllocMem(const V1_0::AllocInfo& info, BufferHandle*& handle) const override
++    {
++        return A179Alloc(info, handle);
++    }
++    void FreeMem(const BufferHandle& handle) const override
++    {
++        if (handle.virAddr != nullptr && handle.size > 0) {
++            (void)munmap(handle.virAddr, static_cast<size_t>(handle.size));
++        }
++    }
++    void *Mmap(const BufferHandle& handle) const override
++    {
++        return handle.virAddr;
+     }
+-    return instance;
++    int32_t Unmap(const BufferHandle& handle) const override
++    {
++        return 0;
++    }
++    int32_t FlushCache(const BufferHandle& handle) const override
++    {
++        return 0;
++    }
++    int32_t InvalidateCache(const BufferHandle& handle) const override
++    {
++        return 0;
++    }
++    int32_t IsSupportedAlloc(const std::vector<V1_0::VerifyAllocInfo>& infos,
++        std::vector<bool>& supporteds) const override
++    {
++        supporteds.assign(infos.size(), true);
++        return 0;
++    }
++
++    int32_t RegisterBuffer(const BufferHandle& handle) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        (void)g_a179Meta[&handle];
++        return 0;
++    }
++    int32_t SetMetadata(const BufferHandle& handle, uint32_t key, const std::vector<uint8_t>& value) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        g_a179Meta[&handle][key] = value;
++        return 0;
++    }
++    int32_t GetMetadata(const BufferHandle& handle, uint32_t key, std::vector<uint8_t>& value) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        auto it = g_a179Meta.find(&handle);
++        if (it == g_a179Meta.end()) {
++            return -1;
++        }
++        auto kv = it->second.find(key);
++        if (kv == it->second.end()) {
++            return -1;
++        }
++        value = kv->second;
++        return 0;
++    }
++    int32_t ListMetadataKeys(const BufferHandle& handle, std::vector<uint32_t>& keys) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        keys.clear();
++        auto it = g_a179Meta.find(&handle);
++        if (it == g_a179Meta.end()) {
++            return 0;
++        }
++        for (const auto& kv : it->second) {
++            keys.push_back(kv.first);
++        }
++        return 0;
++    }
++    int32_t EraseMetadataKey(const BufferHandle& handle, uint32_t key) override
++    {
++        std::lock_guard<std::mutex> lock(g_a179Mutex);
++        auto it = g_a179Meta.find(&handle);
++        if (it != g_a179Meta.end()) {
++            (void)it->second.erase(key);
++        }
++        return 0;
++    }
++
++    int32_t GetImageLayout(const BufferHandle& handle, ImageLayout& layout) const override
++    {
++        layout.pixelFormat = static_cast<uint32_t>(handle.format);
++        layout.planes.clear();
++        ImagePlane plane;
++        plane.offset = 0;
++        plane.hStride = static_cast<uint32_t>(handle.stride);
++        plane.vStride = static_cast<uint32_t>(handle.height);
++        layout.planes.push_back(plane);
++        return 0;
++    }
++
++};
++
++V1_2::IDisplayBuffer *IDisplayBuffer::Get()
++{
++    return new LocalCpuDisplayBuffer();
+ }
+ 
+ } // namespace V1_2
+diff --git a/display/buffer/v1_2/hdi_impl/display_buffer_hdi_impl.cpp.a179bak b/display/buffer/v1_2/hdi_impl/display_buffer_hdi_impl.cpp.a179bak
+new file mode 100644
+index 0000000..be38135
+--- /dev/null
++++ b/display/buffer/v1_2/hdi_impl/display_buffer_hdi_impl.cpp.a179bak
+@@ -0,0 +1,36 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#include "display_buffer_hdi_impl.h"
++namespace OHOS {
++namespace HDI {
++namespace Display {
++namespace Buffer {
++namespace V1_2  {
++using namespace OHOS::HDI::Display::Buffer::V1_2;
++IDisplayBuffer *IDisplayBuffer::Get()
++{
++    IDisplayBuffer *instance = new V1_2::HdiDisplayBufferImpl();
++    if (instance == nullptr) {
++        return nullptr;
++    }
++    return instance;
++}
++
++} // namespace V1_2
++} // namespace Buffer
++} // namespace Display
++} // namespace HDI
++} // namespace OHOS
+diff --git a/display/composer/v1_0/display_command/display_cmd_requester.h b/display/composer/v1_0/display_command/display_cmd_requester.h
+index dd073ac..dfa8f3f 100755
+--- a/display/composer/v1_0/display_command/display_cmd_requester.h
++++ b/display/composer/v1_0/display_command/display_cmd_requester.h
+@@ -17,6 +17,8 @@
+ #define OHOS_HDI_DISPLAY_V1_0_DISPLAY_CMD_REQUESTER_H
+ 
+ #include <unordered_map>
++#include <cstdio>
++#include <unistd.h>
+ #include "base/hdi_smq.h"
+ #include "command_pack/command_data_packer.h"
+ #include "command_pack/command_data_unpacker.h"
+@@ -62,23 +64,35 @@ public:
+ 
+     int32_t Init(uint32_t eleCnt)
+     {
++        (void)fprintf(stderr, "DBG_CR10_INIT_ENTER cnt=%u\n", eleCnt);
+         request_ = std::make_shared<Transfer>(eleCnt, SmqType::SYNCED_SMQ);
+         DISPLAY_CHK_RETURN(request_ == nullptr, HDF_FAILURE,
+             HDF_LOGE("%{public}s: request_ is nullptr", __func__));
++        (void)fprintf(stderr, "DBG_CR10_SMQ ptr=%p size=%zu\n",
++            static_cast<void *>(request_.get()), request_->GetSize());
++        {
++            auto meta = request_->GetMeta();
++            (void)fprintf(stderr, "DBG_CR10_SMQ good=%d meta=%p fd=%d ashmemDev=%d\n",
++                static_cast<int>(request_->IsGood()), static_cast<void *>(meta.get()),
++                meta != nullptr ? meta->GetFd() : -999, access("/dev/ashmem", F_OK));
++        }
+ 
+         DISPLAY_CHK_RETURN(hdi_ == nullptr, HDF_FAILURE,
+             HDF_LOGE("%{public}s: hdi_ is nullptr", __func__));
+ 
+         int32_t ret = hdi_->InitCmdRequest(request_);
++        (void)fprintf(stderr, "DBG_CR10_INITREQ ret=%d\n", ret);
+         DISPLAY_CHK_RETURN(ret != HDF_SUCCESS, ret,
+             HDF_LOGE("%{public}s: InitCmdRequest failure, ret=%{public}d", __func__, ret));
+ 
+         if (requestPacker_.Init(request_->GetSize() << CmdUtils::MOVE_SIZE) == false) {
++            (void)fprintf(stderr, "DBG_CR10_PACKER_FAIL\n");
+             HDF_LOGE("%{public}s: requestPacker init failed", __func__);
+             return HDF_FAILURE;
+         }
+ 
+         ret = hdi_->GetCmdReply(reply_);
++        (void)fprintf(stderr, "DBG_CR10_GETREPLY ret=%d reply=%p\n", ret, static_cast<void *>(reply_.get()));
+         DISPLAY_CHK_RETURN(ret != HDF_SUCCESS, ret,
+             HDF_LOGE("%{public}s: GetCmdReply failure, ret=%{public}d", __func__, ret));
+         initFlag_ = true;
+@@ -87,6 +101,7 @@ public:
+         DISPLAY_CHK_RETURN(ret != HDF_SUCCESS, ret,
+             HDF_LOGE("%{public}s: StartPack failed", __func__));
+ 
++        (void)fprintf(stderr, "DBG_CR10_INIT_OK\n");
+         return HDF_SUCCESS;
+     }
+ 
+@@ -871,12 +886,16 @@ protected:
+         requestPacker_.Dump();
+ #endif // DEBUG_DISPLAY_CMD_RAW_DATA
+         uint32_t eleCnt = requestPacker_.ValidSize() >> CmdUtils::MOVE_SIZE;
++        (void)fprintf(stderr, "DBG_DOREQ_W eleCnt=%u\n", eleCnt);
+         int32_t ret = request_->Write(
+             reinterpret_cast<int32_t *>(requestPacker_.GetDataPtr()), eleCnt, CmdUtils::TRANSFER_WAIT_TIME);
++        (void)fprintf(stderr, "DBG_DOREQ_WD ret=%d\n", (int)ret);
+         DISPLAY_CHK_RETURN(ret != HDF_SUCCESS, ret,
+             HDF_LOGE("%{public}s: CmdRequest write failed", __func__));
+ 
++        (void)fprintf(stderr, "DBG_DOREQ_C eleCnt=%u fds=%d\n", eleCnt, (int)requestHdiFds_.size());
+         ret = hdi_->CmdRequest(eleCnt, requestHdiFds_, replyEleCnt, outFds);
++        (void)fprintf(stderr, "DBG_DOREQ_CD ret=%d replyEleCnt=%u\n", (int)ret, replyEleCnt);
+         DISPLAY_CHK_RETURN(ret != HDF_SUCCESS, ret,
+             HDF_LOGE("%{public}s: CmdRequest failed", __func__));
+ 
+@@ -884,7 +903,9 @@ protected:
+             replyData.reset(new char[replyEleCnt << CmdUtils::MOVE_SIZE], std::default_delete<char[]>());
+             DISPLAY_CHK_RETURN(replyData == nullptr, HDF_FAILURE,
+                 HDF_LOGE("%{public}s: get replyData failed", __func__));
++            (void)fprintf(stderr, "DBG_DOREQ_R replyEleCnt=%u\n", replyEleCnt);
+             ret = reply_->Read(reinterpret_cast<int32_t *>(replyData.get()), replyEleCnt, CmdUtils::TRANSFER_WAIT_TIME);
++            (void)fprintf(stderr, "DBG_DOREQ_RD ret=%d\n", (int)ret);
+             if (ret != HDF_SUCCESS) {
+                 HDF_LOGE("reply read data failure, ret=%{public}d", ret);
+             }
+diff --git a/display/composer/v1_2/display_command/display_cmd_responser.h b/display/composer/v1_2/display_command/display_cmd_responser.h
+index eec0cfb..356b7da 100644
+--- a/display/composer/v1_2/display_command/display_cmd_responser.h
++++ b/display/composer/v1_2/display_command/display_cmd_responser.h
+@@ -17,6 +17,7 @@
+ #define OHOS_HDI_DISPLAY_V1_2_DISPLAY_CMD_REQUESTER_H
+ 
+ #include "v1_0/display_command/display_cmd_responser.h"
++#include <cstdio>
+ #include "v1_1/display_command/display_cmd_responser.h"
+ #include "v1_2/display_composer_type.h"
+ #include "v1_2/display_command/display_cmd_utils.h"
+@@ -170,6 +171,7 @@ public:
+     void OnCommitAndGetReleaseFence(CommandDataUnpacker& unpacker, std::vector<HdifdInfo>& outFds)
+     {
+         DISPLAY_TRACE;
++        (void)fprintf(stderr, "DBG_RSP_ONCOMMIT begin\n");
+         uint32_t devId = 0;
+         bool isSupportSkipValidate = false;
+         bool isValidated = false;
+@@ -193,9 +195,12 @@ public:
+             HDF_LOGE("%{public}s, read isValidated error", __func__);
+             goto REPLY;
+         }
++        (void)fprintf(stderr, "DBG_RSP_ONCOMMIT ssv=%d iv=%d\n",
++            (int)isSupportSkipValidate, (int)isValidated);
+         if (isSupportSkipValidate || isValidated) {
+             HdfTrace traceVdi("Commit", "HDI:DISP:HARDWARE");
+             commitInfo.skipRet = impl_->Commit(devId, commitInfo.fence);
++            (void)fprintf(stderr, "DBG_RSP_ONCOMMIT_COMMIT ret=%d\n", (int)commitInfo.skipRet);
+         }
+ 
+         if (commitInfo.skipRet != HDF_SUCCESS && isValidated == false) {
+@@ -203,6 +208,7 @@ public:
+                 HdfTrace traceVdi("PrepareDisplayLayers", "HDI:DISP:HARDWARE");
+                 ret = impl_->PrepareDisplayLayers(devId, commitInfo.needFlush);
+             }
++            (void)fprintf(stderr, "DBG_RSP_ONCOMMIT_PREP ret=%d\n", (int)ret);
+             if (ret == HDF_SUCCESS) {
+                 HdfTrace traceVdi("GetDisplayCompChange", "HDI:DISP:HARDWARE");
+                 ret = impl_->GetDisplayCompChange(devId, commitInfo.compLayers, commitInfo.compTypes);
+@@ -226,8 +232,10 @@ REPLY:
+         int32_t ret = HDF_SUCCESS;
+         {
+             std::lock_guard<std::mutex> lock(requestMutex_);
++            (void)fprintf(stderr, "DBG_RSP_READ in=%u\n", inEleCnt);
+             ret = request_->Read(reinterpret_cast<int32_t *>(requestData.get()), inEleCnt,
+                 CmdUtils::TRANSFER_WAIT_TIME);
++            (void)fprintf(stderr, "DBG_RSP_READ_D ret=%d\n", (int)ret);
+         }
+         CommandDataUnpacker unpacker;
+         unpacker.Init(requestData.get(), inEleCnt << CmdUtils::MOVE_SIZE);
+diff --git a/display/composer/v1_2/hdi_impl/display_composer_hdi_impl.h b/display/composer/v1_2/hdi_impl/display_composer_hdi_impl.h
+index 9d6889e..a02db25 100644
+--- a/display/composer/v1_2/hdi_impl/display_composer_hdi_impl.h
++++ b/display/composer/v1_2/hdi_impl/display_composer_hdi_impl.h
+@@ -55,7 +55,8 @@ public:
+                 return nullptr;
+             }
+         }
+-        return new DisplayComposerHdiImpl(hdi, req);
++        IDisplayComposerInterface *ret = new DisplayComposerHdiImpl(hdi, req);
++        return ret;
+     }
+ 
+     DisplayComposerHdiImpl(sptr<CompHdi> hdi, std::shared_ptr<CmdReq> req)

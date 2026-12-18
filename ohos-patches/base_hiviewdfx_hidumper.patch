@@ -1,0 +1,72 @@
+diff --git a/frameworks/native/BUILD.gn b/frameworks/native/BUILD.gn
+index f9b189e..70bb927 100755
+--- a/frameworks/native/BUILD.gn
++++ b/frameworks/native/BUILD.gn
+@@ -37,10 +37,7 @@ ohos_source_set("dump_main") {
+     "src/executor/file_format_dump_filter.cpp",
+     "src/executor/file_stream_dumper.cpp",
+     "src/executor/hidumper_executor.cpp",
+-    "src/executor/ipc_stat_dumper.cpp",
+-    "src/executor/jsheap_memory_dumper.cpp",
+     "src/executor/list_dumper.cpp",
+-    "src/executor/memory/dump_jsheap_info.cpp",
+     "src/executor/memory_dumper.cpp",
+     "src/executor/properties_dumper.cpp",
+     "src/executor/sa_dumper.cpp",
+@@ -57,8 +54,6 @@ ohos_source_set("dump_main") {
+     "src/factory/fd_output_factory.cpp",
+     "src/factory/file_dumper_factory.cpp",
+     "src/factory/file_format_dump_filter_factory.cpp",
+-    "src/factory/ipc_stat_dumper_factory.cpp",
+-    "src/factory/jsheap_memory_dumper_factory.cpp",
+     "src/factory/list_dumper_factory.cpp",
+     "src/factory/memory_dumper_factory.cpp",
+     "src/factory/properties_dumper_factory.cpp",
+@@ -102,6 +97,13 @@ ohos_source_set("dump_main") {
+   if (hidumper_ability_runtime_enable) {
+     external_deps += [ "ability_runtime:app_manager" ]
+     defines += [ "HIDUMPER_ABILITY_RUNTIME_ENABLE" ]
++    sources += [
++      "src/executor/ipc_stat_dumper.cpp",
++      "src/executor/jsheap_memory_dumper.cpp",
++      "src/executor/memory/dump_jsheap_info.cpp",
++      "src/factory/ipc_stat_dumper_factory.cpp",
++      "src/factory/jsheap_memory_dumper_factory.cpp",
++    ]
+   }
+ 
+   if (hidumper_netmanager_base_enable) {
+diff --git a/frameworks/native/src/manager/dump_implement.cpp b/frameworks/native/src/manager/dump_implement.cpp
+index 0deaa1b..6d4d630 100644
+--- a/frameworks/native/src/manager/dump_implement.cpp
++++ b/frameworks/native/src/manager/dump_implement.cpp
+@@ -32,9 +32,11 @@
+ #include "factory/zip_output_factory.h"
+ #include "factory/dumper_group_factory.h"
+ #include "factory/memory_dumper_factory.h"
++#ifdef HIDUMPER_ABILITY_RUNTIME_ENABLE
+ #include "factory/jsheap_memory_dumper_factory.h"
+-#include "factory/traffic_dumper_factory.h"
+ #include "factory/ipc_stat_dumper_factory.h"
++#endif
++#include "factory/traffic_dumper_factory.h"
+ #include "dump_utils.h"
+ #include "string_ex.h"
+ #include "file_ex.h"
+@@ -81,12 +83,16 @@ void DumpImplement::AddExecutorFactoryToMap()
+     ptrExecutorFactoryMap_->insert(std::make_pair(DumperConstant::GROUP, std::make_shared<DumperGroupFactory>()));
+     ptrExecutorFactoryMap_->insert(
+         std::make_pair(DumperConstant::MEMORY_DUMPER, std::make_shared<MemoryDumperFactory>()));
++#ifdef HIDUMPER_ABILITY_RUNTIME_ENABLE
+     ptrExecutorFactoryMap_->insert(
+         std::make_pair(DumperConstant::JSHEAP_MEMORY_DUMPER, std::make_shared<JsHeapMemoryDumperFactory>()));
++#endif
+     ptrExecutorFactoryMap_->insert(
+         std::make_pair(DumperConstant::TRAFFIC_DUMPER, std::make_shared<TrafficDumperFactory>()));
++#ifdef HIDUMPER_ABILITY_RUNTIME_ENABLE
+     ptrExecutorFactoryMap_->insert(
+         std::make_pair(DumperConstant::IPC_STAT_DUMPER, std::make_shared<IPCStatDumperFactory>()));
++#endif
+ }
+ 
+ DumpStatus DumpImplement::Main(int argc, char *argv[], const std::shared_ptr<RawParam> &reqCtl)

@@ -1,0 +1,31 @@
+diff --git a/interfaces/js/innerkits/core/src/resource_manager_napi_async_impl.cpp b/interfaces/js/innerkits/core/src/resource_manager_napi_async_impl.cpp
+index ff308a9..6576b7c 100644
+--- a/interfaces/js/innerkits/core/src/resource_manager_napi_async_impl.cpp
++++ b/interfaces/js/innerkits/core/src/resource_manager_napi_async_impl.cpp
+@@ -564,6 +564,8 @@ auto getMediaBase64Func = [](napi_env env, void *data) {
+     ResMgrDataContext *dataContext = static_cast<ResMgrDataContext*>(data);
+     std::string path;
+     RState state;
++    //a234 RESMGR_HILOGE(RESMGR_JS_TAG, "a234 work start resId=%{public}d", dataContext->resId_);
++    //a234 std::fprintf(stderr, "a234 work start resId=%d\n", dataContext->resId_);
+     if (dataContext->resId_ != 0 || dataContext->resource_ != nullptr) {
+         int32_t resId = 0;
+         std::shared_ptr<ResourceManager> resMgr = nullptr;
+@@ -579,6 +581,8 @@ auto getMediaBase64Func = [](napi_env env, void *data) {
+             dataContext->SetErrorMsg("Failed to get media data in getMediaBase64Func", true, state);
+             return;
+         }
++        //a234 RESMGR_HILOGE(RESMGR_JS_TAG, "a234 work done len=%{public}zu", dataContext->value_.size());
++        //a234 std::fprintf(stderr, "a234 work done len=%zu\n", dataContext->value_.size());
+         dataContext->createValueFunc_ = ResourceManagerNapiUtils::CreateJsString;
+     } else {
+         state = dataContext->addon_->GetResMgr()->GetMediaBase64DataByName(dataContext->resName_.c_str(),
+@@ -607,6 +611,8 @@ napi_value ResourceManagerNapiAsyncImpl::GetMediaBase64(napi_env env, napi_callb
+ {
+     std::string traceVal = "ResourceManagerAddon::GetMediaBase64";
+     StartTrace(HITRACE_TAG_GLOBAL_RESMGR, traceVal);
++    //a234 RESMGR_HILOGE(RESMGR_JS_TAG, "a234 getMediaBase64 enter");
++    //a234 std::fprintf(stderr, "a234 getMediaBase64 enter\n");
+     napi_value mediaBase64 = ProcessOnlyIdParam(env, info, "GetMediaBase64", getMediaBase64Func);
+     FinishTrace(HITRACE_TAG_GLOBAL_RESMGR);
+     return mediaBase64;

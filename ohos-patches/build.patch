@@ -1,0 +1,89 @@
+diff --git a/config/compiler/BUILD.gn b/config/compiler/BUILD.gn
+index ba453d3b..6359fbf2 100755
+--- a/config/compiler/BUILD.gn
++++ b/config/compiler/BUILD.gn
+@@ -32,7 +32,9 @@ declare_args() {
+   # warnings with known toolchains. Allow overriding this e.g. for Chromium
+   # builds on Linux that could use a different version of the compiler.
+   # With GCC, warnings in no-Chromium code are always not treated as errors.
+-  treat_warnings_as_errors = true
++  # LOCAL PATCH (m1 build): release tree has -Werror failures in third_party
++  # (wpa_supplicant, toybox). Keep warnings but don't fail the build.
++  treat_warnings_as_errors = false
+ 
+   # Whether to use the binary binutils checked into third_party/binutils.
+   # These are not multi-arch so cannot be used except on x86 and x86-64 (the
+diff --git a/config/ohos/BUILD.gn b/config/ohos/BUILD.gn
+index 4a95af14..c7866e1e 100755
+--- a/config/ohos/BUILD.gn
++++ b/config/ohos/BUILD.gn
+@@ -7,6 +7,7 @@ import("//build/config/ohos/config.gni")
+ 
+ import("//build/config/c++/c++.gni")
+ import("//build/config/sanitizers/sanitizers.gni")
++import("//foundation/graphic/graphic_2d/graphic_config.gni")
+ 
+ assert(is_ohos)
+ 
+@@ -29,6 +30,15 @@ config("compiler") {
+     "_LIBCPP_HAS_MUSL_LIBC",
+     "__BUILD_LINUX_WITH_CLANG",
+   ]
++  # Global Vulkan/RS defines so every consumer of graphic headers (ACE, launcher,
++  # native_drawing, ...) is compiled with the same layout switches as graphic_2d.
++  if (graphic_2d_feature_enable_vulkan) {
++    defines += [
++      "ACE_ENABLE_VK",
++      "RS_ENABLE_VK",
++      "SK_VULKAN",
++    ]
++  }
+ 
+   ldflags = [
+     "-Wl,--no-undefined",
+diff --git a/subsystem_compoents_whitelist.json.r108bak b/subsystem_compoents_whitelist.json.r108bak
+new file mode 100644
+index 00000000..3e6666f6
+--- /dev/null
++++ b/subsystem_compoents_whitelist.json.r108bak
+@@ -0,0 +1,40 @@
++{
++  "developer_test": "testfwk",
++  "acts": "xts",
++  "hats": "xts",
++  "dcts": "xts",
++  "hits": "xts",
++  "tools": "xts",
++  "device_attest_lite": "xts",
++  "ability_tools": "ability",
++  "bluetooth_native_js": "communication",
++  "net_manager": "communication",
++  "contacts_data" :"contacts_data",
++  "device_rk3568" :"device_rk3568",
++  "ril_device_driver_interface":"hdf",
++  "location_common": "location",
++  "location_geocode": "location",
++  "location_gnss": "location",
++  "location_locator": "location",
++  "location_network" :"location",
++  "location_passive" :"location",
++  "thirdparty_bounds_checking_function": "securec",
++  "startup_l2": "startup",
++  "device_attest": "xts",
++  "device_sdk": "device_sdk",
++  "print_service": "print",
++  "product_ohos-sdk": "product_ohos-sdk",
++  "hdf": "hdf",
++  "device_qemu-arm-linux": "device_qemu-arm-linux",
++  "product_qemu-arm-linux-min": "product_qemu-arm-linux-min",
++  "device_qemu-riscv64-linux": "device_qemu-riscv64-linux",
++  "product_qemu-riscv64-linux-min": "product_qemu-riscv64-linux-min",
++  "device_arm64": "device_arm64",
++  "product_system_arm64_default": "product_system_arm64_default",
++  "device_arkui-x": "device_arkui-x",
++  "product_arkui-x": "product_arkui-x",
++  "product_hispark_pegasus_mini_system": "product_hispark_pegasus_mini_system",
++  "device_llvm_build": "device_llvm_build",
++  "product_llvm_build": "product_llvm_build",
++  "product_llvm_build_lite": "product_llvm_build_lite"
++}

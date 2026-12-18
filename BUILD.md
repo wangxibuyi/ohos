@@ -58,44 +58,29 @@ python3 build/pack_boot.py arch/arm64/boot/Image.gz violet-wcn3990.dtb \
 
 ## 3. OHOS 用户态（2d_graphics / skia / window_manager 等）
 
-补丁在 `ohos-patches/`，文件名 = 源码树里的仓库路径（`/` → `_`）。在对应仓库里 `git apply`：
+`ohos-patches/` 共 60 个补丁 + `map.txt`（`仓库路径 补丁文件` 两列）：**所有检测到实质改动的 OHOS 仓库都在里面**（扫描 `find $OHOS -maxdepth 5 -name .git` 得到的 77 个有改动仓库，去掉空 diff/测试数据/第三方整包噪声后剩 60 个；kernel/linux/linux-6.6 在内核补丁里，不重复）。文件名 = 仓库路径把 `/` 换成 `_`。批量应用：
 
 ```bash
 O=$OHOS
-for p in ohos-patches/foundation_graphic_graphic_2d.patch \
-         ohos-patches/foundation_graphic_graphic_surface.patch \
-         ohos-patches/foundation_window_window_manager.patch \
-         ohos-patches/third_party_skia.patch \
-         ohos-patches/foundation_ability_ability_runtime.patch \
-         ohos-patches/foundation_bundlemanager_bundle_framework.patch \
-         ohos-patches/foundation_communication_wifi.patch \
-         ohos-patches/foundation_multimodalinput_input.patch \
-         ohos-patches/foundation_systemabilitymgr_safwk.patch \
-         ohos-patches/foundation_systemabilitymgr_samgr.patch \
-         ohos-patches/foundation_multimedia_player_framework.patch \
-         ohos-patches/foundation_multimedia_audio_framework.patch \
-         ohos-patches/foundation_multimedia_image_framework.patch \
-         ohos-patches/foundation_arkui_ace_engine.patch \
-         ohos-patches/foundation_resourceschedule_resource_schedule_service.patch \
-         ohos-patches/foundation_distributeddatamgr_kv_store.patch \
-         ohos-patches/foundation_distributeddatamgr_udmf.patch \
-         ohos-patches/foundation_filemanagement_storage_service.patch \
-         ohos-patches/foundation_distributedhardware_device_manager.patch ; do
-  repo=$(basename "$p" .patch | sed 's/_/\//')
-  # 注意：仓库路径里的 _ 需按原路径还原（如 foundation_graphic_graphic_2d → foundation/graphic/graphic_2d）
-  # 建议直接看文件名对应：foundation_graphic_graphic_2d = foundation/graphic/graphic_2d
-done
+cd $OLDPWD   # 本目录（_publish3）
+while read repo f; do
+  echo "== $repo"
+  git -C "$O/$repo" apply --check "$PWD/ohos-patches/$f" && git -C "$O/$repo" apply "$PWD/ohos-patches/$f"
+done < ohos-patches/map.txt
 ```
 
-更简单：按文件名手工映射后 `cd $O/<仓库> && git apply $OLDPWD/ohos-patches/<文件>.patch`。核心补丁：
+核心补丁：
 
-- `foundation_graphic_graphic_2d.patch`（560KB）：Vulkan/GPU 帧路径（`VkbeGpuFrameBackend`、readback 行距 4352→4320 修复）、`RSSurfaceFrameOhosRaster`（`FlushGpuToBuffer` / `dstStride=width*4`）、`rs_main_thread`（200ms tick `a246`、UIFirst 开关）、`RSSystemProperties`、`RSSurfaceOhosRaster`、`splash_fb_composer`/`composer` 等
+- `foundation_graphic_graphic_2d.patch`（~570KB，60 个 tracked 文件 + 4 个新增源文件 `vk_gpu_frame_backend.h` / `skia_vk_gpu_frame_backend.cpp` / `splash_fb_composer.h/.cpp`）：Vulkan/GPU 帧路径（`VkbeGpuFrameBackend`、readback 行距 4352→4320 修复）、`RSSurfaceFrameOhosRaster`（`FlushGpuToBuffer` / `dstStride=width*4`）、`rs_main_thread`（200ms tick `a246`、UIFirst 开关）、`RSSystemProperties`、`RSSurfaceOhosRaster` 等
 - `foundation_graphic_graphic_surface.patch`（89KB）：surface/display buffer 相关
 - `foundation_window_window_manager.patch`（31KB）
-- `third_party_skia.patch`：SK_VULKAN 等（3 个文件）
-- 其它为多媒体/输入/系统服务的小修补
+- `third_party_skia.patch`：SK_VULKAN 等（含新增 `GrVulkanTracker.h`）
+- `third_party_mesa3d.patch`（17 文件）：`build_id.c` 早退等 Mesa 改动（另见下方 Mesa 说明）
+- 其余：`drivers/{peripheral,hdf_core,interface}`（HDF 驱动/配置）、`base/*`（init/startup/access_token/hiviewdfx/…）、`build`、`productdefine/common`、`arkcompiler/{ets_runtime,ets_frontend}`、`applications/standard/*`（10 个应用）、`vendor/ohemu`、`developtools/*`、`commonlibrary/c_utils`、`third_party/{toybox,wpa_supplicant,cups-filters,libdrm,vulkan-loader}`、`kernel/linux/build`、`device/qemu` 等的小修补
 
-**Mesa**：`third_party/mesa3d`（非 git 仓库）的改动没有放进补丁——核心是 `src/util/build_id.c` 的 `build_id_find_nhdr_callback` 早退（OHOS musl 下遍历 PT_NOTE 越界崩溃；原文件备份 `.bak` 在树内）以及 `swrast_dri.so` 用 llvmpipe 重编（过程见 `docs/VULKAN_PROGRESS.md`）。如果不需要 Vulkan/llvmpipe 可跳过 Mesa 重编。
+说明：`third_party/{grpc,abseil-cpp,node,bzip2,iptables,freetype,re2,flatbuffers,pcre2,icu,e2fsprogs}` 等仓库的 `git status` 里的未跟踪内容属于上游整包源码/构建产物，不属本项目改动，未放进补丁；`av_codec`、`xts/acts` 仅测试数据二进制变动，也未纳入。
+
+**Mesa**：`third_party/mesa3d` 的改动见 `third_party_mesa3d.patch`（`src/util/build_id.c` 的 `build_id_find_nhdr_callback` 早退——OHOS musl 下遍历 PT_NOTE 越界崩溃；以及 llvmpipe 重编相关）。`swrast_dri.so` 用 llvmpipe 重编的过程见 `docs/VULKAN_PROGRESS.md`；如果不需要 Vulkan/llvmpipe 可跳过 Mesa 重编。
 
 **构建命令**（OHOS 5.0.3）：用 `./build.sh`（product 配置见 `docs/LOG.md`）或直接对 `out/arm64` 用 `gn gen out/arm64 && ninja -C out/arm64 <target>`；当时编过的关键目标：`graphic/graphic_2d/lib2d_graphics.z.so`、`graphic/graphic_2d/librender_service_base.z.so`、`librender_service.z.so`、`libcomposer.z.so`、`third_party/skia/libskia.z.so` 等。
 

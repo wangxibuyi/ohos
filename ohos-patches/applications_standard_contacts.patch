@@ -1,0 +1,13 @@
+diff --git a/build-profile.json5 b/build-profile.json5
+index 7fceecd..55df44f 100644
+--- a/build-profile.json5
++++ b/build-profile.json5
+@@ -18,7 +18,7 @@
+       {
+         "name": "default",
+         "signingConfig": "default",
+-        "compileSdkVersion": 14,
++        "compileSdkVersion": 15,
+         "compatibleSdkVersion": 9
+       }
+     ]
