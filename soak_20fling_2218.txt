@@ -1,0 +1,8 @@
+soak test 2026-12-15 22:18-22:19  (persist.rs.gpu.log=1 temp, RS restarted + taskset c0)
+20 x uitest uiInput fling 540 1800 540 500 3000 (sleep 0.4 between)
+hilog -x drained window: a209 frames 118, span 3.1s (frame 2655..2889), first 08:10:0x, last 08:10:0x
+interval stats (n=117):
+  min 14.0  median 16.0  p90 19.0  max 209.0  mean 26.6
+  <=18.5ms: 104 (88.9%)  [incl. trailing idle frames 175/193/208/193...]
+  excluding trailing idle: 104/111 = 93.7%
+a265 paint: avg=12781/13107/12362us max=13645/13820/13158us n=1290/1320/1350

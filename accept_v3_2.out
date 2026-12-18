@@ -1,0 +1,64 @@
+[20:11:46] PASS: serial /dev/ttyACM0
+[20:11:55] kernel: 6.6.22-gpucctest-ga500e63cb5db-dirty
+[20:11:55] PASS: kernel 6.6.22-gpucctest
+render_service=1554
+
+com.ohos.launcher=1793 2272
+
+com.ohos.systemui=2093
+
+accountmgr=2176
+
+[20:12:09] PASS: proc render_service=1554
+[20:12:09] PASS: proc com.ohos.launcher=1793 2272
+[20:12:09] PASS: proc com.ohos.systemui=2093
+[20:12:09] PASS: proc accountmgr=2176
+[20:12:09] PASS: proc storage_manager=2175
+[20:12:09] PASS: proc storage_daemon=2179
+[   56.156911] safesplash27: sysui_delay launcher_ready=true  uptime=56.14
+[   61.028755] safesplash27: nav ok pid=2029 uptime=61.02
+[   61.052424] safesplash27: sysui_delay launcher_ready=true  uptime=61.04
+[   75.645457] safesplash27: navpix ok try=1 pid=2093 uptime=75.63
+[   75.673124] safesplash27: sysui_final navok=0 pid=2093 uptime=75.66
+[   75.685366] safesplash27: storage_fix restart uptime=75.67
+[   83.767646] safesplash27: storage_fix ok uptime=83.75
+[   83.821216] safesplash27: perf_pin rs=1554 uptime=83.81
+[   83.952160] safesplash27: perf_nosvc uptime=83.94
+[   83.962874] safesplash27: done uptime=83.95
+[  445.262830] m2c2: run [dmesg | sed -n "/safesplash27/p" | tail -40]
+[  634.786087] m2c2: run [dmesg | sed -n "/safesplash27/p" | tail -40]
+[20:12:24] PASS: first frame < 70s (26.70)
+[20:12:24] PASS: boot script done < 120s (83.95)
+[20:12:24] PASS: storage self-heal ok
+[20:12:24] PASS: nav bar self-check ok
+1 
+false 
+845000000
+ENABLED_FOR_ALL
+[20:12:36] PASS: GPU frame path enabled (frame=1)
+[20:12:36] PASS: GPU 845MHz
+[20:12:36] PASS: uni render config
+[20:12:47] PASS: hmdfs para=false (LocalMount)
+cloud  media  
+CLOUD_OK
+MEDIA_OK
+data  epfs  files  services  
+[20:12:59] PASS: /storage/cloud/100 mounted
+[20:12:59] PASS: /storage/media/100/local mounted
+[20:13:13] fbdump nz=29343
+[20:13:13] PASS: screen content rendered (nz=29343)
+Log type core,app,only_prerelease buffer clear successfully
+117 /data/a209_acc.txt
+01-01 08:11:52.534  1554  1652 E C01406/OHOS::RS: a265 paint avg=15377us max=16338us n=4440
+01-01 08:11:53.065  1554  1652 E C01406/OHOS::RS: a265 paint avg=15757us max=16896us n=4470
+
+[20:13:39] frames n=116 fast18=107 pct=0.9224137931034483 median=16.0ms p90=17.0ms
+[20:13:39] PASS: swipe >= 0.7 fast frames (107/116)
+[20:13:51] log noise VKBE/raster: 0 0 
+[20:13:51] PASS: diagnostic logs quiet
+[20:14:12] photos pid=4640
+[20:14:12] PASS: photos cold start ok
+[20:14:25] audit: panic=0 signal_exits=0 newest_faultlog=cppcrash-com.ohos.launcher-10022-19700101194446
+[20:14:25] PASS: no kernel panic
+[20:14:25] PASS: no unexplained signal exits
+[20:14:25] ================ RESULT: PASS ================

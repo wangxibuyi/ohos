@@ -1,0 +1,70 @@
+==== ROUND 1 start 22:05:43
+===B
+ 08:01:39 up 1 min,  0 users,  load average: 3.42, 1.30, 0.48
+1493 1753 2084 2164 2165 2171 2276
+===G
+1
+0
+845000000
+===S
+data  epfs  files  services
+===D
+[   26.028063] safesplash27: frame uptime=26.02
+[   74.982795] safesplash27: navpix ok try=1 pid=2084 uptime=74.97
+[   75.018786] safesplash27: storage_fix restart uptime=75.01
+[   83.086755] safesplash27: storage_fix ok uptime=83.07
+[   83.133140] safesplash27: perf_pin rs=1493 uptime=83.12
+[   83.332709] safesplash27: done uptime=83.32
+===N
+9ca17271ac2c93de3b935a8586cf76f9  -
+===F
+30e210793d3e49404d7ba8e28cf689d9  /data/fbR1.b64
+39688 /data/fbR1.b64
+==== ROUND 1 end 22:07:28
+==== ROUND 2 start 22:07:28
+===B
+ 08:01:39 up 1 min,  0 users,  load average: 2.93, 1.30, 0.49
+1553 1785 2068 2152 2153 2160 2256
+===G
+1
+0
+845000000
+===S
+data  epfs  files  services
+===D
+[   27.127631] safesplash27: frame uptime=27.12
+[   76.015554] safesplash27: navpix ok try=1 pid=2068 uptime=76.00
+[   76.050910] safesplash27: storage_fix restart uptime=76.04
+[   84.161658] safesplash27: storage_fix ok uptime=84.15
+[   84.217093] safesplash27: perf_pin rs=1553 uptime=84.21
+[   84.380288] safesplash27: done uptime=84.37
+===N
+9ca17271ac2c93de3b935a8586cf76f9  -
+===F
+30e210793d3e49404d7ba8e28cf689d9  /data/fbR2.b64
+39688 /data/fbR2.b64
+==== ROUND 2 end 22:09:12
+==== ROUND 3 start 22:09:12
+===B
+ 08:01:39 up 1 min,  0 users,  load average: 2.83, 1.26, 0.47
+1554 1788 2077 2163 2164 2169 2266
+===G
+1
+0
+845000000
+===S
+data  epfs  files  services
+===D
+[   26.957057] safesplash27: frame uptime=26.95
+[   76.017230] safesplash27: navpix ok try=1 pid=2077 uptime=76.01
+[   76.090008] safesplash27: storage_fix restart uptime=76.08
+[   84.206871] safesplash27: storage_fix ok uptime=84.20
+[   84.252391] safesplash27: perf_pin rs=1554 uptime=84.24
+[   84.418404] safesplash27: done uptime=84.41
+===N
+9ca17271ac2c93de3b935a8586cf76f9  -
+===F
+30e210793d3e49404d7ba8e28cf689d9  /data/fbR3.b64
+39688 /data/fbR3.b64
+==== ROUND 3 end 22:10:57
+==== REGRESS DONE 22:10:57
