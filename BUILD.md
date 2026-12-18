@@ -21,6 +21,7 @@ kernel/
   config/violet-6.6.config    内核 .config（Linux 6.6 / arm64 / SM6150 / violet）
   patches/violet-kernel-6.6.patch  内核全部改动（基于 OpenHarmony linux-6.6 `a500e63cb`）
 ohos-patches/            OHOS 用户态补丁（各 git 仓库的 diff）
+ohos-modified-src-2026-12-18.zip  修改后的完整源文件（用户态 60 仓 + 内核；518 文件；与补丁等价，可直接查看/替换）
 ```
 
 ## 1. 内核
