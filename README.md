@@ -1,73 +1,61 @@
-# OHOS on Qualcomm SM6150 — bring-up notes (GPU / WiFi / kernel)
+# 把开源鸿蒙移植到红米 Note 7 Pro（Redmi Note 7 Pro / violet）
 
-Personal research notes and work-in-progress for running **OpenHarmony 5.0.3 (arm64)** on a
-Qualcomm **SM6150** phone (MSM6150 class, Adreno 612, WCN3990 WiFi, mainline-style 6.6 kernel).
+本仓库记录把 **开源鸿蒙 OpenHarmony 5.0.3（arm64）** 移植到 **红米 Note 7 Pro**（代号 violet，
+高通骁龙 675 / **SM6150**，Adreno 612 GPU，WCN3990 WiFi，6.3" 1080×2340 屏幕，Novatek 触控）的
+**最终源码与成果**。
 
-The repository is primarily a **documentation + patches + tooling** record. It does **not**
-contain vendor firmware, device images or extracted binaries (build instructions instead).
+> **本项目完全由 AI 完成**：需求分析、内核/驱动代码、OpenHarmony 图形栈调试、脚本与文档、编译与
+> 上机验证，全部由 AI 代理（DeepSeek 模型 + DeepSeek Harness 工具链）完成，没有人工编写代码。
 
-## What is here
+本仓库只保留**最终源码**（驱动、显示/触控源码、启动脚本、验收脚本），不包含中间产物（截图、日志、
+测试输出、备份镜像等）。本仓库**不包含**任何厂商固件、系统镜像、.so/.ko 二进制或 boot 镜像。
 
-| Area | Status | Where |
-| --- | --- | --- |
-| GPU / display acceleration (KGSL port, Adreno 612, 845 MHz, 60 fps compositing) | **working**, released 2026-12-15 | `RELEASE_2026-12-15.md`, `VULKAN_PROGRESS.md`, `KGSL_PORT_PLAN.md`, `release_2026-12-15/` |
-| WiFi (WCN3990 / ath10k_snoc / MPSS) | **in progress** — modem bring-up + QRTR/rmtfs/pd-mapper works; HTC `ctl_resp (-110)` unresolved | `WIFI_B_PROGRESS.md`, `DRIVER_WIFI_TRIAGE.md` |
-| Camera | triage only (needs HDF + camera_host_service) | `DRIVER_CAMERA_TRIAGE.md`, `DRIVER_GAPS.md` |
-| Kernel config / DT work | notes and patches in docs | `NEXT_SESSION_PROMPT.md`, `GPU_V2/patches/`, `GPU_V2/tools/` |
+## 项目进度
 
-## Highlights (graphics)
+### ✅ 已完成
 
-- Ported KGSL (`kgsl_port.ko`) for Adreno 612; userspace `userspace` governor + keep-alive to
-  hold 845 MHz; desktop and app UI run at ~60 fps (90% of frames ≤ 18 ms on swipe).
-- OHOS Render Service composition path debugged: `Skia` GPU frame backend via Vulkan
-  (`copyToStaging` / `readback`), fixed readback row-stride bug (4352 vs 4320) that caused an
-  8 px black diagonal line per 1088 px row.
-- Workarounds shipped in `/vendor/bin/ohos_splashprep.sh` (boot-time): force CPU render flag,
-  UIFirst disabled (no EGL in this build), storage self-heal, GPU frequency init.
-- One-command install / rollback / acceptance scripts in `release_2026-12-15/` and
-  `release_accept_v4.sh`.
+| 项目 | 说明 |
+| --- | --- |
+| 内核启动与基础系统 | 自编 Linux 6.6 内核（基于设备 `/proc/config.gz` 重建配置），OpenHarmony 5.0.3 完整启动进入桌面；启动脚本 `src/boot/ohos_splashprep.sh` 负责配置与自愈 |
+| 显示（DPU / DSI / 面板） | SM6150 DPU（`dpu_sm6150`）、DISPCC（`dispcc_sm6150`）、DSI 控制器/PHY 与 NT36672A 面板驱动（`r356_dsi`、`r357_display`、`disp2_src`）适配并点亮屏幕；fb0 / 开机 splash 合成器 `splash_fb_composer` |
+| 触控 | Novatek NT36xxx 触控驱动（`nvt_touch_f7b`）移植；手势、握持区域、自检等扩展（`lct_tp_*`） |
+| GPU / 图形加速 | 移植 KGSL 驱动（`kgsl_port.ko`）驱动 Adreno 612；GPU 频率保持 845 MHz（userspace governor + keep-alive 循环）；OpenHarmony Render Service 的 Vulkan/Skia GPU 帧路径（`VkbeGpuFrameBackend`）打通并修复回读行距 bug（4352→4320，消除 8px 黑斜线） |
+| 桌面 60 fps | 桌面、设置、计算器、时钟、相册、备忘录等应用可用；滑动帧率 ~60 fps（90% 帧 ≤18 ms）；三连重启回归、20 次滑动压测通过（release 2026-12-15） |
+| 存储自愈 | 开机脚本内的 `storage_fix()`（accountmgr / storage_manager / storage_daemon 重启）修复 `/storage/cloud|media/100` 未挂载问题，相册等功能恢复 |
+| 验收 / 回滚 | `src/boot/release_accept_v4.sh` 自动化验收；安装/回滚脚本与 60fps 版本已交付 |
 
-## Highlights (WiFi research)
+### ❌ 未完成 / 进行中
 
-- Mainline-ish 6.6 kernel config derived from the device's `/proc/config.gz` plus
-  CFG80211/MAC80211/ATH10K/ATH10K_SNOC/QRTR/REMOTEPROC/QCOM_Q6V5_PAS etc.
-- MPSS modem booted via PAS from `/system/lib/firmware`; glink/IPCRTR/QRTR working.
-- User-space ARM64 `rmtfs`, `tqftpserv` and `pd-mapper` (Alpine/Debian builds) are required so
-  the modem's WLAN PD comes up (`firmware-5.bin`, `board-2.bin`, BDF download, CAL report and
-  `wifi fw ready event received` all complete).
-- Current blocker: after `ath10k_snoc_hif_start` the firmware never writes the CE1/CE2
-  destination rings (`current_drri = 0`), so `ath10k_htc_wait_target` times out with
-  `ctl_resp never came in (-110)`. QMI/HTC/CE host-side configuration completes. `mem=2G`
-  rules out >4 GB DMA. SMMU is vendor `qcom,qsmmu-v500` (not supported by mainline arm-smmu);
-  S2CR writes do not stick from Linux, and no global SMMU fault is recorded. Details and failed
-  experiments are in `WIFI_B_PROGRESS.md`.
+| 项目 | 状态 |
+| --- | --- |
+| **WiFi（WCN3990 / ath10k_snoc）** | **进行中，未打通**。已完成：6.6 内核 WiFi/QRTR/REMOTEPROC 配置、DT 适配、MPSS modem（PAS）启动、glink/IPCRTR/QRTR 通信、rmtfs/tqftpserv/pd-mapper 用户态服务、QMI 全链路（board-2.bin、BDF、CAL、FW ready、wlan mode 0）。**卡在 HTC**：`ctl_resp never came in (-110)`，固件不写 CE1/CE2 目标 ring（`current_drri=0`）。已排除：>4GB DMA（`mem=2G` 实验）、SMMU fault（gfsr=0）、iommu probe（mainline arm-smmu 不支持 `qcom,qsmmu-v500`）、msa-fixed-perm、qcm2290/通用固件替换等。 |
+| 相机 | 未开始。camera_service 需要 HDF + camera_host_service（/vendor 无 HDF，SA 5100 缺失），需先搭 HDF 运行环境 |
+| 音频 / 传感器 / 蓝牙 / 蜂窝 | 未做（modem 可启动但 AP 侧无 RIL/蜂窝；蓝牙等未适配） |
+| 其他外设 / 功耗 | 未系统开展 |
 
-## Repository layout
+## 仓库结构
 
 ```
-GPU_V2/                  main working docs, patches, tools, release bundle
-  VULKAN_PROGRESS.md     long log of the graphics bring-up (root causes, fixes, measurements)
-  WIFI_B_PROGRESS.md     WiFi bring-up log (modem/WCN3990/QRTR/HTC investigation)
-  KGSL_PORT_PLAN.md      KGSL kernel-port design/notes
-  LOG.md                 chronological experiment log
-  patches/               composer / graphics patches
-  tools/                 kgsl selftest, qemu smoke, soak/acceptance helpers (sources + scripts)
-  release_2026-12-15/    release README, md5 list, install/rollback scripts
-NEXT_SESSION_PROMPT.md   state snapshot + next-step instructions
-HANDOVER.md              handover notes
-EXPERIMENT_LOG.md        raw experiment log
-...                      other notes (camera triage, driver gaps, plans)
+README.md              本文件（项目介绍 + 已完成/未完成项目）
+LICENSE                MIT
+docs/                  实验日志
+  VULKAN_PROGRESS.md   图形 / 显示 / GPU 的完整实验日志
+  WIFI_B_PROGRESS.md   WiFi（WCN3990 / MPSS / HTC）的实验日志
+  LOG.md               全程实验记录
+  EXPERIMENT_LOG.md    早期实验日志
+src/
+  touch/               Novatek NT36xxx 触控驱动（最终版）：nvt_touch_f7b/ + lct_tp_*.c/h（手势、握持、自检等）
+  display/             SM6150 显示驱动（最终版）：dispcc_sm6150/、dpu_sm6150/（含 reference/）、
+                       r356_dsi/、r357_display/、disp2_src/（面板 NT36672A、DSI 控制器等源码）、
+                       splash/（开机动画与 fb 合成器 desk/splash 源码）
+  boot/                ohos_splashprep.sh（开机配置/自愈/调频脚本，最终版）、release_accept_v4.sh（验收脚本）
 ```
 
-## Notes
+> 说明：按“只保留最终源码 + 实验日志”的要求整理——中间过程的部署/调试工具、测试输出、截图、旧版本
+> 备份、迭代用的提示文档等均不包含在当前版本中；更早的文档仍可在本仓库历史提交
+> （commit `612b0247`）中查阅。
 
-- Some documents are Chinese; they are the raw working log, kept verbatim.
-- Local paths like `D:\trae\...` and the test-device serial are left as-is (no secrets).
-- Patches are provided as diffs against the corresponding upstream projects
-  (OpenHarmony `graphics_*`, Mesa, Skia, Linux 6.6); those remain under their own licenses
-  (Apache-2.0 / MIT / BSD-3-Clause / GPL-2.0).
+## 许可
 
-## License
-
-Documentation and scripts in this repository are released under the **MIT License**
-(see `LICENSE`). Third-party code and patches keep their original licenses.
+本仓库源码与脚本采用 **MIT License**（见 `LICENSE`）。其中涉及第三方组件（OpenHarmony、Linux
+kernel、Mesa、Skia 等）的适配代码与补丁版权归各自上游所有，遵循各自许可证。
