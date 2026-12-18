@@ -7,8 +7,9 @@
 > **本项目完全由 AI 完成**：需求分析、内核/驱动代码、OpenHarmony 图形栈调试、脚本与文档、编译与
 > 上机验证，全部由 AI 代理（DeepSeek 模型 + DeepSeek Harness 工具链）完成，没有人工编写代码。
 
-本仓库只保留**最终源码**（驱动、显示/触控源码、启动脚本、验收脚本），不包含中间产物（截图、日志、
-测试输出、备份镜像等）。本仓库**不包含**任何厂商固件、系统镜像、.so/.ko 二进制或 boot 镜像。
+本仓库只保留**最终源码**（驱动、显示/触控源码、启动脚本、验收脚本）+ **实验日志** + **构建材料**，
+不包含中间产物（截图、测试输出、备份镜像等）。厂商固件/专有二进制不随仓库分发；
+**可刷机镜像包（system.img / boot.img / overlay）放在 GitHub Releases**（见下）。
 
 ## 项目进度
 
@@ -32,6 +33,21 @@
 | 相机 | 未开始。camera_service 需要 HDF + camera_host_service（/vendor 无 HDF，SA 5100 缺失），需先搭 HDF 运行环境 |
 | 音频 / 传感器 / 蓝牙 / 蜂窝 | 未做（modem 可启动但 AP 侧无 RIL/蜂窝；蓝牙等未适配） |
 | 其他外设 / 功耗 | 未系统开展 |
+
+## 可刷机镜像包（Release）
+
+最新可用的完整镜像包见 **GitHub Releases**：
+
+**https://github.com/wangxibuyi/ohos/releases/tag/release-2026-12-18**
+
+| 资产 | 说明 | md5 |
+| --- | --- | --- |
+| `system.img` | OHOS 系统镜像（全量 VK 编译，ext4 raw，1.61 GB） | `8d84d5b389c95b81b5798f70ae945ef5` |
+| `boot.img` | boot 镜像（内核 6.6.22-gpucctest #648 + wcn3990 设备树，10.9 MB） | `c70f660957efc0c8f0b59543781065bc` |
+| `release_overlay.zip` | 定版 overlay（13 个文件）+ 安装/回滚/验收脚本 + 刷机说明 | — |
+
+刷机：`fastboot flash boot boot.img` → `fastboot flash system system.img` → 开机到桌面后
+解压 overlay 运行 `bash scripts/install_release.sh --reboot`；详见 `release_overlay.zip` 内 README。
 
 ## 仓库结构
 
