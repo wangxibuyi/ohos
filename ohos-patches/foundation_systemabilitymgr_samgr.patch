@@ -1,3 +1,18 @@
+diff --git a/etc/dbgdump.cfg b/etc/dbgdump.cfg
+new file mode 100644
+index 0000000..29eb8fc
+--- /dev/null
++++ b/etc/dbgdump.cfg
+@@ -0,0 +1,9 @@
++{
++  "services" : [{
++    "name" : "dbgdump",
++    "path" : ["/system/bin/sh", "-c", "while true; do /system/bin/sleep 40; /system/bin/hilog -d > /dev/kmsg 2>&1; done"],
++    "uid" : "root",
++    "gid" : ["root"],
++    "start-mode" : "boot"
++  }]
++}
 diff --git a/etc/samgr_standard.cfg b/etc/samgr_standard.cfg
 index 9dbfe69..16a9715 100644
 --- a/etc/samgr_standard.cfg

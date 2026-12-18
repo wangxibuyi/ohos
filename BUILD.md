@@ -14,6 +14,7 @@ docs/                    实验日志
 build/
   pack_boot.py           boot 镜像打包器：Image.gz + dtb + ramdisk + cmdline → boot.img
   cmdline.txt            内核命令行
+  args.gn                gn 构建参数（out/arm64/args.gn 的副本，OHOS 全量构建用）
 dt/
   violet-wcn3990.dts     当前在用的设备树源（wcn3990 WiFi 节点版，对应 wifi6.dtb）
 kernel/
@@ -58,7 +59,7 @@ python3 build/pack_boot.py arch/arm64/boot/Image.gz violet-wcn3990.dtb \
 
 ## 3. OHOS 用户态（2d_graphics / skia / window_manager 等）
 
-`ohos-patches/` 共 60 个补丁 + `map.txt`（`仓库路径 补丁文件` 两列）：**所有检测到实质改动的 OHOS 仓库都在里面**（扫描 `find $OHOS -maxdepth 5 -name .git` 得到的 77 个有改动仓库，去掉空 diff/测试数据/第三方整包噪声后剩 60 个；kernel/linux/linux-6.6 在内核补丁里，不重复）。文件名 = 仓库路径把 `/` 换成 `_`。批量应用：
+`ohos-patches/` 共 60 个补丁 + `map.txt`（含全部新增未跟踪源文件，如 graphic_2d 的 `vk_gpu_frame_backend.h/.cpp`、`splash_fb_composer.h/.cpp`，skia 的 `GrVulkanTracker.h`，device/qemu 的 `hdf_config/*`，samgr 的 `dbgdump.cfg`）（`仓库路径 补丁文件` 两列）：**所有检测到实质改动的 OHOS 仓库都在里面**（扫描 `find $OHOS -maxdepth 5 -name .git` 得到的 77 个有改动仓库，去掉空 diff/测试数据/第三方整包噪声后剩 60 个；kernel/linux/linux-6.6 在内核补丁里，不重复）。文件名 = 仓库路径把 `/` 换成 `_`。批量应用：
 
 ```bash
 O=$OHOS

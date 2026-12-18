@@ -87,6 +87,24 @@ index ba18fd784f..241e529032 100644
  #endif
  
  #ifdef SK_BUILD_FOR_ANDROID
+diff --git a/include/gpu/vk/GrVulkanTracker.h b/include/gpu/vk/GrVulkanTracker.h
+new file mode 100644
+index 0000000000..5ce0f06c8c
+--- /dev/null
++++ b/include/gpu/vk/GrVulkanTracker.h
+@@ -0,0 +1,12 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ */
++
++#ifndef GrVulkanTracker_DEFINED
++#define GrVulkanTracker_DEFINED
++
++#include "include/core/SkTypes.h"
++#include "include/gpu/vk/GrVulkanTrackerInterface.h"
++
++#endif
 diff --git a/src/gpu/vk/GrVulkanTracker.cpp b/src/gpu/vk/GrVulkanTracker.cpp
 index 07249d106a..5bbfb8597a 100644
 --- a/src/gpu/vk/GrVulkanTracker.cpp
